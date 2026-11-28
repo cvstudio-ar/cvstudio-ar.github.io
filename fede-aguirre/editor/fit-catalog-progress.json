@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "3c8fd3897d73b9f9f5b193af44352cc1e0cb09b2",
+  "updatedFrom": "f02ce03b6a1bf756c5f5d2799e26e35096042abd",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -1588,43 +1588,43 @@
       "id": "band-glute-kickback",
       "name": "Band Glute Kickback",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "band-glute-kickback--masculino--auto-aac94b947fc2.webp"
     },
     {
       "id": "band-lying-leg-curl",
       "name": "Band Lying Leg Curl",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "band-lying-leg-curl--masculino--auto-44b270a4e970.webp"
     },
     {
       "id": "banded-glute-bridge",
       "name": "Banded Glute Bridge",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "banded-glute-bridge--masculino--auto-ab66de1761d9.webp"
     },
     {
       "id": "barbell-glute-bridge",
       "name": "Barbell Glute Bridge",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "barbell-glute-bridge--masculino--auto-4bfd0a82fbf5.webp"
     },
     {
       "id": "bodyweight-hip-thrust",
       "name": "Bodyweight Hip Thrust",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "bodyweight-hip-thrust--masculino--auto-1fd11bfa1726.webp"
     },
     {
       "id": "good-morning",
       "name": "Buenos días con barra",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "good-morning--masculino--auto-755c43922419.webp"
     },
     {
       "id": "clamshells",
@@ -4929,43 +4929,43 @@
       "id": "decline-crunch",
       "name": "Decline Crunch",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "decline-crunch--femenino--auto-209273918206.webp"
     },
     {
       "id": "decline-sit-up",
       "name": "Decline Sit Up",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "decline-sit-up--femenino--auto-0df0030c86df.webp"
     },
     {
       "id": "dragon-flag",
       "name": "Dragon Flag",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dragon-flag--femenino--auto-8648f04c2c94.webp"
     },
     {
       "id": "dumbbell-front-rack-carry",
       "name": "Dumbbell Front Rack Carry",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dumbbell-front-rack-carry--femenino--auto-4f9379f74182.webp"
     },
     {
       "id": "dumbbell-side-bend",
       "name": "Dumbbell Side Bend",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dumbbell-side-bend--femenino--auto-8c73e0e9cd82.webp"
     },
     {
       "id": "leg-raises",
       "name": "Elevación de piernas",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "leg-raises--femenino--auto-f417d4495439.webp"
     },
     {
       "id": "hanging-leg-raise",

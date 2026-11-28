@@ -2775,11 +2775,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "band-glute-kickback--femenino--auto-2da8bae5ec71.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "band-glute-kickback--masculino--auto-aac94b947fc2.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "band-lying-leg-curl": {
     "femenino": {
       "file": "band-lying-leg-curl--femenino--auto-05c30ddca946.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "band-lying-leg-curl--masculino--auto-44b270a4e970.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -2789,11 +2799,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "banded-glute-bridge--femenino--auto-7e0cab4333c4.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "banded-glute-bridge--masculino--auto-ab66de1761d9.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "barbell-glute-bridge": {
     "femenino": {
       "file": "barbell-glute-bridge--femenino--auto-fc384128e057.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "barbell-glute-bridge--masculino--auto-4bfd0a82fbf5.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -2803,11 +2823,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "bodyweight-hip-thrust--femenino--auto-3f286975a3a3.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "bodyweight-hip-thrust--masculino--auto-1fd11bfa1726.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "good-morning": {
     "femenino": {
       "file": "good-morning--femenino--auto-235d5427b3cf.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "good-morning--masculino--auto-755c43922419.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3151,6 +3181,48 @@ window.FIT_CATALOG_IMAGES = {
   "dead-bug": {
     "femenino": {
       "file": "dead-bug--femenino--auto-61ee7ba4d4f1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "decline-crunch": {
+    "femenino": {
+      "file": "decline-crunch--femenino--auto-209273918206.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "decline-sit-up": {
+    "femenino": {
+      "file": "decline-sit-up--femenino--auto-0df0030c86df.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "dragon-flag": {
+    "femenino": {
+      "file": "dragon-flag--femenino--auto-8648f04c2c94.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "dumbbell-front-rack-carry": {
+    "femenino": {
+      "file": "dumbbell-front-rack-carry--femenino--auto-4f9379f74182.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "dumbbell-side-bend": {
+    "femenino": {
+      "file": "dumbbell-side-bend--femenino--auto-8c73e0e9cd82.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "leg-raises": {
+    "femenino": {
+      "file": "leg-raises--femenino--auto-f417d4495439.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
