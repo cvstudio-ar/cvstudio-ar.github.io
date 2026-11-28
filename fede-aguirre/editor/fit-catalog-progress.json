@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "6700f9772ad8df1f6cec58614316405ce991afaa",
+  "updatedFrom": "2215bc828db4f1eca218988898697aba25827cf4",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -1847,43 +1847,43 @@
       "id": "reverse-plank",
       "name": "Reverse Plank",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "reverse-plank--masculino--auto-b2a0edaa6d64.webp"
     },
     {
       "id": "side-plank-leg-raise",
       "name": "Side Plank Leg Raise",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "side-plank-leg-raise--masculino--auto-c4ab31b7d41c.webp"
     },
     {
       "id": "side-lying-leg-raise",
       "name": "Side-Lying Leg Raise",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "side-lying-leg-raise--masculino--auto-826f871fa2ac.webp"
     },
     {
       "id": "sliding-hamstring-curl",
       "name": "Sliding Hamstring Curl",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "sliding-hamstring-curl--masculino--auto-38edbc20e597.webp"
     },
     {
       "id": "smith-machine-hip-thrust",
       "name": "Smith Machine Hip Thrust",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "smith-machine-hip-thrust--masculino--auto-92a957288a58.webp"
     },
     {
       "id": "smith-machine-romanian-deadlift",
       "name": "Smith Machine Romanian Deadlift",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "smith-machine-romanian-deadlift--masculino--auto-e99513259a77.webp"
     },
     {
       "id": "stability-ball-hamstring-curl",
@@ -5181,43 +5181,43 @@
       "id": "suitcase-carry",
       "name": "Suitcase carry",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "suitcase-carry--femenino--auto-743a71598ed6.webp"
     },
     {
       "id": "toe-touches",
       "name": "Toe Touches",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "toe-touches--femenino--auto-3a052f19c50e.webp"
     },
     {
       "id": "toes-to-bar",
       "name": "Toes-to-Bar",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "toes-to-bar--femenino--auto-ac8c0ffe006a.webp"
     },
     {
       "id": "v-up",
       "name": "V-ups",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "v-up--femenino--auto-75b099e2b25b.webp"
     },
     {
       "id": "windshield-wipers",
       "name": "Windshield Wipers",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "windshield-wipers--femenino--auto-a31863297ca2.webp"
     },
     {
       "id": "cable-woodchopper",
       "name": "Woodchopper en polea",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "cable-woodchopper--femenino--auto-2a8feaa4ee39.webp"
     },
     {
       "id": "ninety-ninety-hip-stretch",

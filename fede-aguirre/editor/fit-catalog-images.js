@@ -3165,11 +3165,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "reverse-plank--femenino--auto-6572350be1cf.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "reverse-plank--masculino--auto-b2a0edaa6d64.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "side-plank-leg-raise": {
     "femenino": {
       "file": "side-plank-leg-raise--femenino--auto-cc6c6bb81bb8.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "side-plank-leg-raise--masculino--auto-c4ab31b7d41c.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3179,11 +3189,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "side-lying-leg-raise--femenino--auto-8e926492f912.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "side-lying-leg-raise--masculino--auto-826f871fa2ac.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "sliding-hamstring-curl": {
     "femenino": {
       "file": "sliding-hamstring-curl--femenino--auto-d5a0b85e3238.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "sliding-hamstring-curl--masculino--auto-38edbc20e597.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3193,11 +3213,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "smith-machine-hip-thrust--femenino--auto-ebe9341f9a6f.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "smith-machine-hip-thrust--masculino--auto-92a957288a58.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "smith-machine-romanian-deadlift": {
     "femenino": {
       "file": "smith-machine-romanian-deadlift--femenino--auto-a8a1f15dc71f.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "smith-machine-romanian-deadlift--masculino--auto-e99513259a77.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3583,6 +3613,48 @@ window.FIT_CATALOG_IMAGES = {
   "standing-twister": {
     "femenino": {
       "file": "standing-twister--femenino--auto-77a5944c8eb6.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "suitcase-carry": {
+    "femenino": {
+      "file": "suitcase-carry--femenino--auto-743a71598ed6.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "toe-touches": {
+    "femenino": {
+      "file": "toe-touches--femenino--auto-3a052f19c50e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "toes-to-bar": {
+    "femenino": {
+      "file": "toes-to-bar--femenino--auto-ac8c0ffe006a.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "v-up": {
+    "femenino": {
+      "file": "v-up--femenino--auto-75b099e2b25b.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "windshield-wipers": {
+    "femenino": {
+      "file": "windshield-wipers--femenino--auto-a31863297ca2.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "cable-woodchopper": {
+    "femenino": {
+      "file": "cable-woodchopper--femenino--auto-2a8feaa4ee39.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
