@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "39ebb966d9e935b18148af7648119c572c799a09",
+  "updatedFrom": "4f153444caa139b8199d34f227b594644a0ef94b",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -1672,43 +1672,43 @@
       "id": "machine-glute-kickback",
       "name": "Extensión de cadera",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "machine-glute-kickback--masculino--auto-74e3e7a5bfe9.webp"
     },
     {
       "id": "fire-hydrants",
       "name": "Fire Hydrants",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "fire-hydrants--masculino--auto-7eae9a97f076.webp"
     },
     {
       "id": "frog-pumps",
       "name": "Frog Pumps",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "frog-pumps--masculino--auto-4c52c511cbc5.webp"
     },
     {
       "id": "glute-bridge-march",
       "name": "Glute Bridge March",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "glute-bridge-march--masculino--auto-9b172bfa9404.webp"
     },
     {
       "id": "glute-ham-raise",
       "name": "Glute-Ham Raise",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "glute-ham-raise--masculino--auto-e3c6d9080363.webp"
     },
     {
       "id": "hamstring-walkout",
       "name": "Hamstring Walkout",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hamstring-walkout--masculino--auto-83d58042406d.webp"
     },
     {
       "id": "hip-adduction-machine",
@@ -5013,43 +5013,43 @@
       "id": "horizontal-cable-twist",
       "name": "Horizontal Cable Twist",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "horizontal-cable-twist--femenino--auto-60c708c66c6d.webp"
     },
     {
       "id": "inchworm",
       "name": "Inchworm",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "inchworm--femenino--auto-88615e4abe4c.webp"
     },
     {
       "id": "kettlebell-windmill",
       "name": "Kettlebell Windmill",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "kettlebell-windmill--femenino--auto-6a108d113843.webp"
     },
     {
       "id": "knee-plank",
       "name": "Knee Plank",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "knee-plank--femenino--auto-1f793ffe65c1.webp"
     },
     {
       "id": "knee-side-plank",
       "name": "Knee Side Plank",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "knee-side-plank--femenino--auto-56dd301dc084.webp"
     },
     {
       "id": "l-sit",
       "name": "L-Sit",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "l-sit--femenino--auto-c721c28a0a58.webp"
     },
     {
       "id": "landmine-rotation",

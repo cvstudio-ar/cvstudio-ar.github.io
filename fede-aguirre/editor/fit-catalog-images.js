@@ -2912,11 +2912,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "machine-glute-kickback--femenino--auto-0aa04556fbae.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "machine-glute-kickback--masculino--auto-74e3e7a5bfe9.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "fire-hydrants": {
     "femenino": {
       "file": "fire-hydrants--femenino--auto-7a7e616d285b.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "fire-hydrants--masculino--auto-7eae9a97f076.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -2926,11 +2936,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "frog-pumps--femenino--auto-7bb1e18ffa88.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "frog-pumps--masculino--auto-4c52c511cbc5.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "glute-bridge-march": {
     "femenino": {
       "file": "glute-bridge-march--femenino--auto-067d20a42c81.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "glute-bridge-march--masculino--auto-9b172bfa9404.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -2940,11 +2960,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "glute-ham-raise--femenino--auto-d306ec3a1fc1.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "glute-ham-raise--masculino--auto-e3c6d9080363.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "hamstring-walkout": {
     "femenino": {
       "file": "hamstring-walkout--femenino--auto-b6ea8394a994.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "hamstring-walkout--masculino--auto-83d58042406d.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3295,6 +3325,48 @@ window.FIT_CATALOG_IMAGES = {
   "hollow-body-hold": {
     "femenino": {
       "file": "hollow-body-hold--femenino--auto-088c91b709ef.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "horizontal-cable-twist": {
+    "femenino": {
+      "file": "horizontal-cable-twist--femenino--auto-60c708c66c6d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "inchworm": {
+    "femenino": {
+      "file": "inchworm--femenino--auto-88615e4abe4c.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "kettlebell-windmill": {
+    "femenino": {
+      "file": "kettlebell-windmill--femenino--auto-6a108d113843.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "knee-plank": {
+    "femenino": {
+      "file": "knee-plank--femenino--auto-1f793ffe65c1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "knee-side-plank": {
+    "femenino": {
+      "file": "knee-side-plank--femenino--auto-56dd301dc084.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "l-sit": {
+    "femenino": {
+      "file": "l-sit--femenino--auto-c721c28a0a58.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
