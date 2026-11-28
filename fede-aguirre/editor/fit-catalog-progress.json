@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "e536c9eb4533d0aa07aacd02ef3839900b66593b",
+  "updatedFrom": "6700f9772ad8df1f6cec58614316405ce991afaa",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -1805,43 +1805,43 @@
       "id": "dumbbell-romanian-deadlift",
       "name": "Peso muerto rumano con mancuernas",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dumbbell-romanian-deadlift--masculino--auto-f7114bad6d05.webp"
     },
     {
       "id": "sumo-deadlift",
       "name": "Peso muerto sumo",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "sumo-deadlift--masculino--auto-1deb57445084.webp"
     },
     {
       "id": "glute-bridge",
       "name": "Puente de glúteos",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "glute-bridge--masculino--auto-8c1ef004128b.webp"
     },
     {
       "id": "single-leg-glute-bridge",
       "name": "Puente de glúteos unilateral",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "single-leg-glute-bridge--masculino--auto-7ff5916f617f.webp"
     },
     {
       "id": "cable-pull-through",
       "name": "Pull-through en polea",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "cable-pull-through--masculino--auto-eff835c3f0d3.webp"
     },
     {
       "id": "rack-pull",
       "name": "Rack Pull",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "rack-pull--masculino--auto-13b9504d1f1a.webp"
     },
     {
       "id": "reverse-plank",
@@ -5139,43 +5139,43 @@
       "id": "sit-up",
       "name": "Sit-up",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "sit-up--femenino--auto-9a93ab42fa3a.webp"
     },
     {
       "id": "stability-ball-crunch",
       "name": "Stability Ball Crunch",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stability-ball-crunch--femenino--auto-f5543b9dc239.webp"
     },
     {
       "id": "stability-ball-knee-tuck",
       "name": "Stability Ball Knee Tuck",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stability-ball-knee-tuck--femenino--auto-f7cc75c0b671.webp"
     },
     {
       "id": "stability-ball-pike",
       "name": "Stability Ball Pike",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stability-ball-pike--femenino--auto-bd7686eaea12.webp"
     },
     {
       "id": "stability-ball-rollout",
       "name": "Stability Ball Rollout",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stability-ball-rollout--femenino--auto-de6d49eecae9.webp"
     },
     {
       "id": "standing-twister",
       "name": "Standing Twister",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-twister--femenino--auto-77a5944c8eb6.webp"
     },
     {
       "id": "suitcase-carry",
