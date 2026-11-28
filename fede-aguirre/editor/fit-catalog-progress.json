@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "4f153444caa139b8199d34f227b594644a0ef94b",
+  "updatedFrom": "cb2a3aea567f4e30b54b0ef2dce5516a04dbc2d3",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -1714,43 +1714,43 @@
       "id": "hip-adduction-machine",
       "name": "Hip Adduction",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hip-adduction-machine--masculino--auto-16bbf3caa151.webp"
     },
     {
       "id": "hip-thrusts",
       "name": "Hip thrust con barra",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hip-thrusts--masculino--auto-a1684882ea5f.webp"
     },
     {
       "id": "hip-thrust-machine",
       "name": "Hip Thrust Machine",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hip-thrust-machine--masculino--auto-45a94996ce5b.webp"
     },
     {
       "id": "kettlebell-deadlift",
       "name": "Kettlebell Deadlift",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "kettlebell-deadlift--masculino--auto-0a54ea3d6f6d.webp"
     },
     {
       "id": "kettlebell-romanian-deadlift",
       "name": "Kettlebell Romanian Deadlift",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "kettlebell-romanian-deadlift--masculino--auto-72ee4614782c.webp"
     },
     {
       "id": "kettlebell-sumo-deadlift",
       "name": "Kettlebell Sumo Deadlift",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "kettlebell-sumo-deadlift--masculino--auto-1cf36f3f41a9.webp"
     },
     {
       "id": "kettlebell-swing",
@@ -5055,43 +5055,43 @@
       "id": "landmine-rotation",
       "name": "Landmine Rotation",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "landmine-rotation--femenino--auto-2b400c9922d9.webp"
     },
     {
       "id": "machine-abdominal-crunch",
       "name": "Machine Abdominal Crunch",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "machine-abdominal-crunch--femenino--auto-1684a58be034.webp"
     },
     {
       "id": "oblique-crunch",
       "name": "Oblique Crunch",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "oblique-crunch--femenino--auto-19cd2389e169.webp"
     },
     {
       "id": "pallof-press",
       "name": "Pallof press",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "pallof-press--femenino--auto-58bab85e3957.webp"
     },
     {
       "id": "plank",
       "name": "Plancha frontal",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "plank--femenino--auto-40faeb28be16.webp"
     },
     {
       "id": "side-plank",
       "name": "Plancha lateral",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "side-plank--femenino--auto-a8026f20c155.webp"
     },
     {
       "id": "plank-shoulder-tap",

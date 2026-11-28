@@ -2169,6 +2169,11 @@ window.FIT_CATALOG_IMAGES = {
       "file": "hip-thrusts--femenino--chatgpt01.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "hip-thrusts--masculino--auto-a1684882ea5f.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "romanian-deadlift": {
@@ -2267,6 +2272,11 @@ window.FIT_CATALOG_IMAGES = {
   "hip-adduction-machine": {
     "femenino": {
       "file": "hip-adduction-machine--femenino--auto-0c74e8e1479f.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "hip-adduction-machine--masculino--auto-16bbf3caa151.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -2984,11 +2994,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "hip-thrust-machine--femenino--auto-554537773acb.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "hip-thrust-machine--masculino--auto-45a94996ce5b.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "kettlebell-deadlift": {
     "femenino": {
       "file": "kettlebell-deadlift--femenino--auto-09bba9fbbaf0.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "kettlebell-deadlift--masculino--auto-0a54ea3d6f6d.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -2998,11 +3018,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "kettlebell-romanian-deadlift--femenino--auto-afa5081993af.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "kettlebell-romanian-deadlift--masculino--auto-72ee4614782c.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "kettlebell-sumo-deadlift": {
     "femenino": {
       "file": "kettlebell-sumo-deadlift--femenino--auto-b19a7cd1ea56.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "kettlebell-sumo-deadlift--masculino--auto-1cf36f3f41a9.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3367,6 +3397,48 @@ window.FIT_CATALOG_IMAGES = {
   "l-sit": {
     "femenino": {
       "file": "l-sit--femenino--auto-c721c28a0a58.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "landmine-rotation": {
+    "femenino": {
+      "file": "landmine-rotation--femenino--auto-2b400c9922d9.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "machine-abdominal-crunch": {
+    "femenino": {
+      "file": "machine-abdominal-crunch--femenino--auto-1684a58be034.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "oblique-crunch": {
+    "femenino": {
+      "file": "oblique-crunch--femenino--auto-19cd2389e169.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "pallof-press": {
+    "femenino": {
+      "file": "pallof-press--femenino--auto-58bab85e3957.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "plank": {
+    "femenino": {
+      "file": "plank--femenino--auto-40faeb28be16.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "side-plank": {
+    "femenino": {
+      "file": "side-plank--femenino--auto-a8026f20c155.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
