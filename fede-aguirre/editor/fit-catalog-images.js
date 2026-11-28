@@ -2276,6 +2276,11 @@ window.FIT_CATALOG_IMAGES = {
       "file": "leg-curl--femenino--auto-424d05af130d.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "leg-curl--masculino--auto-caac8aa5789c.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "leg-extension": {
@@ -2847,11 +2852,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "clamshells--femenino--auto-b022b8a2fbc3.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "clamshells--masculino--auto-4d4300f25f7d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "seated-leg-curl": {
     "femenino": {
       "file": "seated-leg-curl--femenino--auto-28bb3f0204d7.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "seated-leg-curl--masculino--auto-723561a93107.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -2861,6 +2876,11 @@ window.FIT_CATALOG_IMAGES = {
       "file": "donkey-kicks--femenino--auto-0e527bab5ab6.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "donkey-kicks--masculino--auto-c1a73e3795ab.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "dumbbell-deadlift": {
@@ -2868,11 +2888,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "dumbbell-deadlift--femenino--auto-d0dfaa09869e.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "dumbbell-deadlift--masculino--auto-e706ddb37fda.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "dumbbell-hip-thrust": {
     "femenino": {
       "file": "dumbbell-hip-thrust--femenino--auto-b4d4e2aa0bf2.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "dumbbell-hip-thrust--masculino--auto-a8b34bdc5182.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3223,6 +3253,48 @@ window.FIT_CATALOG_IMAGES = {
   "leg-raises": {
     "femenino": {
       "file": "leg-raises--femenino--auto-f417d4495439.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "hanging-leg-raise": {
+    "femenino": {
+      "file": "hanging-leg-raise--femenino--auto-2e65d82d97d1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "hanging-knee-raise": {
+    "femenino": {
+      "file": "hanging-knee-raise--femenino--auto-d1379064c526.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "flutter-kicks": {
+    "femenino": {
+      "file": "flutter-kicks--femenino--auto-7ce47dcf6b08.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "russian-twists": {
+    "femenino": {
+      "file": "russian-twists--femenino--auto-851df1b8513b.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "heel-taps": {
+    "femenino": {
+      "file": "heel-taps--femenino--auto-c1ba3371725a.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "hollow-body-hold": {
+    "femenino": {
+      "file": "hollow-body-hold--femenino--auto-088c91b709ef.webp",
       "label": "REFERENCIA",
       "provisional": false
     }

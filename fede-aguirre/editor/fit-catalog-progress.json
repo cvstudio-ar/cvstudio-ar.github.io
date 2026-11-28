@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "f02ce03b6a1bf756c5f5d2799e26e35096042abd",
+  "updatedFrom": "39ebb966d9e935b18148af7648119c572c799a09",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -1630,43 +1630,43 @@
       "id": "clamshells",
       "name": "Clamshells",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "clamshells--masculino--auto-4d4300f25f7d.webp"
     },
     {
       "id": "leg-curl",
       "name": "Curl femoral acostado",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "leg-curl--masculino--auto-caac8aa5789c.webp"
     },
     {
       "id": "seated-leg-curl",
       "name": "Curl femoral sentado",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "seated-leg-curl--masculino--auto-723561a93107.webp"
     },
     {
       "id": "donkey-kicks",
       "name": "Donkey Kicks",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "donkey-kicks--masculino--auto-c1a73e3795ab.webp"
     },
     {
       "id": "dumbbell-deadlift",
       "name": "Dumbbell Deadlift",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dumbbell-deadlift--masculino--auto-e706ddb37fda.webp"
     },
     {
       "id": "dumbbell-hip-thrust",
       "name": "Dumbbell Hip Thrust",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dumbbell-hip-thrust--masculino--auto-a8b34bdc5182.webp"
     },
     {
       "id": "machine-glute-kickback",
@@ -4971,43 +4971,43 @@
       "id": "hanging-leg-raise",
       "name": "Elevación de piernas colgado",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hanging-leg-raise--femenino--auto-2e65d82d97d1.webp"
     },
     {
       "id": "hanging-knee-raise",
       "name": "Elevación de rodillas colgado",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hanging-knee-raise--femenino--auto-d1379064c526.webp"
     },
     {
       "id": "flutter-kicks",
       "name": "Flutter kicks",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "flutter-kicks--femenino--auto-7ce47dcf6b08.webp"
     },
     {
       "id": "russian-twists",
       "name": "Giros rusos",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "russian-twists--femenino--auto-851df1b8513b.webp"
     },
     {
       "id": "heel-taps",
       "name": "Heel Taps",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "heel-taps--femenino--auto-c1ba3371725a.webp"
     },
     {
       "id": "hollow-body-hold",
       "name": "Hollow Body Hold",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hollow-body-hold--femenino--auto-088c91b709ef.webp"
     },
     {
       "id": "horizontal-cable-twist",
