@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "cb2a3aea567f4e30b54b0ef2dce5516a04dbc2d3",
+  "updatedFrom": "e536c9eb4533d0aa07aacd02ef3839900b66593b",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -1756,36 +1756,36 @@
       "id": "kettlebell-swing",
       "name": "Kettlebell swing",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "kettlebell-swing--masculino--auto-b8a8054e6f9d.webp"
     },
     {
       "id": "landmine-romanian-deadlift",
       "name": "Landmine Romanian Deadlift",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "landmine-romanian-deadlift--masculino--auto-6cbba0661180.webp"
     },
     {
       "id": "nordic-hamstring-curl",
       "name": "Nordic Hamstring Curl",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "nordic-hamstring-curl--masculino--auto-598ea5f1e002.webp"
     },
     {
       "id": "cable-kickback",
       "name": "Patada de glúteo en polea",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "cable-kickback--masculino--auto-0abbca267fc7.webp"
     },
     {
       "id": "single-leg-romanian-deadlift",
       "name": "Peso muerto a una pierna",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "single-leg-romanian-deadlift--masculino--auto-c187a81e0a04.webp"
     },
     {
       "id": "deadlift",
@@ -1798,8 +1798,8 @@
       "id": "romanian-deadlift",
       "name": "Peso muerto rumano",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "romanian-deadlift--masculino--auto-086370eaaef0.webp"
     },
     {
       "id": "dumbbell-romanian-deadlift",
@@ -5097,43 +5097,43 @@
       "id": "plank-shoulder-tap",
       "name": "Plank Shoulder Tap",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "plank-shoulder-tap--femenino--auto-c3aecb698564.webp"
     },
     {
       "id": "plank-up-down",
       "name": "Plank Up-Down",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "plank-up-down--femenino--auto-2c6d0f1c899c.webp"
     },
     {
       "id": "reverse-crunch",
       "name": "Reverse crunch",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "reverse-crunch--femenino--auto-073d2a035e1c.webp"
     },
     {
       "id": "ab-wheel-rollout",
       "name": "Rueda abdominal",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "ab-wheel-rollout--femenino--auto-c4b54e767462.webp"
     },
     {
       "id": "seated-knee-tuck",
       "name": "Seated Knee Tuck",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "seated-knee-tuck--femenino--auto-bce1722f9b40.webp"
     },
     {
       "id": "side-plank-hip-dip",
       "name": "Side Plank Hip Dip",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "side-plank-hip-dip--femenino--auto-6c52664c1965.webp"
     },
     {
       "id": "sit-up",

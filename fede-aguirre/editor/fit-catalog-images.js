@@ -2181,6 +2181,11 @@ window.FIT_CATALOG_IMAGES = {
       "file": "romanian-deadlift--femenino--chatgpt01.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "romanian-deadlift--masculino--auto-086370eaaef0.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "dumbbell-lunge": {
@@ -2253,6 +2258,11 @@ window.FIT_CATALOG_IMAGES = {
   "cable-kickback": {
     "femenino": {
       "file": "cable-kickback--femenino--auto-78ed48c63be8.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "cable-kickback--masculino--auto-0abbca267fc7.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3042,11 +3052,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "kettlebell-swing--femenino--auto-b437c102771a.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "kettlebell-swing--masculino--auto-b8a8054e6f9d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "landmine-romanian-deadlift": {
     "femenino": {
       "file": "landmine-romanian-deadlift--femenino--auto-246fc471068e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "landmine-romanian-deadlift--masculino--auto-6cbba0661180.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3056,11 +3076,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "nordic-hamstring-curl--femenino--auto-c3c186d1a7a3.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "nordic-hamstring-curl--masculino--auto-598ea5f1e002.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "single-leg-romanian-deadlift": {
     "femenino": {
       "file": "single-leg-romanian-deadlift--femenino--auto-c6f921937548.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "single-leg-romanian-deadlift--masculino--auto-c187a81e0a04.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3439,6 +3469,48 @@ window.FIT_CATALOG_IMAGES = {
   "side-plank": {
     "femenino": {
       "file": "side-plank--femenino--auto-a8026f20c155.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "plank-shoulder-tap": {
+    "femenino": {
+      "file": "plank-shoulder-tap--femenino--auto-c3aecb698564.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "plank-up-down": {
+    "femenino": {
+      "file": "plank-up-down--femenino--auto-2c6d0f1c899c.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "reverse-crunch": {
+    "femenino": {
+      "file": "reverse-crunch--femenino--auto-073d2a035e1c.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "ab-wheel-rollout": {
+    "femenino": {
+      "file": "ab-wheel-rollout--femenino--auto-c4b54e767462.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "seated-knee-tuck": {
+    "femenino": {
+      "file": "seated-knee-tuck--femenino--auto-bce1722f9b40.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "side-plank-hip-dip": {
+    "femenino": {
+      "file": "side-plank-hip-dip--femenino--auto-6c52664c1965.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
