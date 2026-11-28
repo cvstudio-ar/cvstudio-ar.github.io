@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "2215bc828db4f1eca218988898697aba25827cf4",
+  "updatedFrom": "9460914cb948f770587059ed08a7a60e317195ba",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -1889,43 +1889,43 @@
       "id": "stability-ball-hamstring-curl",
       "name": "Stability Ball Hamstring Curl",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stability-ball-hamstring-curl--masculino--auto-8e6800b81fd0.webp"
     },
     {
       "id": "standing-cable-hip-abduction",
       "name": "Standing Cable Hip Abduction",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-cable-hip-abduction--masculino--auto-1b6cdf2fad89.webp"
     },
     {
       "id": "glute-squeeze",
       "name": "Standing Glute Squeezes",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "glute-squeeze--masculino--auto-e6e2d4c5d6b0.webp"
     },
     {
       "id": "standing-hamstring-curl",
       "name": "Standing Hamstring Curl",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-hamstring-curl--masculino--auto-0f20eadb12cd.webp"
     },
     {
       "id": "standing-leg-curl-machine",
       "name": "Standing Leg Curl Machine",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-leg-curl-machine--masculino--auto-211e4d65c4fb.webp"
     },
     {
       "id": "suspension-hamstring-curl",
       "name": "Suspension Hamstring Curl",
       "group": "GLÚTEOS · FEMORALES",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "suspension-hamstring-curl--masculino--auto-edb8be03dbbd.webp"
     },
     {
       "id": "band-ankle-dorsiflexion",
@@ -5223,43 +5223,43 @@
       "id": "ninety-ninety-hip-stretch",
       "name": "90/90 Hip Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "ninety-ninety-hip-stretch--femenino--auto-3ddf69fcbbd4.webp"
     },
     {
       "id": "adductor-rock-backs",
       "name": "Adductor Rock-Backs",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "adductor-rock-backs--femenino--auto-15cbd01006b3.webp"
     },
     {
       "id": "ankle-circles",
       "name": "Ankle Circles",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "ankle-circles--femenino--auto-6fdce4d21efd.webp"
     },
     {
       "id": "ankle-rocks",
       "name": "Ankle Rocks",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "ankle-rocks--femenino--auto-f1cdb9cce82a.webp"
     },
     {
       "id": "arm-crossovers",
       "name": "Arm Crossovers",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "arm-crossovers--femenino--auto-a7a845374d96.webp"
     },
     {
       "id": "band-dislocates",
       "name": "Band Dislocates",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "band-dislocates--femenino--auto-c5291828701a.webp"
     },
     {
       "id": "band-lateral-walk",

@@ -3237,11 +3237,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "stability-ball-hamstring-curl--femenino--auto-e356dd9eb3d4.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "stability-ball-hamstring-curl--masculino--auto-8e6800b81fd0.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "standing-cable-hip-abduction": {
     "femenino": {
       "file": "standing-cable-hip-abduction--femenino--auto-222ec4c14a65.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "standing-cable-hip-abduction--masculino--auto-1b6cdf2fad89.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3251,11 +3261,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "glute-squeeze--femenino--auto-479df049b6ba.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "glute-squeeze--masculino--auto-e6e2d4c5d6b0.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "standing-hamstring-curl": {
     "femenino": {
       "file": "standing-hamstring-curl--femenino--auto-e8fd744b92bb.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "standing-hamstring-curl--masculino--auto-0f20eadb12cd.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3265,11 +3285,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "standing-leg-curl-machine--femenino--auto-ab2dc60ad626.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "standing-leg-curl-machine--masculino--auto-211e4d65c4fb.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "suspension-hamstring-curl": {
     "femenino": {
       "file": "suspension-hamstring-curl--femenino--auto-105a149a8885.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "suspension-hamstring-curl--masculino--auto-edb8be03dbbd.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3655,6 +3685,48 @@ window.FIT_CATALOG_IMAGES = {
   "cable-woodchopper": {
     "femenino": {
       "file": "cable-woodchopper--femenino--auto-2a8feaa4ee39.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "ninety-ninety-hip-stretch": {
+    "femenino": {
+      "file": "ninety-ninety-hip-stretch--femenino--auto-3ddf69fcbbd4.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "adductor-rock-backs": {
+    "femenino": {
+      "file": "adductor-rock-backs--femenino--auto-15cbd01006b3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "ankle-circles": {
+    "femenino": {
+      "file": "ankle-circles--femenino--auto-6fdce4d21efd.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "ankle-rocks": {
+    "femenino": {
+      "file": "ankle-rocks--femenino--auto-f1cdb9cce82a.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "arm-crossovers": {
+    "femenino": {
+      "file": "arm-crossovers--femenino--auto-a7a845374d96.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "band-dislocates": {
+    "femenino": {
+      "file": "band-dislocates--femenino--auto-c5291828701a.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
