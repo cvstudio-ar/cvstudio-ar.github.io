@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "9460914cb948f770587059ed08a7a60e317195ba",
+  "updatedFrom": "2f466bacbbb1a97fa9a6b0e92994ccb236ecc0ce",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -1931,43 +1931,43 @@
       "id": "band-ankle-dorsiflexion",
       "name": "Band Ankle Dorsiflexion",
       "group": "GEMELOS · PANTORRILLAS",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "band-ankle-dorsiflexion--masculino--auto-924407ac3fa3.webp"
     },
     {
       "id": "leg-press-calf-raise",
       "name": "Leg Press Calf Raise",
       "group": "GEMELOS · PANTORRILLAS",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "leg-press-calf-raise--masculino--auto-b48573229512.webp"
     },
     {
       "id": "seated-calf-raise-machine",
       "name": "Seated Calf Raise Machine",
       "group": "GEMELOS · PANTORRILLAS",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "seated-calf-raise-machine--masculino--auto-2f46bad184ed.webp"
     },
     {
       "id": "tibialis-raise-machine",
       "name": "Tibialis Raise Machine",
       "group": "GEMELOS · PANTORRILLAS",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "tibialis-raise-machine--masculino--auto-60d46dda40b1.webp"
     },
     {
       "id": "wall-tibialis-raise",
       "name": "Wall Tibialis Raise",
       "group": "GEMELOS · PANTORRILLAS",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "wall-tibialis-raise--masculino--auto-76e7352f30ac.webp"
     },
     {
       "id": "bicycle-crunch",
       "name": "Abdominal bicicleta",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "bicycle-crunch--masculino--auto-0b8a3947bff9.webp"
     },
     {
       "id": "band-pallof-press",
@@ -5265,43 +5265,43 @@
       "id": "band-lateral-walk",
       "name": "Band Lateral Walk",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "band-lateral-walk--femenino--auto-c8208674bc4d.webp"
     },
     {
       "id": "bear-crawl",
       "name": "Bear crawl",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "bear-crawl--femenino--auto-1f69a9e2d755.webp"
     },
     {
       "id": "air-bike",
       "name": "Bicicleta de aire",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "air-bike--femenino--auto-9dce402a4579.webp"
     },
     {
       "id": "stationary-bike",
       "name": "Bicicleta fija",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stationary-bike--femenino--auto-b3adaaae671d.webp"
     },
     {
       "id": "bodyweight-good-mornings",
       "name": "Bodyweight Good Mornings",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "bodyweight-good-mornings--femenino--auto-7417fea9a04f.webp"
     },
     {
       "id": "box-jump",
       "name": "Box Jump",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "box-jump--femenino--auto-33ce9fe9cc91.webp"
     },
     {
       "id": "broad-jump",

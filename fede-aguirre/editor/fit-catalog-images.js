@@ -3309,11 +3309,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "band-ankle-dorsiflexion--femenino--auto-04c4abe121fe.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "band-ankle-dorsiflexion--masculino--auto-924407ac3fa3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "leg-press-calf-raise": {
     "femenino": {
       "file": "leg-press-calf-raise--femenino--auto-f0cd3a8ee6e1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "leg-press-calf-raise--masculino--auto-b48573229512.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3323,11 +3333,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "seated-calf-raise-machine--femenino--auto-1cd9743235a7.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "seated-calf-raise-machine--masculino--auto-2f46bad184ed.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "tibialis-raise-machine": {
     "femenino": {
       "file": "tibialis-raise-machine--femenino--auto-7e62114673e1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "tibialis-raise-machine--masculino--auto-60d46dda40b1.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3337,11 +3357,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "wall-tibialis-raise--femenino--auto-40910130f6fd.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "wall-tibialis-raise--masculino--auto-76e7352f30ac.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "bicycle-crunch": {
     "femenino": {
       "file": "bicycle-crunch--femenino--auto-c9a3604c69e2.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "bicycle-crunch--masculino--auto-0b8a3947bff9.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3727,6 +3757,48 @@ window.FIT_CATALOG_IMAGES = {
   "band-dislocates": {
     "femenino": {
       "file": "band-dislocates--femenino--auto-c5291828701a.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "band-lateral-walk": {
+    "femenino": {
+      "file": "band-lateral-walk--femenino--auto-c8208674bc4d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "bear-crawl": {
+    "femenino": {
+      "file": "bear-crawl--femenino--auto-1f69a9e2d755.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "air-bike": {
+    "femenino": {
+      "file": "air-bike--femenino--auto-9dce402a4579.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "stationary-bike": {
+    "femenino": {
+      "file": "stationary-bike--femenino--auto-b3adaaae671d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "bodyweight-good-mornings": {
+    "femenino": {
+      "file": "bodyweight-good-mornings--femenino--auto-7417fea9a04f.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "box-jump": {
+    "femenino": {
+      "file": "box-jump--femenino--auto-33ce9fe9cc91.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
