@@ -1,0 +1,112 @@
+import {db,run,esc,formValues,routes} from './api.js';
+import {config} from './config.js';
+
+const POST_AUTH='fede-fit-invitation';
+export function invitationToken() {
+  const token=new URLSearchParams(location.hash.slice(1)).get('invitacion');
+  if(token && /^[a-f0-9]{64}$/.test(token)){
+    sessionStorage.setItem(POST_AUTH,token);
+    history.replaceState(null,'',location.pathname+location.search);
+  }
+  return sessionStorage.getItem(POST_AUTH);
+}
+export function authScreen(host, space, token, feedback, refresh, recovery) {
+  const student=space!=='coach';
+  const heading=recovery?'Elegí una nueva contraseña':space==='invite'?'Ingresá para completar tu cuestionario':student?'Tu espacio de entrenamiento':'Espacio del entrenador';
+  host.innerHTML='<section class="panel narrow"><h1>'+heading+'</h1>'+
+    (!student?'<p>Gestioná alumnos, planes y controles.</p>':'')+
+    '<form id="privateLogin">'+(recovery?'':'<label><span>Correo electrónico</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>')+
+    '<label><span>Contraseña</span><input name="password" type="password" minlength="8" maxlength="72" autocomplete="'+(recovery?'new-password':'current-password')+'"></label>'+
+    '<div class="actions"><button class="primary" type="submit" value="'+(recovery?'recover':'login')+'">'+(recovery?'Actualizar contraseña':'Ingresar')+'</button>'+
+    (!recovery&&config.emailRecovery?'<button type="submit" value="reset" formnovalidate>Recuperar contraseña</button>':'')+
+    (space==='invite'&&token&&!recovery?'<button type="submit" value="signup">Crear cuenta</button>':'')+'</div></form>'+
+    (!recovery?'<p class="muted">Para completar una invitación, usá el correo indicado por tu entrenador.</p>':'')+'</section>';
+  host.querySelector('form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const form=event.target,values=formValues(form),action=event.submitter.value;
+    try {
+      if(action!=='recover' && !form.elements.email.reportValidity())return;
+      if(action!=='reset' && !values.password) throw new Error('Ingresá una contraseña.');
+      const redirect=new URL(space==='invite'?routes.invite:student?routes.student:routes.coach);
+      if(action==='reset'){
+        if(!config.emailRecovery)throw new Error('La recuperación por correo todavía no está habilitada.');
+        await run(db.auth.resetPasswordForEmail(values.email,{redirectTo:redirect.href}));
+        feedback('Si el correo está registrado, vas a recibir el acceso de recuperación.');return;
+      }
+      if(action==='recover'){
+        await run(db.auth.updateUser({password:values.password}));
+        feedback('Contraseña actualizada.');await refresh(true);return;
+      }
+      if(action==='signup'){
+        if(values.password.length<12)throw new Error('Elegí una contraseña de al menos 12 caracteres.');
+        const {data,error}=await db.functions.invoke('fit-activate',{body:{token,email:values.email,password:values.password}});
+        if(error){
+          const response=error.context;
+          const message=response instanceof Response?(await response.json().catch(()=>null))?.error:null;
+          throw new Error(message || 'No se pudo activar la cuenta.');
+        }
+        if(!data?.ok)throw new Error('No se pudo activar la cuenta.');
+      }
+      await run(db.auth.signInWithPassword({email:values.email,password:values.password}));
+      await refresh();
+    }catch(error){feedback(error.message,true);}
+  });
+}
+const sections=[
+  ['personal','Datos personales y contacto',[
+    ['name','Nombre y apellido','text',true],['phone','Teléfono de contacto','tel'],['model','Modelo visual para las fichas','model'],['age','Edad (opcional)','number']]],
+  ['goals','Objetivos, experiencia y disponibilidad',[
+    ['goal','Objetivo de entrenamiento','textarea'],['experience','Experiencia previa','textarea'],['availability','Días y horarios disponibles','textarea']]],
+  ['evaluation','Evaluación inicial (opcional)',[
+    ['height','Estatura en cm','number'],['weight','Peso en kg','number'],['waist','Cintura en cm','number'],['limitations','Limitaciones o adaptaciones que quieras informar','textarea']]],
+  ['habits','Hábitos y descanso (opcional)',[
+    ['food','Hábitos alimentarios','textarea'],['sleep','Descanso','textarea'],['supplements','Suplementación actual indicada','textarea']]]
+];
+export const questionLabels=Object.fromEntries(sections.flatMap(([,title,fields])=>fields.map(([id,label])=>[id,label])));
+function prompt([id,label,type,required]) {
+  const attrs=' name="'+id+'"'+(required?' required':'');
+  const input=type==='model'?'<select'+attrs+'><option value="masculino">Masculino</option><option value="femenino">Femenino</option></select>':
+    type==='textarea'?'<textarea'+attrs+' maxlength="1800"></textarea>':
+    '<input'+attrs+' type="'+type+'" '+(type==='number'?'min="0" max="350" step=".1"':'maxlength="'+(id==='name'?100:id==='phone'?32:180)+'"')+'>';
+  return '<label><span>'+esc(label)+'</span>'+input+'</label>';
+}
+export function inviteScreen(host,user,token,feedback){
+  if(!token){
+    host.innerHTML='<section class="panel narrow"><h1>Cuestionario inicial</h1><p>Abrí el enlace individual que recibiste por WhatsApp.</p><a href="'+routes.student.href+'">Ir a mi espacio</a></section>';return;
+  }
+  host.innerHTML='<section class="panel narrow"><h1>Tu punto de partida</h1><p class="muted">'+esc(user.email)+'</p><p id="stage" aria-live="polite"></p>'+
+    '<form id="questionnaire">'+sections.map(([id,label,prompts],i)=>'<fieldset data-section="'+id+'"'+(i?' hidden':'')+'><legend>'+esc(label)+'</legend>'+
+      prompts.map(prompt).join('')+(i===3?
+      '<details open><summary>Privacidad y consentimiento</summary><p>Federico Aguirre y tu cuenta pueden consultar las respuestas para evaluar y organizar tu entrenamiento. Podés omitir mediciones y limitaciones. Usá tu enlace de invitación para volver a contactar al entrenador si necesitás revisar, corregir o pedir la eliminación de tus datos.</p>'+
+      '<p>El cuestionario sirve para planificar el entrenamiento. Las fotografías de progreso son opcionales y requieren un permiso separado en tu expediente.</p></details>'+
+      '<label><input type="checkbox" name="consent" required> Acepto que Federico Aguirre reciba y conserve estas respuestas para el seguimiento de mi entrenamiento.</label>':'')+'</fieldset>').join('')+
+    '<div class="actions"><button id="back" type="button">Anterior</button><button id="next" type="button" class="primary">Siguiente</button><button id="send" type="submit" class="primary">Enviar cuestionario</button></div></form></section>';
+  const form=host.querySelector('form'), steps=[...form.querySelectorAll('fieldset')];
+  let stage=0;
+  const show=()=>{
+    steps.forEach((step,i)=>step.hidden=i!==stage);
+    host.querySelector('#stage').textContent='Paso '+(stage+1)+' de '+steps.length;
+    host.querySelector('#back').hidden=stage===0;
+    host.querySelector('#next').hidden=stage===steps.length-1;
+    host.querySelector('#send').hidden=stage!==steps.length-1;
+  };
+  const valid=()=>[...steps[stage].querySelectorAll('input,textarea,select')].every(input=>input.reportValidity());
+  host.querySelector('#back').onclick=()=>{stage--;show();};
+  host.querySelector('#next').onclick=()=>{if(valid()){stage++;show();}};
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(stage!==steps.length-1 || !valid())return;
+    const submit=event.submitter;
+    submit.disabled=true;
+    try{
+      const answers=Object.fromEntries(steps.map(step=>[step.dataset.section,Object.fromEntries(
+        [...step.querySelectorAll('input:not([type="checkbox"]),textarea,select')].map(input=>[input.name,input.value.trim()])
+      )]));
+      await run(db.rpc('fit_submit_invite',{p_token:token,p_answers:answers,p_consent:form.elements.consent.checked}));
+      sessionStorage.removeItem(POST_AUTH);
+      host.innerHTML='<section class="panel narrow"><h1>Cuestionario recibido</h1><p>Federico puede revisarlo desde su panel.</p><a class="action" href="'+routes.student.href+'">Ir a mi espacio</a></section>';
+      feedback('Cuestionario enviado.');
+    }catch(error){feedback(error.message,true);}finally{submit.disabled=false;}
+  };
+  show();
+}

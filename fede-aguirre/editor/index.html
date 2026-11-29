@@ -206,9 +206,10 @@ const byId = id => document.getElementById(id);
 const deep = obj => JSON.parse(JSON.stringify(obj));
 const defaultItem = ()=>({name:'NOMBRE DEL EJERCICIO',series:'__',reps:'__/__/__',rest:'__ s.',pose:'stand',muscle:'chest',id:null});
 const defaultData = ()=>({visualMode:'3d',brand:'FEDE AGUIRRE',subbrand:'FITNESS',day:'1',group:'PECTORAL',student:'',date:'',accent:'#adff19',items:FIRST_DAY.items.map(x=>({...x,id:null}))});
+const privateRoutine=window.parent!==window && new URLSearchParams(location.search).has('rutina-privada');
 let routine=defaultData(),active=0;
-try {const stored=localStorage.getItem('fede-fitness-editor-v2');if(stored){let data=JSON.parse(stored);if(Array.isArray(data.items)&&data.items.length>0)routine={...routine,...data,visualMode:'3d',items:data.items.slice(0,6)};}} catch(e){}
-function save(){try{localStorage.setItem('fede-fitness-editor-v2',JSON.stringify(routine));}catch(e){}}
+try {const stored=privateRoutine?null:localStorage.getItem('fede-fitness-editor-v2');if(stored){let data=JSON.parse(stored);if(Array.isArray(data.items)&&data.items.length>0)routine={...routine,...data,visualMode:'3d',items:data.items.slice(0,6)};}} catch(e){}
+function save(){if(privateRoutine)return;try{localStorage.setItem('fede-fitness-editor-v2',JSON.stringify(routine));}catch(e){}}
 function safe(s){return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 function updatePoster(){
  document.documentElement.style.setProperty('--accent',routine.accent||'#adff19');
@@ -440,6 +441,7 @@ byId('blank').addEventListener('click',()=>{routine={...routine,day:'__',group:'
 updatePoster();refreshEditors();
 </script>
 <script src="./fit-catalog-images.js?v=cef63624f44f"></script>
-<script src="./fit-visuals.js?v=cef63624f44f"></script>
-<script src="./fit-suite.js?v=20261127-4"></script>
+<script src="./fit-visuals.js?v=20261129-private1"></script>
+<script src="./fit-suite.js?v=20261129-private1"></script>
+<script src="./plataforma/routine-bridge.js"></script>
 </body></html>
