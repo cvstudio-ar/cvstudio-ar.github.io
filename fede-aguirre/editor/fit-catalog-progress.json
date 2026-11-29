@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "8d81d471878ba89832bb26f4eda20bd16a7dab63",
+  "updatedFrom": "db33f77287d16825132f1cc84852f40e4a7981ca",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2057,43 +2057,43 @@
       "id": "leg-raises",
       "name": "Elevación de piernas",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "leg-raises--masculino--auto-394490494208.webp"
     },
     {
       "id": "hanging-leg-raise",
       "name": "Elevación de piernas colgado",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hanging-leg-raise--masculino--auto-228d9bf30a0f.webp"
     },
     {
       "id": "hanging-knee-raise",
       "name": "Elevación de rodillas colgado",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hanging-knee-raise--masculino--auto-c8b1c8aa3322.webp"
     },
     {
       "id": "flutter-kicks",
       "name": "Flutter kicks",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "flutter-kicks--masculino--auto-e12357562586.webp"
     },
     {
       "id": "russian-twists",
       "name": "Giros rusos",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "russian-twists--masculino--auto-5636b7d5601e.webp"
     },
     {
       "id": "heel-taps",
       "name": "Heel Taps",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "heel-taps--masculino--auto-e08edd218636.webp"
     },
     {
       "id": "hollow-body-hold",
@@ -5391,43 +5391,43 @@
       "id": "downward-dog",
       "name": "Downward Dog",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "downward-dog--femenino--auto-731cb4451705.webp"
     },
     {
       "id": "dumbbell-calf-raise",
       "name": "Dumbbell Calf Raise",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dumbbell-calf-raise--femenino--auto-06b4bf0b30c5.webp"
     },
     {
       "id": "calf-raises",
       "name": "Elevación de gemelos",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "calf-raises--femenino--auto-ee826e66208e.webp"
     },
     {
       "id": "elliptical",
       "name": "Elíptico",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "elliptical--femenino--auto-7f8796782854.webp"
     },
     {
       "id": "stair-climber",
       "name": "Escaladora",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stair-climber--femenino--auto-8d36ea419f35.webp"
     },
     {
       "id": "pigeon-stretch",
       "name": "Estiramiento de glúteo/piriforme",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "pigeon-stretch--femenino--auto-96878f03fbc1.webp"
     },
     {
       "id": "figure-four-stretch",

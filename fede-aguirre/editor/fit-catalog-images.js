@@ -3525,11 +3525,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "leg-raises--femenino--auto-f417d4495439.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "leg-raises--masculino--auto-394490494208.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "hanging-leg-raise": {
     "femenino": {
       "file": "hanging-leg-raise--femenino--auto-2e65d82d97d1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "hanging-leg-raise--masculino--auto-228d9bf30a0f.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3539,11 +3549,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "hanging-knee-raise--femenino--auto-d1379064c526.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "hanging-knee-raise--masculino--auto-c8b1c8aa3322.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "flutter-kicks": {
     "femenino": {
       "file": "flutter-kicks--femenino--auto-7ce47dcf6b08.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "flutter-kicks--masculino--auto-e12357562586.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3553,11 +3573,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "russian-twists--femenino--auto-851df1b8513b.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "russian-twists--masculino--auto-5636b7d5601e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "heel-taps": {
     "femenino": {
       "file": "heel-taps--femenino--auto-c1ba3371725a.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "heel-taps--masculino--auto-e08edd218636.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3943,6 +3973,48 @@ window.FIT_CATALOG_IMAGES = {
   "cross-body-shoulder-stretch": {
     "femenino": {
       "file": "cross-body-shoulder-stretch--femenino--auto-fe9d9505853d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "downward-dog": {
+    "femenino": {
+      "file": "downward-dog--femenino--auto-731cb4451705.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "dumbbell-calf-raise": {
+    "femenino": {
+      "file": "dumbbell-calf-raise--femenino--auto-06b4bf0b30c5.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "calf-raises": {
+    "femenino": {
+      "file": "calf-raises--femenino--auto-ee826e66208e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "elliptical": {
+    "femenino": {
+      "file": "elliptical--femenino--auto-7f8796782854.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "stair-climber": {
+    "femenino": {
+      "file": "stair-climber--femenino--auto-8d36ea419f35.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "pigeon-stretch": {
+    "femenino": {
+      "file": "pigeon-stretch--femenino--auto-96878f03fbc1.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
