@@ -1,6 +1,16 @@
 (function fitVisuals(){
   'use strict';
   const $=id=>document.getElementById(id);
+
+  const workspace=$('poster')?.closest('.workspace');
+  if(workspace&&'ResizeObserver' in window){
+    const previewWidth=900;
+    const resizePreview=new ResizeObserver(([entry])=>{
+      const width=entry.contentRect.width;
+      if(width>0) workspace.style.setProperty('--fit-preview-scale',Math.min(1,width/previewWidth));
+    });
+    resizePreview.observe(workspace);
+  }
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const models={masculino:'Masculino',femenino:'Femenino',neutro:'Neutro'};
   const photoMap={'bench-press':'bench_bar','dumbbell-chest-press':'bench_db','incline-dumbbell-press':'incline_db','dips':'dips','squat':'quads','lateral-raises':'shoulders','lat-pulldown':'back','crunches':'core'};

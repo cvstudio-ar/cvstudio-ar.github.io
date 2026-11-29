@@ -7,14 +7,14 @@ window.FIT_CATALOG_IMAGES = {
       "provisional": false
     },
     "femenino": {
-      "file": "pull-up--femenino--back02.webp",
+      "file": "pull-up--femenino--audit-1b6487ebc087.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "dumbbell-chest-press": {
     "masculino": {
-      "file": "dumbbell-chest-press--masculino--card21.svg",
+      "file": "dumbbell-chest-press--masculino--audit-25364029225e.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -26,12 +26,12 @@ window.FIT_CATALOG_IMAGES = {
   },
   "bodyweight-squat": {
     "masculino": {
-      "file": "bodyweight-squat--masculino.webp",
+      "file": "bodyweight-squat--masculino--audit-a0d067673bff.webp",
       "label": "POSTURA",
       "provisional": false
     },
     "femenino": {
-      "file": "bodyweight-squat--femenino.webp",
+      "file": "bodyweight-squat--femenino--audit-29dee66b9166.webp",
       "label": "POSTURA",
       "provisional": false
     }
@@ -62,43 +62,43 @@ window.FIT_CATALOG_IMAGES = {
   },
   "squat": {
     "masculino": {
-      "file": "squat--masculino--v3.webp",
+      "file": "squat--masculino--audit-987629eeac45.webp",
       "label": "POSTURA",
       "provisional": false
     },
     "femenino": {
-      "file": "squat--femenino--v3.webp",
+      "file": "squat--femenino--audit-8989a01de405.webp",
       "label": "POSTURA",
       "provisional": false
     }
   },
   "deadlift": {
     "masculino": {
-      "file": "deadlift--masculino--v3.webp",
+      "file": "deadlift--masculino--audit-b5fa4e46a89c.webp",
       "label": "MOVIMIENTO",
       "provisional": false
     },
     "femenino": {
-      "file": "deadlift--femenino--v3.webp",
+      "file": "deadlift--femenino--audit-02fc6ca5eb6d.webp",
       "label": "MOVIMIENTO",
       "provisional": false
     }
   },
   "biceps-curl": {
     "masculino": {
-      "file": "biceps-curl--masculino--v3.webp",
+      "file": "biceps-curl--masculino--audit-0b1444d2c1e9.webp",
       "label": "MOVIMIENTO",
       "provisional": false
     },
     "femenino": {
-      "file": "biceps-curl--femenino--v3.webp",
+      "file": "biceps-curl--femenino--audit-7d50081e35a6.webp",
       "label": "MOVIMIENTO",
       "provisional": false
     }
   },
   "bench-press": {
     "masculino": {
-      "file": "bench-press--masculino--card21.svg",
+      "file": "bench-press--masculino--audit-cccc1c57248d.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -110,12 +110,12 @@ window.FIT_CATALOG_IMAGES = {
   },
   "incline-dumbbell-press": {
     "masculino": {
-      "file": "incline-dumbbell-press--masculino--card21.svg",
+      "file": "incline-dumbbell-press--masculino--audit-89765adf5aa0.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "incline-dumbbell-press--femenino--v16.webp",
+      "file": "incline-dumbbell-press--femenino--audit-ffd6f29b262e.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -127,62 +127,62 @@ window.FIT_CATALOG_IMAGES = {
       "provisional": false
     },
     "femenino": {
-      "file": "lat-pulldown--femenino--back05.webp",
+      "file": "lat-pulldown--femenino--audit-0f13a5a63720.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "barbell-curl": {
     "masculino": {
-      "file": "barbell-curl--masculino--v3.webp",
+      "file": "barbell-curl--masculino--audit-ea1f4b8e6902.webp",
       "label": "MOVIMIENTO",
       "provisional": false
     },
     "femenino": {
-      "file": "barbell-curl--femenino--v3.webp",
+      "file": "barbell-curl--femenino--audit-10c175db2703.webp",
       "label": "MOVIMIENTO",
       "provisional": false
     }
   },
   "cable-fly-high-to-low": {
     "masculino": {
-      "file": "cable-fly-high-to-low--masculino--v4.webp",
+      "file": "cable-fly-high-to-low--masculino--audit-1f7862e4cba9.webp",
       "label": "INICIO",
       "provisional": false
     },
     "femenino": {
-      "file": "cable-fly-high-to-low--femenino--v16.webp",
+      "file": "cable-fly-high-to-low--femenino--audit-6e233194e894.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "chest-press-machine": {
     "masculino": {
-      "file": "chest-press-machine--masculino--card21.svg",
+      "file": "chest-press-machine--masculino--audit-1c2cd0b5cfd9.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "chest-press-machine--femenino--v16.webp",
+      "file": "chest-press-machine--femenino--audit-8983912c02ec.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "assisted-dip-machine": {
     "masculino": {
-      "file": "assisted-dip-machine--masculino--v5.webp",
+      "file": "assisted-dip-machine--masculino--audit-305c503e0f52.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "assisted-dip-machine--femenino--v14.webp",
+      "file": "assisted-dip-machine--femenino--audit-c199e17e54c7.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "barbell-floor-press": {
     "masculino": {
-      "file": "barbell-floor-press--masculino--v5.webp",
+      "file": "barbell-floor-press--masculino--audit-89da4d458e76.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -194,31 +194,31 @@ window.FIT_CATALOG_IMAGES = {
   },
   "bench-dip": {
     "masculino": {
-      "file": "bench-dip--masculino--v5.webp",
+      "file": "bench-dip--masculino--audit-6f254cfd600f.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "bench-dip--femenino--v14.webp",
+      "file": "bench-dip--femenino--audit-80eeed284ae9.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "cable-crossover": {
     "masculino": {
-      "file": "cable-crossover--masculino--v5.webp",
+      "file": "cable-crossover--masculino--audit-beddd5632888.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "cable-crossover--femenino--v19.webp",
+      "file": "cable-crossover--femenino--audit-44642a5bef57.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "close-grip-bench-press": {
     "masculino": {
-      "file": "close-grip-bench-press--masculino--v5.webp",
+      "file": "close-grip-bench-press--masculino--audit-e3e374d41a54.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -235,14 +235,14 @@ window.FIT_CATALOG_IMAGES = {
       "provisional": false
     },
     "femenino": {
-      "file": "decline-push-up--femenino--v12.webp",
+      "file": "decline-push-up--femenino--audit-8585f97d02c9.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "diamond-push-up": {
     "masculino": {
-      "file": "diamond-push-up--masculino--v5.webp",
+      "file": "diamond-push-up--masculino--audit-f7b196f7005c.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -254,43 +254,43 @@ window.FIT_CATALOG_IMAGES = {
   },
   "dips": {
     "masculino": {
-      "file": "dips--masculino--v5.webp",
+      "file": "dips--masculino--audit-61d5b8afb507.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "dips--femenino--v13.webp",
+      "file": "dips--femenino--audit-d530779e8d17.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "dumbbell-floor-press": {
     "masculino": {
-      "file": "dumbbell-floor-press--masculino--v5.webp",
+      "file": "dumbbell-floor-press--masculino--audit-a4caada9d048.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "dumbbell-floor-press--femenino--v14.webp",
+      "file": "dumbbell-floor-press--femenino--audit-f24256e07667.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "dumbbell-pullover": {
     "masculino": {
-      "file": "dumbbell-pullover--masculino--v5.webp",
+      "file": "dumbbell-pullover--masculino--audit-68d26464dd76.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "dumbbell-pullover--femenino--v13.webp",
+      "file": "dumbbell-pullover--femenino--audit-b13c8d71c973.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "dumbbell-squeeze-press": {
     "masculino": {
-      "file": "dumbbell-squeeze-press--masculino--v5.webp",
+      "file": "dumbbell-squeeze-press--masculino--audit-d754fd2f3309.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -302,12 +302,12 @@ window.FIT_CATALOG_IMAGES = {
   },
   "incline-bench-press": {
     "masculino": {
-      "file": "incline-bench-press--masculino--v5.webp",
+      "file": "incline-bench-press--masculino--audit-05e8431b0338.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "incline-bench-press--femenino--v15.webp",
+      "file": "incline-bench-press--femenino--audit-5fa60cc545f4.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -319,38 +319,38 @@ window.FIT_CATALOG_IMAGES = {
       "provisional": false
     },
     "femenino": {
-      "file": "incline-push-up--femenino--v14.webp",
+      "file": "incline-push-up--femenino--audit-8f473bb33329.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "knee-push-up": {
     "masculino": {
-      "file": "knee-push-up--masculino--v5.webp",
+      "file": "knee-push-up--masculino--audit-bc65a3f54dfc.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "knee-push-up--femenino--v14.webp",
+      "file": "knee-push-up--femenino--audit-d0eb8c0a1e31.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "pec-deck": {
     "masculino": {
-      "file": "pec-deck--masculino--v5.webp",
+      "file": "pec-deck--masculino--audit-46313797d872.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "pec-deck--femenino--v13.webp",
+      "file": "pec-deck--femenino--audit-a12c5ba4cd2e.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "push-up": {
     "masculino": {
-      "file": "push-up--masculino--v5.webp",
+      "file": "push-up--masculino--audit-544edfefacdf.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -362,44 +362,44 @@ window.FIT_CATALOG_IMAGES = {
   },
   "deficit-push-up": {
     "masculino": {
-      "file": "deficit-push-up--masculino--v5.webp",
+      "file": "deficit-push-up--masculino--audit-37e77363d512.webp",
       "label": "POSTURA",
       "provisional": false
     },
     "femenino": {
-      "file": "deficit-push-up--femenino--v17.webp",
+      "file": "deficit-push-up--femenino--audit-14ca482bc8fc.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "wide-push-up": {
     "masculino": {
-      "file": "wide-push-up--masculino--v5.webp",
+      "file": "wide-push-up--masculino--audit-af4ae0c9278d.webp",
       "label": "POSTURA",
       "provisional": false
     },
     "femenino": {
-      "file": "wide-push-up--femenino--v17.webp",
+      "file": "wide-push-up--femenino--audit-9104aa1f99b2.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "dumbbell-fly": {
     "masculino": {
-      "file": "dumbbell-fly--masculino--v10.webp",
+      "file": "dumbbell-fly--masculino--audit-3a9ac75bc2dc.webp",
       "label": "REFERENCIA",
       "provisional": false,
       "reviewNote": "Referencia fotográfica del ejercicio; validar la técnica con el entrenador."
     },
     "femenino": {
-      "file": "dumbbell-fly--femenino--v13.webp",
+      "file": "dumbbell-fly--femenino--audit-af73b42d50ee.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "barbell-pullover": {
     "masculino": {
-      "file": "barbell-pullover--masculino--v6.webp",
+      "file": "barbell-pullover--masculino--audit-24d73a532f0e.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -411,19 +411,19 @@ window.FIT_CATALOG_IMAGES = {
   },
   "cable-fly-low-to-high": {
     "masculino": {
-      "file": "cable-fly-low-to-high--masculino--v11.webp",
+      "file": "cable-fly-low-to-high--masculino--audit-7040afd19faa.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "cable-fly-low-to-high--femenino--v16.webp",
+      "file": "cable-fly-low-to-high--femenino--audit-08cd61cebeb5.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "dumbbell-decline-press": {
     "masculino": {
-      "file": "dumbbell-decline-press--masculino--v11.webp",
+      "file": "dumbbell-decline-press--masculino--audit-506507b4e145.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -435,7 +435,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "archer-push-up": {
     "masculino": {
-      "file": "archer-push-up--masculino--v8.webp",
+      "file": "archer-push-up--masculino--audit-66980705d53d.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -447,25 +447,25 @@ window.FIT_CATALOG_IMAGES = {
   },
   "hindu-push-up": {
     "masculino": {
-      "file": "hindu-push-up--masculino--v6.webp",
+      "file": "hindu-push-up--masculino--audit-0c235e1ac2b0.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "hindu-push-up--femenino--v12.webp",
+      "file": "hindu-push-up--femenino--audit-fa0ae7bf9fc0.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "incline-dumbbell-fly": {
     "masculino": {
-      "file": "incline-dumbbell-fly--masculino--v10.webp",
+      "file": "incline-dumbbell-fly--masculino--audit-0dd8fa2a392c.webp",
       "label": "REFERENCIA",
       "provisional": false,
       "reviewNote": "Referencia fotográfica del ejercicio; validar la técnica con el entrenador."
     },
     "femenino": {
-      "file": "incline-dumbbell-fly--femenino--v12.webp",
+      "file": "incline-dumbbell-fly--femenino--audit-c12899f92c86.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -477,26 +477,26 @@ window.FIT_CATALOG_IMAGES = {
       "provisional": false
     },
     "femenino": {
-      "file": "kettlebell-press--femenino--v18.webp",
+      "file": "kettlebell-press--femenino--audit-880ecb6514ef.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "plate-loaded-incline-chest-press": {
     "masculino": {
-      "file": "plate-loaded-incline-chest-press--masculino--v6.webp",
+      "file": "plate-loaded-incline-chest-press--masculino--audit-3181aded52bd.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "plate-loaded-incline-chest-press--femenino--v17.webp",
+      "file": "plate-loaded-incline-chest-press--femenino--audit-ce2d9001ee41.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "smith-machine-bench-press": {
     "masculino": {
-      "file": "smith-machine-bench-press--masculino--v10.webp",
+      "file": "smith-machine-bench-press--masculino--audit-ad955979c8b2.webp",
       "label": "REFERENCIA",
       "provisional": false,
       "reviewNote": "Referencia fotográfica del ejercicio; validar la técnica con el entrenador."
@@ -509,19 +509,19 @@ window.FIT_CATALOG_IMAGES = {
   },
   "band-chest-press": {
     "masculino": {
-      "file": "band-chest-press--masculino--v9.webp",
+      "file": "band-chest-press--masculino--audit-e3c44a792d51.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "band-chest-press--femenino--v17.webp",
+      "file": "band-chest-press--femenino--audit-93170f712d5d.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "decline-bench-press": {
     "masculino": {
-      "file": "decline-bench-press--masculino--v11.webp",
+      "file": "decline-bench-press--masculino--audit-a32575721f14.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -533,67 +533,67 @@ window.FIT_CATALOG_IMAGES = {
   },
   "smith-machine-incline-press": {
     "masculino": {
-      "file": "smith-machine-incline-press--masculino--v7.webp",
+      "file": "smith-machine-incline-press--masculino--audit-d01607a1bb52.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "smith-machine-incline-press--femenino--v17.webp",
+      "file": "smith-machine-incline-press--femenino--audit-eaaf45614a1b.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "standing-cable-chest-press": {
     "masculino": {
-      "file": "standing-cable-chest-press--masculino--v7.webp",
+      "file": "standing-cable-chest-press--masculino--audit-895159539bf6.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "standing-cable-chest-press--femenino--v17.webp",
+      "file": "standing-cable-chest-press--femenino--audit-3ef2842fb8b7.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "seated-dip-machine": {
     "masculino": {
-      "file": "seated-dip-machine--masculino--v8.webp",
+      "file": "seated-dip-machine--masculino--audit-08808d426f58.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "seated-dip-machine--femenino--v17.webp",
+      "file": "seated-dip-machine--femenino--audit-3f991e25380b.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "suspension-chest-press": {
     "masculino": {
-      "file": "suspension-chest-press--masculino--v8.webp",
+      "file": "suspension-chest-press--masculino--audit-77280aad8630.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "suspension-chest-press--femenino--v17.webp",
+      "file": "suspension-chest-press--femenino--audit-794bab4a82d4.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "wall-push-up": {
     "masculino": {
-      "file": "wall-push-up--masculino--v8.webp",
+      "file": "wall-push-up--masculino--audit-90f2f4c2e1d5.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "wall-push-up--femenino--v13.webp",
+      "file": "wall-push-up--femenino--audit-1ad967b872e8.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "wide-grip-bench-press": {
     "masculino": {
-      "file": "wide-grip-bench-press--masculino--v10.webp",
+      "file": "wide-grip-bench-press--masculino--audit-689b5ecdce53.webp",
       "label": "REFERENCIA",
       "provisional": false,
       "reviewNote": "Referencia fotográfica del ejercicio; validar la técnica con el entrenador."
@@ -606,7 +606,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "back-extensions": {
     "masculino": {
-      "file": "back-extensions--masculino--back01.webp",
+      "file": "back-extensions--masculino--audit-ef6f5500bda9.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -618,7 +618,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "backpack-row": {
     "masculino": {
-      "file": "backpack-row--masculino--back01.webp",
+      "file": "backpack-row--masculino--audit-b766b0629a5a.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -630,7 +630,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "band-lat-pulldown": {
     "masculino": {
-      "file": "band-lat-pulldown--masculino--back01.webp",
+      "file": "band-lat-pulldown--masculino--audit-4f88d8276bd2.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -642,7 +642,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "band-pull-apart": {
     "masculino": {
-      "file": "band-pull-apart--masculino--back01.webp",
+      "file": "band-pull-apart--masculino--audit-c6149703ad49.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -654,19 +654,19 @@ window.FIT_CATALOG_IMAGES = {
   },
   "bird-dog": {
     "masculino": {
-      "file": "bird-dog--masculino--back01.webp",
+      "file": "bird-dog--masculino--audit-84d9c6b834c5.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "bird-dog--femenino--back01.webp",
+      "file": "bird-dog--femenino--audit-a475ea0509a4.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "cable-shrug": {
     "masculino": {
-      "file": "cable-shrug--masculino--back01.webp",
+      "file": "cable-shrug--masculino--audit-c1a47f45988a.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -678,7 +678,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "cable-upright-row": {
     "masculino": {
-      "file": "cable-upright-row--masculino--back01.webp",
+      "file": "cable-upright-row--masculino--audit-4a87de98a087.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -690,7 +690,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "cable-y-raise": {
     "masculino": {
-      "file": "cable-y-raise--masculino--back01.webp",
+      "file": "cable-y-raise--masculino--audit-8b959023421a.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -702,31 +702,31 @@ window.FIT_CATALOG_IMAGES = {
   },
   "chest-supported-t-bar-row": {
     "masculino": {
-      "file": "chest-supported-t-bar-row--masculino--back01.webp",
+      "file": "chest-supported-t-bar-row--masculino--audit-9fc25c51351c.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "chest-supported-t-bar-row--femenino--back01.webp",
+      "file": "chest-supported-t-bar-row--femenino--audit-c223d515d4da.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "dead-hang": {
     "masculino": {
-      "file": "dead-hang--masculino--back01.webp",
+      "file": "dead-hang--masculino--audit-c837fd447e0a.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "dead-hang--femenino--back01.webp",
+      "file": "dead-hang--femenino--audit-cc1d3dc940bf.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "assisted-pull-up": {
     "masculino": {
-      "file": "assisted-pull-up--masculino--back01.webp",
+      "file": "assisted-pull-up--masculino--audit-8481170e9c37.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -738,7 +738,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "chin-up": {
     "masculino": {
-      "file": "chin-up--masculino--back01.webp",
+      "file": "chin-up--masculino--audit-de60aeda0e49.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -750,12 +750,12 @@ window.FIT_CATALOG_IMAGES = {
   },
   "doorway-row": {
     "masculino": {
-      "file": "doorway-row--masculino--back02.webp",
+      "file": "doorway-row--masculino--audit-c6b3ba7bbdd1.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "doorway-row--femenino--back02.webp",
+      "file": "doorway-row--femenino--audit-5c4ec0275eb9.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -786,19 +786,19 @@ window.FIT_CATALOG_IMAGES = {
   },
   "face-pulls": {
     "masculino": {
-      "file": "face-pulls--masculino--back02.webp",
+      "file": "face-pulls--masculino--audit-789e6e4a93ba.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "face-pulls--femenino--back06.webp",
+      "file": "face-pulls--femenino--audit-48b2c9e9c496.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "farmers-walk": {
     "masculino": {
-      "file": "farmers-walk--masculino--back02.webp",
+      "file": "farmers-walk--masculino--audit-3b858185ea46.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -810,7 +810,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "feet-elevated-inverted-row": {
     "masculino": {
-      "file": "feet-elevated-inverted-row--masculino--back02.webp",
+      "file": "feet-elevated-inverted-row--masculino--audit-5a02db670bd4.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -822,7 +822,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "close-grip-lat-pulldown": {
     "masculino": {
-      "file": "close-grip-lat-pulldown--masculino--back02.webp",
+      "file": "close-grip-lat-pulldown--masculino--audit-220abaa81352.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -846,7 +846,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "machine-high-row": {
     "masculino": {
-      "file": "machine-high-row--masculino--back02.webp",
+      "file": "machine-high-row--masculino--audit-1c65f5e12595.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -882,7 +882,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "negative-pull-up": {
     "masculino": {
-      "file": "negative-pull-up--masculino--back02.webp",
+      "file": "negative-pull-up--masculino--audit-0ddc114c8545.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -894,7 +894,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "neutral-grip-pull-up": {
     "masculino": {
-      "file": "neutral-grip-pull-up--masculino--back03.webp",
+      "file": "neutral-grip-pull-up--masculino--audit-810cb2403422.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -906,7 +906,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "pendlay-row": {
     "masculino": {
-      "file": "pendlay-row--masculino--back03.webp",
+      "file": "pendlay-row--masculino--audit-458f9d9714d7.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -971,7 +971,7 @@ window.FIT_CATALOG_IMAGES = {
       "provisional": false
     },
     "femenino": {
-      "file": "rear-delt-fly--femenino--back03.webp",
+      "file": "rear-delt-fly--femenino--audit-a8b8ecdd6867.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -983,7 +983,7 @@ window.FIT_CATALOG_IMAGES = {
       "provisional": false
     },
     "femenino": {
-      "file": "t-bar-row--femenino--back06.webp",
+      "file": "t-bar-row--femenino--audit-6bbb781d8a40.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -1002,7 +1002,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "machine-row": {
     "masculino": {
-      "file": "machine-row--masculino--back03.webp",
+      "file": "machine-row--masculino--audit-06e9e984846a.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1014,7 +1014,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "inverted-row": {
     "masculino": {
-      "file": "inverted-row--masculino--back03.webp",
+      "file": "inverted-row--masculino--audit-836f1fdaeabf.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1026,7 +1026,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "meadows-row": {
     "masculino": {
-      "file": "meadows-row--masculino--back04.webp",
+      "file": "meadows-row--masculino--audit-20f2e9524635.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1038,19 +1038,19 @@ window.FIT_CATALOG_IMAGES = {
   },
   "chest-supported-dumbbell-row": {
     "masculino": {
-      "file": "chest-supported-dumbbell-row--masculino--back04.webp",
+      "file": "chest-supported-dumbbell-row--masculino--audit-76b60e1958ae.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "femenino": {
-      "file": "chest-supported-dumbbell-row--femenino--back04.webp",
+      "file": "chest-supported-dumbbell-row--femenino--audit-dba85ee4ac99.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
   },
   "seated-cable-row": {
     "masculino": {
-      "file": "seated-cable-row--masculino--back04.webp",
+      "file": "seated-cable-row--masculino--audit-6953d3635f18.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1086,7 +1086,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "reverse-grip-barbell-row": {
     "masculino": {
-      "file": "reverse-grip-barbell-row--masculino--back04.webp",
+      "file": "reverse-grip-barbell-row--masculino--audit-1924c64dcd8c.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1110,7 +1110,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "reverse-pec-deck": {
     "masculino": {
-      "file": "reverse-pec-deck--masculino--back04.webp",
+      "file": "reverse-pec-deck--masculino--audit-d25301f0509c.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1122,7 +1122,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "reverse-snow-angels": {
     "masculino": {
-      "file": "reverse-snow-angels--masculino--back04.webp",
+      "file": "reverse-snow-angels--masculino--audit-15a881402155.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1134,7 +1134,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "reverse-grip-lat-pulldown": {
     "masculino": {
-      "file": "reverse-grip-lat-pulldown--masculino--back04.webp",
+      "file": "reverse-grip-lat-pulldown--masculino--audit-bc09d35ab787.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1170,7 +1170,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "single-arm-cable-row": {
     "masculino": {
-      "file": "single-arm-cable-row--masculino--back05.webp",
+      "file": "single-arm-cable-row--masculino--audit-275f82499512.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1230,7 +1230,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "suspension-row": {
     "masculino": {
-      "file": "suspension-row--masculino--back05.webp",
+      "file": "suspension-row--masculino--audit-37ca7ae78385.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1242,7 +1242,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "table-inverted-row": {
     "masculino": {
-      "file": "table-inverted-row--masculino--back05.webp",
+      "file": "table-inverted-row--masculino--audit-b9293f9d8b4e.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1259,7 +1259,7 @@ window.FIT_CATALOG_IMAGES = {
       "provisional": false
     },
     "femenino": {
-      "file": "towel-row--femenino--runway02.webp",
+      "file": "towel-row--femenino--audit-ba3c840743b0.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -1278,7 +1278,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "wide-grip-pull-up": {
     "masculino": {
-      "file": "wide-grip-pull-up--masculino--back05.webp",
+      "file": "wide-grip-pull-up--masculino--audit-81526ef80316.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1554,7 +1554,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "push-press": {
     "femenino": {
-      "file": "push-press--femenino--runway03.webp",
+      "file": "push-press--femenino--audit-faaa83cc0ad2.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1578,7 +1578,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "single-arm-overhead-press": {
     "femenino": {
-      "file": "single-arm-overhead-press--femenino--runway03.webp",
+      "file": "single-arm-overhead-press--femenino--audit-21a44da6e3e6.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1590,7 +1590,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "smith-machine-overhead-press": {
     "femenino": {
-      "file": "smith-machine-overhead-press--femenino--runway03.webp",
+      "file": "smith-machine-overhead-press--femenino--audit-c254ab6ea8f5.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1614,7 +1614,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "turkish-get-up": {
     "femenino": {
-      "file": "turkish-get-up--femenino--runway03.webp",
+      "file": "turkish-get-up--femenino--audit-1e26367a06e4.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1626,7 +1626,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "wall-handstand-hold": {
     "femenino": {
-      "file": "wall-handstand-hold--femenino--runway03.webp",
+      "file": "wall-handstand-hold--femenino--audit-ae7f8100aaeb.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1650,7 +1650,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "band-bicep-curl": {
     "femenino": {
-      "file": "band-bicep-curl--femenino--runway03.webp",
+      "file": "band-bicep-curl--femenino--audit-da83a2dfae20.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1674,7 +1674,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "spider-curl": {
     "femenino": {
-      "file": "spider-curl--femenino--runway03.webp",
+      "file": "spider-curl--femenino--audit-35b8f51c25d6.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1746,7 +1746,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "hammer-curls": {
     "femenino": {
-      "file": "hammer-curls--femenino--runway03.webp",
+      "file": "hammer-curls--femenino--audit-b628f8c860ec.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1794,7 +1794,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "single-arm-cable-curl": {
     "femenino": {
-      "file": "single-arm-cable-curl--femenino--runway03.webp",
+      "file": "single-arm-cable-curl--femenino--audit-a6253a15bc2c.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1830,7 +1830,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "rope-hammer-curl": {
     "femenino": {
-      "file": "rope-hammer-curl--femenino--runway03.webp",
+      "file": "rope-hammer-curl--femenino--audit-d3d9d354d4fe.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -1974,12 +1974,12 @@ window.FIT_CATALOG_IMAGES = {
   },
   "sphinx-push-up": {
     "femenino": {
-      "file": "sphinx-push-up--femenino--auto-95ebd0934721.webp",
+      "file": "sphinx-push-up--femenino--audit-897613001553.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
     "masculino": {
-      "file": "sphinx-push-up--masculino--auto-dadb4f50da20.webp",
+      "file": "sphinx-push-up--masculino--audit-0581a5763fa9.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -2838,7 +2838,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "barbell-glute-bridge": {
     "femenino": {
-      "file": "barbell-glute-bridge--femenino--auto-fc384128e057.webp",
+      "file": "barbell-glute-bridge--femenino--audit-8c93c377ff3b.webp",
       "label": "REFERENCIA",
       "provisional": false
     },
@@ -3419,7 +3419,7 @@ window.FIT_CATALOG_IMAGES = {
       "provisional": false
     },
     "masculino": {
-      "file": "copenhagen-plank--masculino--auto-2f49ff3dfded.webp",
+      "file": "copenhagen-plank--masculino--audit-c52bc54837eb.webp",
       "label": "REFERENCIA",
       "provisional": false
     }

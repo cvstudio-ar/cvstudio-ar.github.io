@@ -53,3 +53,15 @@ body{background:var(--fit-bg);color:var(--fit-text);font-family:Inter,Arial,Helv
 .fit-editor-host .img-col .pose-frame img{object-fit:contain!important;object-position:center}
 .fit-editor-host .img-col .pose-frame>small{display:none!important}
 @media print{.fit-editor-host .img-col{padding:.6mm .8mm .6mm 17mm!important}}
+
+/* Fit the fixed-size A4 preview to its pane without changing the printed layout. */
+@media screen {
+  .fit-editor-host .workspace {min-height:0}
+  .fit-editor-host .poster {
+    width:900px;
+    min-width:900px;
+    margin:0 auto;
+    zoom:var(--fit-preview-scale,1);
+    transform:none;
+  }
+}
