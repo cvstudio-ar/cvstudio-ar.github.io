@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "e0813843638a8bb9edc74efaa6c84e29dbe1e94e",
+  "updatedFrom": "d6eee13bd87dd1dcd1a53f6bc0323e13ec6a6c73",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2554,85 +2554,85 @@
       "id": "jump-lunge",
       "name": "Jump Lunge",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "jump-lunge--masculino--auto-197bf205b179.webp"
     },
     {
       "id": "jump-squat",
       "name": "Jump Squat",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "jump-squat--masculino--auto-fb0bf97c44ae.webp"
     },
     {
       "id": "jumping-jacks",
       "name": "Jumping jacks",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "jumping-jacks--masculino--auto-bd795fe66dbf.webp"
     },
     {
       "id": "knees-to-chest",
       "name": "Knees-to-Chest Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "knees-to-chest--masculino--auto-9bd5c5f6399e.webp"
     },
     {
       "id": "lateral-neck-raise",
       "name": "Lateral Neck Raise",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "lateral-neck-raise--masculino--auto-cdc0233a8b0e.webp"
     },
     {
       "id": "leg-swings",
       "name": "Leg Swings",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "leg-swings--masculino--auto-b45002d9b638.webp"
     },
     {
       "id": "lying-spinal-twist",
       "name": "Lying Spinal Twist",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "lying-spinal-twist--masculino--auto-e1b10de05866.webp"
     },
     {
       "id": "marching-in-place",
       "name": "March in Place",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "marching-in-place--masculino--auto-a32d71fc184c.webp"
     },
     {
       "id": "medicine-ball-chest-pass",
       "name": "Medicine Ball Chest Pass",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "medicine-ball-chest-pass--masculino--auto-73ec8ffdb178.webp"
     },
     {
       "id": "medicine-ball-slam",
       "name": "Medicine Ball Slam",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "medicine-ball-slam--masculino--auto-b3b0f48d3364.webp"
     },
     {
       "id": "mountain-climbers",
       "name": "Mountain Climber",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "mountain-climbers--masculino--auto-e24afdf8d3de.webp"
     },
     {
       "id": "kneeling-hip-flexor-stretch",
       "name": "Movilidad de cadera",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "kneeling-hip-flexor-stretch--masculino--auto-616e1f5ec815.webp"
     },
     {
       "id": "arm-circles",

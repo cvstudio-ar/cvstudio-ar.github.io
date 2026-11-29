@@ -4377,11 +4377,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "jump-lunge--femenino--auto-45f6df02e6a3.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "jump-lunge--masculino--auto-197bf205b179.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "jump-squat": {
     "femenino": {
       "file": "jump-squat--femenino--auto-802448cc9600.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "jump-squat--masculino--auto-fb0bf97c44ae.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4391,11 +4401,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "jumping-jacks--femenino--auto-7085694dcdfa.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "jumping-jacks--masculino--auto-bd795fe66dbf.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "knees-to-chest": {
     "femenino": {
       "file": "knees-to-chest--femenino--auto-0bbd55810b3b.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "knees-to-chest--masculino--auto-9bd5c5f6399e.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4405,11 +4425,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "lateral-neck-raise--femenino--auto-1e555a77f7a2.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "lateral-neck-raise--masculino--auto-cdc0233a8b0e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "leg-swings": {
     "femenino": {
       "file": "leg-swings--femenino--auto-3b6fc0790c91.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "leg-swings--masculino--auto-b45002d9b638.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4419,11 +4449,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "lying-spinal-twist--femenino--auto-53c9be6c8f99.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "lying-spinal-twist--masculino--auto-e1b10de05866.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "marching-in-place": {
     "femenino": {
       "file": "marching-in-place--femenino--auto-d1b32578e2a0.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "marching-in-place--masculino--auto-a32d71fc184c.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4433,11 +4473,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "medicine-ball-chest-pass--femenino--auto-cf9ead020a75.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "medicine-ball-chest-pass--masculino--auto-73ec8ffdb178.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "medicine-ball-slam": {
     "femenino": {
       "file": "medicine-ball-slam--femenino--auto-855a80ce3249.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "medicine-ball-slam--masculino--auto-b3b0f48d3364.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4447,11 +4497,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "mountain-climbers--femenino--auto-ab5e4e1e7df2.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "mountain-climbers--masculino--auto-e24afdf8d3de.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "kneeling-hip-flexor-stretch": {
     "femenino": {
       "file": "kneeling-hip-flexor-stretch--femenino--auto-94ecafbe7313.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "kneeling-hip-flexor-stretch--masculino--auto-616e1f5ec815.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
