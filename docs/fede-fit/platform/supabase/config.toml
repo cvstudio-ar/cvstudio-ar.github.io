@@ -1,0 +1,39 @@
+project_id = "fede-fit-platform"
+
+[api]
+enabled = true
+port = 55421
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+
+[db]
+port = 55422
+shadow_port = 55420
+major_version = 17
+
+[studio]
+enabled = true
+port = 55423
+
+[auth]
+enabled = true
+site_url = "https://cvstudio.com.ar/fede-aguirre/editor/plataforma/"
+additional_redirect_urls = [
+  "https://cvstudio.com.ar/fede-aguirre/editor/plataforma/entrenador/",
+  "https://cvstudio.com.ar/fede-aguirre/editor/plataforma/alumno/",
+  "https://cvstudio.com.ar/fede-aguirre/editor/plataforma/invitacion/"
+]
+enable_signup = false
+enable_anonymous_sign_ins = false
+minimum_password_length = 12
+
+[auth.email]
+enable_signup = false
+enable_confirmations = true
+
+[storage]
+enabled = true
+file_size_limit = "5MiB"
+
+[functions.fit-activate]
+verify_jwt = false
