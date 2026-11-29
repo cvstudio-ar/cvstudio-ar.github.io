@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "3285025530d970074ce4f439aa73c8e2d62ebaa6",
+  "updatedFrom": "e0813843638a8bb9edc74efaa6c84e29dbe1e94e",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2477,78 +2477,78 @@
       "id": "cross-body-shoulder-stretch",
       "name": "Cross-Body Shoulder Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "cross-body-shoulder-stretch--masculino--auto-4c452c168983.webp"
     },
     {
       "id": "downward-dog",
       "name": "Downward Dog",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "downward-dog--masculino--auto-7fb02494ff4e.webp"
     },
     {
       "id": "dumbbell-calf-raise",
       "name": "Dumbbell Calf Raise",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dumbbell-calf-raise--masculino--auto-9ab988c48932.webp"
     },
     {
       "id": "calf-raises",
       "name": "Elevación de gemelos",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "calf-raises--masculino--auto-65f94715c426.webp"
     },
     {
       "id": "elliptical",
       "name": "Elíptico",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "elliptical--masculino--auto-e3ca60999b13.webp"
     },
     {
       "id": "stair-climber",
       "name": "Escaladora",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stair-climber--masculino--auto-0d2a26add709.webp"
     },
     {
       "id": "pigeon-stretch",
       "name": "Estiramiento de glúteo/piriforme",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "pigeon-stretch--masculino--auto-3dbeb10cac7c.webp"
     },
     {
       "id": "figure-four-stretch",
       "name": "Figure-Four Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "figure-four-stretch--masculino--auto-10550e4cb747.webp"
     },
     {
       "id": "foam-rolling-quads",
       "name": "Foam Rolling — Quads",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "foam-rolling-quads--masculino--auto-da44a76f5e33.webp"
     },
     {
       "id": "foam-rolling-upper-back",
       "name": "Foam Rolling — Upper Back",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "foam-rolling-upper-back--masculino--auto-935e7fbe10c7.webp"
     },
     {
       "id": "hollow-body-rock",
       "name": "Hollow Body Rock",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hollow-body-rock--masculino--auto-42cec4d2c4b6.webp"
     },
     {
       "id": "jump-lunge",
@@ -5811,8 +5811,8 @@
       "id": "wrist-flexor-stretch",
       "name": "Wrist Flexor Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "wrist-flexor-stretch--femenino--auto-8a2599fbed62.webp"
     }
   ]
 }

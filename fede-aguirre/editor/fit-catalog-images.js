@@ -4245,11 +4245,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "cross-body-shoulder-stretch--femenino--auto-fe9d9505853d.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "cross-body-shoulder-stretch--masculino--auto-4c452c168983.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "downward-dog": {
     "femenino": {
       "file": "downward-dog--femenino--auto-731cb4451705.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "downward-dog--masculino--auto-7fb02494ff4e.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4259,11 +4269,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "dumbbell-calf-raise--femenino--auto-06b4bf0b30c5.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "dumbbell-calf-raise--masculino--auto-9ab988c48932.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "calf-raises": {
     "femenino": {
       "file": "calf-raises--femenino--auto-ee826e66208e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "calf-raises--masculino--auto-65f94715c426.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4273,11 +4293,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "elliptical--femenino--auto-7f8796782854.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "elliptical--masculino--auto-e3ca60999b13.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "stair-climber": {
     "femenino": {
       "file": "stair-climber--femenino--auto-8d36ea419f35.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "stair-climber--masculino--auto-0d2a26add709.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4287,11 +4317,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "pigeon-stretch--femenino--auto-96878f03fbc1.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "pigeon-stretch--masculino--auto-3dbeb10cac7c.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "figure-four-stretch": {
     "femenino": {
       "file": "figure-four-stretch--femenino--auto-42d27df84d8d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "figure-four-stretch--masculino--auto-10550e4cb747.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4301,6 +4341,11 @@ window.FIT_CATALOG_IMAGES = {
       "file": "foam-rolling-quads--femenino--auto-72317e2d061c.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "foam-rolling-quads--masculino--auto-da44a76f5e33.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "foam-rolling-upper-back": {
@@ -4308,11 +4353,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "foam-rolling-upper-back--femenino--auto-397d3cbdc47d.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "foam-rolling-upper-back--masculino--auto-935e7fbe10c7.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "hollow-body-rock": {
     "femenino": {
       "file": "hollow-body-rock--femenino--auto-036b1bca6c6e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "hollow-body-rock--masculino--auto-42cec4d2c4b6.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4663,6 +4718,13 @@ window.FIT_CATALOG_IMAGES = {
   "wrist-extensor-stretch": {
     "femenino": {
       "file": "wrist-extensor-stretch--femenino--auto-cf15b5850f61.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "wrist-flexor-stretch": {
+    "femenino": {
+      "file": "wrist-flexor-stretch--femenino--auto-8a2599fbed62.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
