@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "f0b0743e3b245b7d3f46c4e32e7691dfb2b4951c",
+  "updatedFrom": "8d81d471878ba89832bb26f4eda20bd16a7dab63",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2015,43 +2015,43 @@
       "id": "dead-bug",
       "name": "Dead bug",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dead-bug--masculino--auto-34778653e72a.webp"
     },
     {
       "id": "decline-crunch",
       "name": "Decline Crunch",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "decline-crunch--masculino--auto-141c2553fcfb.webp"
     },
     {
       "id": "decline-sit-up",
       "name": "Decline Sit Up",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "decline-sit-up--masculino--auto-52aec34514a5.webp"
     },
     {
       "id": "dragon-flag",
       "name": "Dragon Flag",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dragon-flag--masculino--auto-4ef0f90757d1.webp"
     },
     {
       "id": "dumbbell-front-rack-carry",
       "name": "Dumbbell Front Rack Carry",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dumbbell-front-rack-carry--masculino--auto-e5aef5713242.webp"
     },
     {
       "id": "dumbbell-side-bend",
       "name": "Dumbbell Side Bend",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "dumbbell-side-bend--masculino--auto-8852ae14aa7c.webp"
     },
     {
       "id": "leg-raises",
@@ -5349,43 +5349,43 @@
       "id": "doorway-chest-stretch",
       "name": "Chest Stretch on Post",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "doorway-chest-stretch--femenino--auto-4b92ea1b4b1e.webp"
     },
     {
       "id": "childs-pose",
       "name": "Child's Pose",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "childs-pose--femenino--auto-161bcb08eeb8.webp"
     },
     {
       "id": "clap-push-up",
       "name": "Clap Push-Up",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "clap-push-up--femenino--auto-ff3a337f9cc3.webp"
     },
     {
       "id": "cobra-stretch",
       "name": "Cobra Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "cobra-stretch--femenino--auto-ed7a85746c64.webp"
     },
     {
       "id": "crab-walk",
       "name": "Crab Walk",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "crab-walk--femenino--auto-cf9b8359e966.webp"
     },
     {
       "id": "cross-body-shoulder-stretch",
       "name": "Cross-Body Shoulder Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "cross-body-shoulder-stretch--femenino--auto-fe9d9505853d.webp"
     },
     {
       "id": "downward-dog",

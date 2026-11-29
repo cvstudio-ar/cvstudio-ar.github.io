@@ -3453,11 +3453,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "dead-bug--femenino--auto-61ee7ba4d4f1.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "dead-bug--masculino--auto-34778653e72a.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "decline-crunch": {
     "femenino": {
       "file": "decline-crunch--femenino--auto-209273918206.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "decline-crunch--masculino--auto-141c2553fcfb.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3467,11 +3477,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "decline-sit-up--femenino--auto-0df0030c86df.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "decline-sit-up--masculino--auto-52aec34514a5.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "dragon-flag": {
     "femenino": {
       "file": "dragon-flag--femenino--auto-8648f04c2c94.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "dragon-flag--masculino--auto-4ef0f90757d1.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3481,11 +3501,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "dumbbell-front-rack-carry--femenino--auto-4f9379f74182.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "dumbbell-front-rack-carry--masculino--auto-e5aef5713242.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "dumbbell-side-bend": {
     "femenino": {
       "file": "dumbbell-side-bend--femenino--auto-8c73e0e9cd82.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "dumbbell-side-bend--masculino--auto-8852ae14aa7c.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3871,6 +3901,48 @@ window.FIT_CATALOG_IMAGES = {
   "cat-cow": {
     "femenino": {
       "file": "cat-cow--femenino--auto-e038d5636fe3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "doorway-chest-stretch": {
+    "femenino": {
+      "file": "doorway-chest-stretch--femenino--auto-4b92ea1b4b1e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "childs-pose": {
+    "femenino": {
+      "file": "childs-pose--femenino--auto-161bcb08eeb8.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "clap-push-up": {
+    "femenino": {
+      "file": "clap-push-up--femenino--auto-ff3a337f9cc3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "cobra-stretch": {
+    "femenino": {
+      "file": "cobra-stretch--femenino--auto-ed7a85746c64.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "crab-walk": {
+    "femenino": {
+      "file": "crab-walk--femenino--auto-cf9b8359e966.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "cross-body-shoulder-stretch": {
+    "femenino": {
+      "file": "cross-body-shoulder-stretch--femenino--auto-fe9d9505853d.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
