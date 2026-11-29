@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "665fa9d3d9b48e816661eb49ac4b50b72e2a7fa2",
+  "updatedFrom": "cf7d3f1cbf7da41b493450d210e95e59d18e009f",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2393,43 +2393,43 @@
       "id": "box-jump",
       "name": "Box Jump",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "box-jump--masculino--auto-696e4a4db38b.webp"
     },
     {
       "id": "broad-jump",
       "name": "Broad Jump",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "broad-jump--masculino--auto-338d4a6fd6b2.webp"
     },
     {
       "id": "burpees",
       "name": "Burpees",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "burpees--masculino--auto-ae771df19fc6.webp"
     },
     {
       "id": "butterfly-stretch",
       "name": "Butterfly Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "butterfly-stretch--masculino--auto-756146a3657b.webp"
     },
     {
       "id": "treadmill-incline-walk",
       "name": "Caminata en cinta inclinada",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "treadmill-incline-walk--masculino--auto-69bd14dd5109.webp"
     },
     {
       "id": "treadmill-run",
       "name": "Carrera en cinta",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "treadmill-run--masculino--auto-0bc883d69b9e.webp"
     },
     {
       "id": "cat-cow",
@@ -5727,43 +5727,43 @@
       "id": "standing-hamstring-stretch",
       "name": "Standing Hamstring Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-hamstring-stretch--femenino--auto-71f96daceb00.webp"
     },
     {
       "id": "standing-hip-abduction",
       "name": "Standing Hip Abduction",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-hip-abduction--femenino--auto-84eba9412cdf.webp"
     },
     {
       "id": "standing-knee-drive",
       "name": "Standing Knee Drive",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-knee-drive--femenino--auto-a87aef6b3898.webp"
     },
     {
       "id": "standing-quad-stretch",
       "name": "Standing Quad Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-quad-stretch--femenino--auto-2f0b399dd856.webp"
     },
     {
       "id": "step-jack",
       "name": "Step Jack",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "step-jack--femenino--auto-daaf84860fcc.webp"
     },
     {
       "id": "butt-kicks",
       "name": "Talones a glúteos",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "butt-kicks--femenino--auto-762c5211de5c.webp"
     },
     {
       "id": "thoracic-extensions",

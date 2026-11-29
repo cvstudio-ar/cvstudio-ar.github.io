@@ -4101,11 +4101,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "box-jump--femenino--auto-33ce9fe9cc91.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "box-jump--masculino--auto-696e4a4db38b.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "broad-jump": {
     "femenino": {
       "file": "broad-jump--femenino--auto-a2b372a25430.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "broad-jump--masculino--auto-338d4a6fd6b2.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4115,11 +4125,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "burpees--femenino--auto-d87a95e76278.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "burpees--masculino--auto-ae771df19fc6.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "butterfly-stretch": {
     "femenino": {
       "file": "butterfly-stretch--femenino--auto-43f82a557445.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "butterfly-stretch--masculino--auto-756146a3657b.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4129,11 +4149,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "treadmill-incline-walk--femenino--auto-521decd3cf72.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "treadmill-incline-walk--masculino--auto-69bd14dd5109.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "treadmill-run": {
     "femenino": {
       "file": "treadmill-run--femenino--auto-c055c8506787.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "treadmill-run--masculino--auto-0bc883d69b9e.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4519,6 +4549,48 @@ window.FIT_CATALOG_IMAGES = {
   "standing-calf-raise-machine": {
     "femenino": {
       "file": "standing-calf-raise-machine--femenino--auto-b3699a325175.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "standing-hamstring-stretch": {
+    "femenino": {
+      "file": "standing-hamstring-stretch--femenino--auto-71f96daceb00.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "standing-hip-abduction": {
+    "femenino": {
+      "file": "standing-hip-abduction--femenino--auto-84eba9412cdf.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "standing-knee-drive": {
+    "femenino": {
+      "file": "standing-knee-drive--femenino--auto-a87aef6b3898.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "standing-quad-stretch": {
+    "femenino": {
+      "file": "standing-quad-stretch--femenino--auto-2f0b399dd856.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "step-jack": {
+    "femenino": {
+      "file": "step-jack--femenino--auto-daaf84860fcc.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "butt-kicks": {
+    "femenino": {
+      "file": "butt-kicks--femenino--auto-762c5211de5c.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
