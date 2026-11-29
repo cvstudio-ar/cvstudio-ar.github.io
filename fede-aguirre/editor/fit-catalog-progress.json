@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "2fe9d313d81ffb2f24156307885d29bd7741d3ef",
+  "updatedFrom": "ea2509886f90974878ad5c0b11d0ead0d8cd2e81",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2890,22 +2890,22 @@
       "id": "wall-slides",
       "name": "Wall Slides",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "wall-slides--masculino--auto-910c1a2d3fd3.webp"
     },
     {
       "id": "wrist-extensor-stretch",
       "name": "Wrist Extensor Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "wrist-extensor-stretch--masculino--auto-580d98647488.webp"
     },
     {
       "id": "wrist-flexor-stretch",
       "name": "Wrist Flexor Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "wrist-flexor-stretch--masculino--auto-544187b31343.webp"
     }
   ],
   "female": [

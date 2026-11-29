@@ -4953,6 +4953,11 @@ window.FIT_CATALOG_IMAGES = {
       "file": "wall-slides--femenino--auto-1cd30fe8597c.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "wall-slides--masculino--auto-910c1a2d3fd3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "wrist-extensor-stretch": {
@@ -4960,11 +4965,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "wrist-extensor-stretch--femenino--auto-cf15b5850f61.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "wrist-extensor-stretch--masculino--auto-580d98647488.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "wrist-flexor-stretch": {
     "femenino": {
       "file": "wrist-flexor-stretch--femenino--auto-8a2599fbed62.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "wrist-flexor-stretch--masculino--auto-544187b31343.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
