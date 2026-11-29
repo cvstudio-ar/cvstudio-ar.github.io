@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "2f466bacbbb1a97fa9a6b0e92994ccb236ecc0ce",
+  "updatedFrom": "f0b0743e3b245b7d3f46c4e32e7691dfb2b4951c",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -1973,43 +1973,43 @@
       "id": "band-pallof-press",
       "name": "Band Pallof Press",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "band-pallof-press--masculino--auto-720e0c92640d.webp"
     },
     {
       "id": "bear-plank",
       "name": "Bear Plank",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "bear-plank--masculino--auto-7c358888dd70.webp"
     },
     {
       "id": "captains-chair-knee-raise",
       "name": "Captain's Chair Knee Raise",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "captains-chair-knee-raise--masculino--auto-c161bf5af6ed.webp"
     },
     {
       "id": "copenhagen-plank",
       "name": "Copenhagen Plank",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "copenhagen-plank--masculino--auto-2f49ff3dfded.webp"
     },
     {
       "id": "crunches",
       "name": "Crunch abdominal",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "crunches--masculino--auto-9415933c8304.webp"
     },
     {
       "id": "cable-crunch",
       "name": "Crunch en polea",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "cable-crunch--masculino--auto-23b363d5b1a2.webp"
     },
     {
       "id": "dead-bug",
@@ -5307,43 +5307,43 @@
       "id": "broad-jump",
       "name": "Broad Jump",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "broad-jump--femenino--auto-a2b372a25430.webp"
     },
     {
       "id": "burpees",
       "name": "Burpees",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "burpees--femenino--auto-d87a95e76278.webp"
     },
     {
       "id": "butterfly-stretch",
       "name": "Butterfly Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "butterfly-stretch--femenino--auto-43f82a557445.webp"
     },
     {
       "id": "treadmill-incline-walk",
       "name": "Caminata en cinta inclinada",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "treadmill-incline-walk--femenino--auto-521decd3cf72.webp"
     },
     {
       "id": "treadmill-run",
       "name": "Carrera en cinta",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "treadmill-run--femenino--auto-c055c8506787.webp"
     },
     {
       "id": "cat-cow",
       "name": "Cat-Cow",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "cat-cow--femenino--auto-e038d5636fe3.webp"
     },
     {
       "id": "doorway-chest-stretch",

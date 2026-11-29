@@ -3381,11 +3381,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "band-pallof-press--femenino--auto-7e258c6bfbfa.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "band-pallof-press--masculino--auto-720e0c92640d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "bear-plank": {
     "femenino": {
       "file": "bear-plank--femenino--auto-f796143d7172.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "bear-plank--masculino--auto-7c358888dd70.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3395,11 +3405,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "captains-chair-knee-raise--femenino--auto-51fb36638b26.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "captains-chair-knee-raise--masculino--auto-c161bf5af6ed.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "copenhagen-plank": {
     "femenino": {
       "file": "copenhagen-plank--femenino--auto-01f7907d88c1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "copenhagen-plank--masculino--auto-2f49ff3dfded.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3409,11 +3429,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "crunches--femenino--auto-1cfc5483fcc5.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "crunches--masculino--auto-9415933c8304.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "cable-crunch": {
     "femenino": {
       "file": "cable-crunch--femenino--auto-6b2c4449adcf.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "cable-crunch--masculino--auto-23b363d5b1a2.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3799,6 +3829,48 @@ window.FIT_CATALOG_IMAGES = {
   "box-jump": {
     "femenino": {
       "file": "box-jump--femenino--auto-33ce9fe9cc91.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "broad-jump": {
+    "femenino": {
+      "file": "broad-jump--femenino--auto-a2b372a25430.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "burpees": {
+    "femenino": {
+      "file": "burpees--femenino--auto-d87a95e76278.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "butterfly-stretch": {
+    "femenino": {
+      "file": "butterfly-stretch--femenino--auto-43f82a557445.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "treadmill-incline-walk": {
+    "femenino": {
+      "file": "treadmill-incline-walk--femenino--auto-521decd3cf72.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "treadmill-run": {
+    "femenino": {
+      "file": "treadmill-run--femenino--auto-c055c8506787.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "cat-cow": {
+    "femenino": {
+      "file": "cat-cow--femenino--auto-e038d5636fe3.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
