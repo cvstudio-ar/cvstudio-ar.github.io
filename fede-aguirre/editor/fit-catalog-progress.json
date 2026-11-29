@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "db33f77287d16825132f1cc84852f40e4a7981ca",
+  "updatedFrom": "682bf3efffb96f5cc4ad5bca9953b268a22d51b0",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2099,43 +2099,43 @@
       "id": "hollow-body-hold",
       "name": "Hollow Body Hold",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hollow-body-hold--masculino--auto-c607e7a9931d.webp"
     },
     {
       "id": "horizontal-cable-twist",
       "name": "Horizontal Cable Twist",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "horizontal-cable-twist--masculino--auto-4ccd4e9afebc.webp"
     },
     {
       "id": "inchworm",
       "name": "Inchworm",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "inchworm--masculino--auto-5e3b477ca33a.webp"
     },
     {
       "id": "kettlebell-windmill",
       "name": "Kettlebell Windmill",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "kettlebell-windmill--masculino--auto-ec4118578e14.webp"
     },
     {
       "id": "knee-plank",
       "name": "Knee Plank",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "knee-plank--masculino--auto-02441dc83f4e.webp"
     },
     {
       "id": "knee-side-plank",
       "name": "Knee Side Plank",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "knee-side-plank--masculino--auto-af2ab01c5dba.webp"
     },
     {
       "id": "l-sit",
@@ -5433,43 +5433,43 @@
       "id": "figure-four-stretch",
       "name": "Figure-Four Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "figure-four-stretch--femenino--auto-42d27df84d8d.webp"
     },
     {
       "id": "foam-rolling-quads",
       "name": "Foam Rolling — Quads",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "foam-rolling-quads--femenino--auto-72317e2d061c.webp"
     },
     {
       "id": "foam-rolling-upper-back",
       "name": "Foam Rolling — Upper Back",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "foam-rolling-upper-back--femenino--auto-397d3cbdc47d.webp"
     },
     {
       "id": "hollow-body-rock",
       "name": "Hollow Body Rock",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "hollow-body-rock--femenino--auto-036b1bca6c6e.webp"
     },
     {
       "id": "jump-lunge",
       "name": "Jump Lunge",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "jump-lunge--femenino--auto-45f6df02e6a3.webp"
     },
     {
       "id": "jump-squat",
       "name": "Jump Squat",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "jump-squat--femenino--auto-802448cc9600.webp"
     },
     {
       "id": "jumping-jacks",

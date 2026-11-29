@@ -3597,11 +3597,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "hollow-body-hold--femenino--auto-088c91b709ef.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "hollow-body-hold--masculino--auto-c607e7a9931d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "horizontal-cable-twist": {
     "femenino": {
       "file": "horizontal-cable-twist--femenino--auto-60c708c66c6d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "horizontal-cable-twist--masculino--auto-4ccd4e9afebc.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3611,11 +3621,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "inchworm--femenino--auto-88615e4abe4c.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "inchworm--masculino--auto-5e3b477ca33a.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "kettlebell-windmill": {
     "femenino": {
       "file": "kettlebell-windmill--femenino--auto-6a108d113843.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "kettlebell-windmill--masculino--auto-ec4118578e14.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3625,11 +3645,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "knee-plank--femenino--auto-1f793ffe65c1.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "knee-plank--masculino--auto-02441dc83f4e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "knee-side-plank": {
     "femenino": {
       "file": "knee-side-plank--femenino--auto-56dd301dc084.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "knee-side-plank--masculino--auto-af2ab01c5dba.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4015,6 +4045,48 @@ window.FIT_CATALOG_IMAGES = {
   "pigeon-stretch": {
     "femenino": {
       "file": "pigeon-stretch--femenino--auto-96878f03fbc1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "figure-four-stretch": {
+    "femenino": {
+      "file": "figure-four-stretch--femenino--auto-42d27df84d8d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "foam-rolling-quads": {
+    "femenino": {
+      "file": "foam-rolling-quads--femenino--auto-72317e2d061c.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "foam-rolling-upper-back": {
+    "femenino": {
+      "file": "foam-rolling-upper-back--femenino--auto-397d3cbdc47d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "hollow-body-rock": {
+    "femenino": {
+      "file": "hollow-body-rock--femenino--auto-036b1bca6c6e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "jump-lunge": {
+    "femenino": {
+      "file": "jump-lunge--femenino--auto-45f6df02e6a3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "jump-squat": {
+    "femenino": {
+      "file": "jump-squat--femenino--auto-802448cc9600.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
