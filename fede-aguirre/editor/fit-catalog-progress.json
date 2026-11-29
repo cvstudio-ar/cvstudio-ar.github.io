@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "682bf3efffb96f5cc4ad5bca9953b268a22d51b0",
+  "updatedFrom": "c6b07dce6e118990b63f3a5ff5812014aaecdf97",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2141,43 +2141,43 @@
       "id": "l-sit",
       "name": "L-Sit",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "l-sit--masculino--auto-ff3cfc8fbfa6.webp"
     },
     {
       "id": "landmine-rotation",
       "name": "Landmine Rotation",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "landmine-rotation--masculino--auto-f9a7e7971085.webp"
     },
     {
       "id": "machine-abdominal-crunch",
       "name": "Machine Abdominal Crunch",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "machine-abdominal-crunch--masculino--auto-d56e84fbdd4e.webp"
     },
     {
       "id": "oblique-crunch",
       "name": "Oblique Crunch",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "oblique-crunch--masculino--auto-627384ce6154.webp"
     },
     {
       "id": "pallof-press",
       "name": "Pallof press",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "pallof-press--masculino--auto-93c67396e929.webp"
     },
     {
       "id": "plank",
       "name": "Plancha frontal",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "plank--masculino--auto-6a5cc62cb108.webp"
     },
     {
       "id": "side-plank",
@@ -5475,43 +5475,43 @@
       "id": "jumping-jacks",
       "name": "Jumping jacks",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "jumping-jacks--femenino--auto-7085694dcdfa.webp"
     },
     {
       "id": "knees-to-chest",
       "name": "Knees-to-Chest Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "knees-to-chest--femenino--auto-0bbd55810b3b.webp"
     },
     {
       "id": "lateral-neck-raise",
       "name": "Lateral Neck Raise",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "lateral-neck-raise--femenino--auto-1e555a77f7a2.webp"
     },
     {
       "id": "leg-swings",
       "name": "Leg Swings",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "leg-swings--femenino--auto-3b6fc0790c91.webp"
     },
     {
       "id": "lying-spinal-twist",
       "name": "Lying Spinal Twist",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "lying-spinal-twist--femenino--auto-53c9be6c8f99.webp"
     },
     {
       "id": "marching-in-place",
       "name": "March in Place",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "marching-in-place--femenino--auto-d1b32578e2a0.webp"
     },
     {
       "id": "medicine-ball-chest-pass",

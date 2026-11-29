@@ -3669,11 +3669,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "l-sit--femenino--auto-c721c28a0a58.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "l-sit--masculino--auto-ff3cfc8fbfa6.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "landmine-rotation": {
     "femenino": {
       "file": "landmine-rotation--femenino--auto-2b400c9922d9.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "landmine-rotation--masculino--auto-f9a7e7971085.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3683,11 +3693,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "machine-abdominal-crunch--femenino--auto-1684a58be034.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "machine-abdominal-crunch--masculino--auto-d56e84fbdd4e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "oblique-crunch": {
     "femenino": {
       "file": "oblique-crunch--femenino--auto-19cd2389e169.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "oblique-crunch--masculino--auto-627384ce6154.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3697,11 +3717,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "pallof-press--femenino--auto-58bab85e3957.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "pallof-press--masculino--auto-93c67396e929.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "plank": {
     "femenino": {
       "file": "plank--femenino--auto-40faeb28be16.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "plank--masculino--auto-6a5cc62cb108.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4087,6 +4117,48 @@ window.FIT_CATALOG_IMAGES = {
   "jump-squat": {
     "femenino": {
       "file": "jump-squat--femenino--auto-802448cc9600.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "jumping-jacks": {
+    "femenino": {
+      "file": "jumping-jacks--femenino--auto-7085694dcdfa.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "knees-to-chest": {
+    "femenino": {
+      "file": "knees-to-chest--femenino--auto-0bbd55810b3b.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "lateral-neck-raise": {
+    "femenino": {
+      "file": "lateral-neck-raise--femenino--auto-1e555a77f7a2.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "leg-swings": {
+    "femenino": {
+      "file": "leg-swings--femenino--auto-3b6fc0790c91.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "lying-spinal-twist": {
+    "femenino": {
+      "file": "lying-spinal-twist--femenino--auto-53c9be6c8f99.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "marching-in-place": {
+    "femenino": {
+      "file": "marching-in-place--femenino--auto-d1b32578e2a0.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
