@@ -4665,11 +4665,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "scap-push-ups--femenino--auto-c76b91f2d08a.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "scap-push-ups--masculino--auto-31c8e8e72aa6.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "seated-calf-raise": {
     "femenino": {
       "file": "seated-calf-raise--femenino--auto-5a4b91ff05a2.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "seated-calf-raise--masculino--auto-67d6d621a227.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4679,11 +4689,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "seated-hamstring-stretch--femenino--auto-4d82957088f1.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "seated-hamstring-stretch--masculino--auto-4a467db75179.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "seated-spinal-twist": {
     "femenino": {
       "file": "seated-spinal-twist--femenino--auto-37deef3d7063.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "seated-spinal-twist--masculino--auto-6f6672ffa446.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4693,11 +4713,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "shadow-boxing--femenino--auto-16c855756044.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "shadow-boxing--masculino--auto-a29d84aab9de.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "shoulder-blade-squeezes": {
     "femenino": {
       "file": "shoulder-blade-squeezes--femenino--auto-bcc2c800281d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "shoulder-blade-squeezes--masculino--auto-6d17768fb65b.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4707,11 +4737,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "side-lunge-adductor-stretch--femenino--auto-141a6c56e5a2.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "side-lunge-adductor-stretch--masculino--auto-24925d4cbb40.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "single-leg-calf-raise": {
     "femenino": {
       "file": "single-leg-calf-raise--femenino--auto-499d904874d3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "single-leg-calf-raise--masculino--auto-ef530467e1ef.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4721,11 +4761,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "skater-jump--femenino--auto-b52dddfbe525.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "skater-jump--masculino--auto-435dbb13a581.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "ski-machine": {
     "femenino": {
       "file": "ski-machine--femenino--auto-90c51cf27cbb.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "ski-machine--masculino--auto-7a77728b5bf9.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4735,11 +4785,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "smith-machine-calf-raise--femenino--auto-24f7253ba4d3.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "smith-machine-calf-raise--masculino--auto-cb3fa7a3c059.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "squat-thrust": {
     "femenino": {
       "file": "squat-thrust--femenino--auto-bee188dc0de3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "squat-thrust--masculino--auto-3e3aa82c6677.webp",
       "label": "REFERENCIA",
       "provisional": false
     }

@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "1d499cf4959bdd075a452b3e60611536182531ab",
+  "updatedFrom": "160c25194119c5c8c5c0070437ed89340ba68129",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2722,85 +2722,85 @@
       "id": "scap-push-ups",
       "name": "Scap Push-Ups",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "scap-push-ups--masculino--auto-31c8e8e72aa6.webp"
     },
     {
       "id": "seated-calf-raise",
       "name": "Seated Calf Raise",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "seated-calf-raise--masculino--auto-67d6d621a227.webp"
     },
     {
       "id": "seated-hamstring-stretch",
       "name": "Seated Hamstring Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "seated-hamstring-stretch--masculino--auto-4a467db75179.webp"
     },
     {
       "id": "seated-spinal-twist",
       "name": "Seated Spinal Twist",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "seated-spinal-twist--masculino--auto-6f6672ffa446.webp"
     },
     {
       "id": "shadow-boxing",
       "name": "Shadow Boxing",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "shadow-boxing--masculino--auto-a29d84aab9de.webp"
     },
     {
       "id": "shoulder-blade-squeezes",
       "name": "Shoulder Blade Squeezes",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "shoulder-blade-squeezes--masculino--auto-6d17768fb65b.webp"
     },
     {
       "id": "side-lunge-adductor-stretch",
       "name": "Side Lunge Adductor Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "side-lunge-adductor-stretch--masculino--auto-24925d4cbb40.webp"
     },
     {
       "id": "single-leg-calf-raise",
       "name": "Single-Leg Calf Raise",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "single-leg-calf-raise--masculino--auto-ef530467e1ef.webp"
     },
     {
       "id": "skater-jump",
       "name": "Skater Jump",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "skater-jump--masculino--auto-435dbb13a581.webp"
     },
     {
       "id": "ski-machine",
       "name": "Ski Machine",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "ski-machine--masculino--auto-7a77728b5bf9.webp"
     },
     {
       "id": "smith-machine-calf-raise",
       "name": "Smith Machine Calf Raise",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "smith-machine-calf-raise--masculino--auto-cb3fa7a3c059.webp"
     },
     {
       "id": "squat-thrust",
       "name": "Squat Thrust (Step-Back)",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "squat-thrust--masculino--auto-3e3aa82c6677.webp"
     },
     {
       "id": "squat-to-stand",
