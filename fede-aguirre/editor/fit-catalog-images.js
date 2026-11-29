@@ -3813,11 +3813,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "side-plank-hip-dip--femenino--auto-6c52664c1965.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "side-plank-hip-dip--masculino--auto-bc1b7f8791eb.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "sit-up": {
     "femenino": {
       "file": "sit-up--femenino--auto-9a93ab42fa3a.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "sit-up--masculino--auto-a4e1e7d6c69e.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3827,11 +3837,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "stability-ball-crunch--femenino--auto-f5543b9dc239.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "stability-ball-crunch--masculino--auto-62aa822ba2fa.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "stability-ball-knee-tuck": {
     "femenino": {
       "file": "stability-ball-knee-tuck--femenino--auto-f7cc75c0b671.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "stability-ball-knee-tuck--masculino--auto-632e525d944c.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3841,11 +3861,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "stability-ball-pike--femenino--auto-bd7686eaea12.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "stability-ball-pike--masculino--auto-5e5aa4aff50d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "stability-ball-rollout": {
     "femenino": {
       "file": "stability-ball-rollout--femenino--auto-de6d49eecae9.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "stability-ball-rollout--masculino--auto-a1d93b9f40f9.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4231,6 +4261,48 @@ window.FIT_CATALOG_IMAGES = {
   "neck-extension": {
     "femenino": {
       "file": "neck-extension--femenino--auto-00dd7075cb2b.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "neck-flexion": {
+    "femenino": {
+      "file": "neck-flexion--femenino--auto-44b21bdb328e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "neck-side-stretch": {
+    "femenino": {
+      "file": "neck-side-stretch--femenino--auto-f7b51e982513.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "battle-rope-double-waves": {
+    "femenino": {
+      "file": "battle-rope-double-waves--femenino--auto-a006353c03a9.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "overhead-lat-side-bend": {
+    "femenino": {
+      "file": "overhead-lat-side-bend--femenino--auto-2eea1585e013.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "overhead-triceps-stretch": {
+    "femenino": {
+      "file": "overhead-triceps-stretch--femenino--auto-53038b69c59a.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "plank-jack": {
+    "femenino": {
+      "file": "plank-jack--femenino--auto-1cf58015e1e1.webp",
       "label": "REFERENCIA",
       "provisional": false
     }

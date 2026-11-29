@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "fab3f9e4d9487dc193acf1ba1e6b5ab74036ac89",
+  "updatedFrom": "9ed1c608a2bdfe886731687c32d34a25771809f2",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2225,43 +2225,43 @@
       "id": "side-plank-hip-dip",
       "name": "Side Plank Hip Dip",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "side-plank-hip-dip--masculino--auto-bc1b7f8791eb.webp"
     },
     {
       "id": "sit-up",
       "name": "Sit-up",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "sit-up--masculino--auto-a4e1e7d6c69e.webp"
     },
     {
       "id": "stability-ball-crunch",
       "name": "Stability Ball Crunch",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stability-ball-crunch--masculino--auto-62aa822ba2fa.webp"
     },
     {
       "id": "stability-ball-knee-tuck",
       "name": "Stability Ball Knee Tuck",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stability-ball-knee-tuck--masculino--auto-632e525d944c.webp"
     },
     {
       "id": "stability-ball-pike",
       "name": "Stability Ball Pike",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stability-ball-pike--masculino--auto-5e5aa4aff50d.webp"
     },
     {
       "id": "stability-ball-rollout",
       "name": "Stability Ball Rollout",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stability-ball-rollout--masculino--auto-a1d93b9f40f9.webp"
     },
     {
       "id": "standing-twister",
@@ -5559,43 +5559,43 @@
       "id": "neck-flexion",
       "name": "Neck Flexion",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "neck-flexion--femenino--auto-44b21bdb328e.webp"
     },
     {
       "id": "neck-side-stretch",
       "name": "Neck Side Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "neck-side-stretch--femenino--auto-f7b51e982513.webp"
     },
     {
       "id": "battle-rope-double-waves",
       "name": "Ondas con cuerdas",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "battle-rope-double-waves--femenino--auto-a006353c03a9.webp"
     },
     {
       "id": "overhead-lat-side-bend",
       "name": "Overhead Lat Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "overhead-lat-side-bend--femenino--auto-2eea1585e013.webp"
     },
     {
       "id": "overhead-triceps-stretch",
       "name": "Overhead Triceps Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "overhead-triceps-stretch--femenino--auto-53038b69c59a.webp"
     },
     {
       "id": "plank-jack",
       "name": "Plank Jack",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "plank-jack--femenino--auto-1cf58015e1e1.webp"
     },
     {
       "id": "rowing-machine",
