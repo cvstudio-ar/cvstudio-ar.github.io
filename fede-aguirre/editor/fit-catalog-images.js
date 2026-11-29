@@ -3885,11 +3885,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "standing-twister--femenino--auto-77a5944c8eb6.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "standing-twister--masculino--auto-b8e5d3094893.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "suitcase-carry": {
     "femenino": {
       "file": "suitcase-carry--femenino--auto-743a71598ed6.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "suitcase-carry--masculino--auto-0facca55b75c.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3899,11 +3909,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "toe-touches--femenino--auto-3a052f19c50e.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "toe-touches--masculino--auto-635f0e18648c.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "toes-to-bar": {
     "femenino": {
       "file": "toes-to-bar--femenino--auto-ac8c0ffe006a.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "toes-to-bar--masculino--auto-94e56daf4515.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3913,11 +3933,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "v-up--femenino--auto-75b099e2b25b.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "v-up--masculino--auto-849c78441f6e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "windshield-wipers": {
     "femenino": {
       "file": "windshield-wipers--femenino--auto-a31863297ca2.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "windshield-wipers--masculino--auto-a06a4eacff7d.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4303,6 +4333,48 @@ window.FIT_CATALOG_IMAGES = {
   "plank-jack": {
     "femenino": {
       "file": "plank-jack--femenino--auto-1cf58015e1e1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "rowing-machine": {
+    "femenino": {
+      "file": "rowing-machine--femenino--auto-94fb95f5f6a4.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "high-knees": {
+    "femenino": {
+      "file": "high-knees--femenino--auto-96340e014370.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "jump-rope": {
+    "femenino": {
+      "file": "jump-rope--femenino--auto-3dbbe13c60a9.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "scap-pulls": {
+    "femenino": {
+      "file": "scap-pulls--femenino--auto-d3a28b8f3201.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "scap-push-ups": {
+    "femenino": {
+      "file": "scap-push-ups--femenino--auto-c76b91f2d08a.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "seated-calf-raise": {
+    "femenino": {
+      "file": "seated-calf-raise--femenino--auto-5a4b91ff05a2.webp",
       "label": "REFERENCIA",
       "provisional": false
     }

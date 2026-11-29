@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "9ed1c608a2bdfe886731687c32d34a25771809f2",
+  "updatedFrom": "49b37554b9edcd034296875fefd39183bff0a60f",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2267,43 +2267,43 @@
       "id": "standing-twister",
       "name": "Standing Twister",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-twister--masculino--auto-b8e5d3094893.webp"
     },
     {
       "id": "suitcase-carry",
       "name": "Suitcase carry",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "suitcase-carry--masculino--auto-0facca55b75c.webp"
     },
     {
       "id": "toe-touches",
       "name": "Toe Touches",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "toe-touches--masculino--auto-635f0e18648c.webp"
     },
     {
       "id": "toes-to-bar",
       "name": "Toes-to-Bar",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "toes-to-bar--masculino--auto-94e56daf4515.webp"
     },
     {
       "id": "v-up",
       "name": "V-ups",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "v-up--masculino--auto-849c78441f6e.webp"
     },
     {
       "id": "windshield-wipers",
       "name": "Windshield Wipers",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "windshield-wipers--masculino--auto-a06a4eacff7d.webp"
     },
     {
       "id": "cable-woodchopper",
@@ -5601,43 +5601,43 @@
       "id": "rowing-machine",
       "name": "Remo ergómetro",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "rowing-machine--femenino--auto-94fb95f5f6a4.webp"
     },
     {
       "id": "high-knees",
       "name": "Rodillas altas",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "high-knees--femenino--auto-96340e014370.webp"
     },
     {
       "id": "jump-rope",
       "name": "Saltar la cuerda",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "jump-rope--femenino--auto-3dbbe13c60a9.webp"
     },
     {
       "id": "scap-pulls",
       "name": "Scap Pulls",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "scap-pulls--femenino--auto-d3a28b8f3201.webp"
     },
     {
       "id": "scap-push-ups",
       "name": "Scap Push-Ups",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "scap-push-ups--femenino--auto-c76b91f2d08a.webp"
     },
     {
       "id": "seated-calf-raise",
       "name": "Seated Calf Raise",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "seated-calf-raise--femenino--auto-5a4b91ff05a2.webp"
     },
     {
       "id": "seated-hamstring-stretch",
