@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "cf7d3f1cbf7da41b493450d210e95e59d18e009f",
+  "updatedFrom": "3285025530d970074ce4f439aa73c8e2d62ebaa6",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2435,43 +2435,43 @@
       "id": "cat-cow",
       "name": "Cat-Cow",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "cat-cow--masculino--auto-e29fc5ba8d90.webp"
     },
     {
       "id": "doorway-chest-stretch",
       "name": "Chest Stretch on Post",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "doorway-chest-stretch--masculino--auto-7865ad5f83a9.webp"
     },
     {
       "id": "childs-pose",
       "name": "Child's Pose",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "childs-pose--masculino--auto-f4e432a855e8.webp"
     },
     {
       "id": "clap-push-up",
       "name": "Clap Push-Up",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "clap-push-up--masculino--auto-dc043a0238bd.webp"
     },
     {
       "id": "cobra-stretch",
       "name": "Cobra Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "cobra-stretch--masculino--auto-715182a24f21.webp"
     },
     {
       "id": "crab-walk",
       "name": "Crab Walk",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "crab-walk--masculino--auto-b9bda8e11317.webp"
     },
     {
       "id": "cross-body-shoulder-stretch",
@@ -5769,43 +5769,43 @@
       "id": "thoracic-extensions",
       "name": "Thoracic Extensions",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "thoracic-extensions--femenino--auto-580c6e35b5bd.webp"
     },
     {
       "id": "thoracic-rotations",
       "name": "Thoracic Rotations",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "thoracic-rotations--femenino--auto-2ba9fd907628.webp"
     },
     {
       "id": "tuck-jump",
       "name": "Tuck Jump",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "tuck-jump--femenino--auto-f7ff1d14cdb1.webp"
     },
     {
       "id": "wall-calf-stretch",
       "name": "Wall Calf Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "wall-calf-stretch--femenino--auto-88534b5965a3.webp"
     },
     {
       "id": "wall-slides",
       "name": "Wall Slides",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "wall-slides--femenino--auto-1cd30fe8597c.webp"
     },
     {
       "id": "wrist-extensor-stretch",
       "name": "Wrist Extensor Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "wrist-extensor-stretch--femenino--auto-cf15b5850f61.webp"
     },
     {
       "id": "wrist-flexor-stretch",

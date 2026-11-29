@@ -4173,11 +4173,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "cat-cow--femenino--auto-e038d5636fe3.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "cat-cow--masculino--auto-e29fc5ba8d90.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "doorway-chest-stretch": {
     "femenino": {
       "file": "doorway-chest-stretch--femenino--auto-4b92ea1b4b1e.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "doorway-chest-stretch--masculino--auto-7865ad5f83a9.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4187,11 +4197,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "childs-pose--femenino--auto-161bcb08eeb8.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "childs-pose--masculino--auto-f4e432a855e8.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "clap-push-up": {
     "femenino": {
       "file": "clap-push-up--femenino--auto-ff3a337f9cc3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "clap-push-up--masculino--auto-dc043a0238bd.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4201,11 +4221,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "cobra-stretch--femenino--auto-ed7a85746c64.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "cobra-stretch--masculino--auto-715182a24f21.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "crab-walk": {
     "femenino": {
       "file": "crab-walk--femenino--auto-cf9b8359e966.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "crab-walk--masculino--auto-b9bda8e11317.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4591,6 +4621,48 @@ window.FIT_CATALOG_IMAGES = {
   "butt-kicks": {
     "femenino": {
       "file": "butt-kicks--femenino--auto-762c5211de5c.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "thoracic-extensions": {
+    "femenino": {
+      "file": "thoracic-extensions--femenino--auto-580c6e35b5bd.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "thoracic-rotations": {
+    "femenino": {
+      "file": "thoracic-rotations--femenino--auto-2ba9fd907628.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "tuck-jump": {
+    "femenino": {
+      "file": "tuck-jump--femenino--auto-f7ff1d14cdb1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "wall-calf-stretch": {
+    "femenino": {
+      "file": "wall-calf-stretch--femenino--auto-88534b5965a3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "wall-slides": {
+    "femenino": {
+      "file": "wall-slides--femenino--auto-1cd30fe8597c.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "wrist-extensor-stretch": {
+    "femenino": {
+      "file": "wrist-extensor-stretch--femenino--auto-cf15b5850f61.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
