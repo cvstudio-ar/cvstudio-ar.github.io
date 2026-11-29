@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "9596e629ebe854a7a2057404c0d4561bd61c69cf",
+  "updatedFrom": "665fa9d3d9b48e816661eb49ac4b50b72e2a7fa2",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2351,43 +2351,43 @@
       "id": "band-dislocates",
       "name": "Band Dislocates",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "band-dislocates--masculino--auto-7168464aa808.webp"
     },
     {
       "id": "band-lateral-walk",
       "name": "Band Lateral Walk",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "band-lateral-walk--masculino--auto-4b94337bf1a0.webp"
     },
     {
       "id": "bear-crawl",
       "name": "Bear crawl",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "bear-crawl--masculino--auto-c3f11275a317.webp"
     },
     {
       "id": "air-bike",
       "name": "Bicicleta de aire",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "air-bike--masculino--auto-0062e535bd3b.webp"
     },
     {
       "id": "stationary-bike",
       "name": "Bicicleta fija",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "stationary-bike--masculino--auto-b447d79944a5.webp"
     },
     {
       "id": "bodyweight-good-mornings",
       "name": "Bodyweight Good Mornings",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "bodyweight-good-mornings--masculino--auto-b7a3b125792b.webp"
     },
     {
       "id": "box-jump",
@@ -5685,43 +5685,43 @@
       "id": "skater-jump",
       "name": "Skater Jump",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "skater-jump--femenino--auto-b52dddfbe525.webp"
     },
     {
       "id": "ski-machine",
       "name": "Ski Machine",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "ski-machine--femenino--auto-90c51cf27cbb.webp"
     },
     {
       "id": "smith-machine-calf-raise",
       "name": "Smith Machine Calf Raise",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "smith-machine-calf-raise--femenino--auto-24f7253ba4d3.webp"
     },
     {
       "id": "squat-thrust",
       "name": "Squat Thrust (Step-Back)",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "squat-thrust--femenino--auto-bee188dc0de3.webp"
     },
     {
       "id": "squat-to-stand",
       "name": "Squat to Stand",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "squat-to-stand--femenino--auto-fda1469b486d.webp"
     },
     {
       "id": "standing-calf-raise-machine",
       "name": "Standing Calf Raise Machine",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-calf-raise-machine--femenino--auto-b3699a325175.webp"
     },
     {
       "id": "standing-hamstring-stretch",

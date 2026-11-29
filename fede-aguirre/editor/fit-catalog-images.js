@@ -4029,11 +4029,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "band-dislocates--femenino--auto-c5291828701a.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "band-dislocates--masculino--auto-7168464aa808.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "band-lateral-walk": {
     "femenino": {
       "file": "band-lateral-walk--femenino--auto-c8208674bc4d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "band-lateral-walk--masculino--auto-4b94337bf1a0.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4043,11 +4053,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "bear-crawl--femenino--auto-1f69a9e2d755.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "bear-crawl--masculino--auto-c3f11275a317.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "air-bike": {
     "femenino": {
       "file": "air-bike--femenino--auto-9dce402a4579.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "air-bike--masculino--auto-0062e535bd3b.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4057,11 +4077,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "stationary-bike--femenino--auto-b3adaaae671d.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "stationary-bike--masculino--auto-b447d79944a5.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "bodyweight-good-mornings": {
     "femenino": {
       "file": "bodyweight-good-mornings--femenino--auto-7417fea9a04f.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "bodyweight-good-mornings--masculino--auto-b7a3b125792b.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4447,6 +4477,48 @@ window.FIT_CATALOG_IMAGES = {
   "single-leg-calf-raise": {
     "femenino": {
       "file": "single-leg-calf-raise--femenino--auto-499d904874d3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "skater-jump": {
+    "femenino": {
+      "file": "skater-jump--femenino--auto-b52dddfbe525.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "ski-machine": {
+    "femenino": {
+      "file": "ski-machine--femenino--auto-90c51cf27cbb.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "smith-machine-calf-raise": {
+    "femenino": {
+      "file": "smith-machine-calf-raise--femenino--auto-24f7253ba4d3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "squat-thrust": {
+    "femenino": {
+      "file": "squat-thrust--femenino--auto-bee188dc0de3.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "squat-to-stand": {
+    "femenino": {
+      "file": "squat-to-stand--femenino--auto-fda1469b486d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "standing-calf-raise-machine": {
+    "femenino": {
+      "file": "standing-calf-raise-machine--femenino--auto-b3699a325175.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
