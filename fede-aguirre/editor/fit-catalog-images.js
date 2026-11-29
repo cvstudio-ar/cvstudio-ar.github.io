@@ -3957,11 +3957,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "cable-woodchopper--femenino--auto-2a8feaa4ee39.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "cable-woodchopper--masculino--auto-d730e1958caa.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "ninety-ninety-hip-stretch": {
     "femenino": {
       "file": "ninety-ninety-hip-stretch--femenino--auto-3ddf69fcbbd4.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "ninety-ninety-hip-stretch--masculino--auto-0bed2778e0be.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3971,11 +3981,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "adductor-rock-backs--femenino--auto-15cbd01006b3.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "adductor-rock-backs--masculino--auto-f45bdf068edd.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "ankle-circles": {
     "femenino": {
       "file": "ankle-circles--femenino--auto-6fdce4d21efd.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "ankle-circles--masculino--auto-fbbd254a1c64.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3985,11 +4005,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "ankle-rocks--femenino--auto-f1cdb9cce82a.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "ankle-rocks--masculino--auto-163f6908973d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "arm-crossovers": {
     "femenino": {
       "file": "arm-crossovers--femenino--auto-a7a845374d96.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "arm-crossovers--masculino--auto-12335b3d7fab.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4375,6 +4405,48 @@ window.FIT_CATALOG_IMAGES = {
   "seated-calf-raise": {
     "femenino": {
       "file": "seated-calf-raise--femenino--auto-5a4b91ff05a2.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "seated-hamstring-stretch": {
+    "femenino": {
+      "file": "seated-hamstring-stretch--femenino--auto-4d82957088f1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "seated-spinal-twist": {
+    "femenino": {
+      "file": "seated-spinal-twist--femenino--auto-37deef3d7063.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "shadow-boxing": {
+    "femenino": {
+      "file": "shadow-boxing--femenino--auto-16c855756044.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "shoulder-blade-squeezes": {
+    "femenino": {
+      "file": "shoulder-blade-squeezes--femenino--auto-bcc2c800281d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "side-lunge-adductor-stretch": {
+    "femenino": {
+      "file": "side-lunge-adductor-stretch--femenino--auto-141a6c56e5a2.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "single-leg-calf-raise": {
+    "femenino": {
+      "file": "single-leg-calf-raise--femenino--auto-499d904874d3.webp",
       "label": "REFERENCIA",
       "provisional": false
     }

@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "49b37554b9edcd034296875fefd39183bff0a60f",
+  "updatedFrom": "9596e629ebe854a7a2057404c0d4561bd61c69cf",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2309,43 +2309,43 @@
       "id": "cable-woodchopper",
       "name": "Woodchopper en polea",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "cable-woodchopper--masculino--auto-d730e1958caa.webp"
     },
     {
       "id": "ninety-ninety-hip-stretch",
       "name": "90/90 Hip Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "ninety-ninety-hip-stretch--masculino--auto-0bed2778e0be.webp"
     },
     {
       "id": "adductor-rock-backs",
       "name": "Adductor Rock-Backs",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "adductor-rock-backs--masculino--auto-f45bdf068edd.webp"
     },
     {
       "id": "ankle-circles",
       "name": "Ankle Circles",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "ankle-circles--masculino--auto-fbbd254a1c64.webp"
     },
     {
       "id": "ankle-rocks",
       "name": "Ankle Rocks",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "ankle-rocks--masculino--auto-163f6908973d.webp"
     },
     {
       "id": "arm-crossovers",
       "name": "Arm Crossovers",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "arm-crossovers--masculino--auto-12335b3d7fab.webp"
     },
     {
       "id": "band-dislocates",
@@ -5643,43 +5643,43 @@
       "id": "seated-hamstring-stretch",
       "name": "Seated Hamstring Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "seated-hamstring-stretch--femenino--auto-4d82957088f1.webp"
     },
     {
       "id": "seated-spinal-twist",
       "name": "Seated Spinal Twist",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "seated-spinal-twist--femenino--auto-37deef3d7063.webp"
     },
     {
       "id": "shadow-boxing",
       "name": "Shadow Boxing",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "shadow-boxing--femenino--auto-16c855756044.webp"
     },
     {
       "id": "shoulder-blade-squeezes",
       "name": "Shoulder Blade Squeezes",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "shoulder-blade-squeezes--femenino--auto-bcc2c800281d.webp"
     },
     {
       "id": "side-lunge-adductor-stretch",
       "name": "Side Lunge Adductor Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "side-lunge-adductor-stretch--femenino--auto-141a6c56e5a2.webp"
     },
     {
       "id": "single-leg-calf-raise",
       "name": "Single-Leg Calf Raise",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "single-leg-calf-raise--femenino--auto-499d904874d3.webp"
     },
     {
       "id": "skater-jump",
