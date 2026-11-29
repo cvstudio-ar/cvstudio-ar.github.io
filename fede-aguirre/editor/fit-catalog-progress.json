@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "160c25194119c5c8c5c0070437ed89340ba68129",
+  "updatedFrom": "2fe9d313d81ffb2f24156307885d29bd7741d3ef",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2806,85 +2806,85 @@
       "id": "squat-to-stand",
       "name": "Squat to Stand",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "squat-to-stand--masculino--auto-88a04ebf6e5d.webp"
     },
     {
       "id": "standing-calf-raise-machine",
       "name": "Standing Calf Raise Machine",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-calf-raise-machine--masculino--auto-1f82c749d349.webp"
     },
     {
       "id": "standing-hamstring-stretch",
       "name": "Standing Hamstring Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-hamstring-stretch--masculino--auto-1a46290230d6.webp"
     },
     {
       "id": "standing-hip-abduction",
       "name": "Standing Hip Abduction",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-hip-abduction--masculino--auto-bd83d0e633b3.webp"
     },
     {
       "id": "standing-knee-drive",
       "name": "Standing Knee Drive",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-knee-drive--masculino--auto-3d0873015eac.webp"
     },
     {
       "id": "standing-quad-stretch",
       "name": "Standing Quad Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "standing-quad-stretch--masculino--auto-00eb0e392a84.webp"
     },
     {
       "id": "step-jack",
       "name": "Step Jack",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "step-jack--masculino--auto-a044999b9cbd.webp"
     },
     {
       "id": "butt-kicks",
       "name": "Talones a glúteos",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "butt-kicks--masculino--auto-6138732e6c14.webp"
     },
     {
       "id": "thoracic-extensions",
       "name": "Thoracic Extensions",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "thoracic-extensions--masculino--auto-2f3e3641e74e.webp"
     },
     {
       "id": "thoracic-rotations",
       "name": "Thoracic Rotations",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "thoracic-rotations--masculino--auto-8b0a6a36813e.webp"
     },
     {
       "id": "tuck-jump",
       "name": "Tuck Jump",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "tuck-jump--masculino--auto-95eba8f15371.webp"
     },
     {
       "id": "wall-calf-stretch",
       "name": "Wall Calf Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "wall-calf-stretch--masculino--auto-f939518738ac.webp"
     },
     {
       "id": "wall-slides",
