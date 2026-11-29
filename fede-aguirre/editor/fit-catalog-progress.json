@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "d6eee13bd87dd1dcd1a53f6bc0323e13ec6a6c73",
+  "updatedFrom": "1d499cf4959bdd075a452b3e60611536182531ab",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2638,85 +2638,85 @@
       "id": "arm-circles",
       "name": "Movilidad de hombros",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "arm-circles--masculino--auto-c3f71d669610.webp"
     },
     {
       "id": "neck-extension",
       "name": "Neck Extension",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "neck-extension--masculino--auto-b181d43859e5.webp"
     },
     {
       "id": "neck-flexion",
       "name": "Neck Flexion",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "neck-flexion--masculino--auto-5511e98a6fcb.webp"
     },
     {
       "id": "neck-side-stretch",
       "name": "Neck Side Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "neck-side-stretch--masculino--auto-1aa4f4bf1406.webp"
     },
     {
       "id": "battle-rope-double-waves",
       "name": "Ondas con cuerdas",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "battle-rope-double-waves--masculino--auto-af6bc0b4792d.webp"
     },
     {
       "id": "overhead-lat-side-bend",
       "name": "Overhead Lat Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "overhead-lat-side-bend--masculino--auto-54c8bcd2c506.webp"
     },
     {
       "id": "overhead-triceps-stretch",
       "name": "Overhead Triceps Stretch",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "overhead-triceps-stretch--masculino--auto-1a08676d0ca1.webp"
     },
     {
       "id": "plank-jack",
       "name": "Plank Jack",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "plank-jack--masculino--auto-91f30be624df.webp"
     },
     {
       "id": "rowing-machine",
       "name": "Remo ergómetro",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "rowing-machine--masculino--auto-11a54e7db199.webp"
     },
     {
       "id": "high-knees",
       "name": "Rodillas altas",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "high-knees--masculino--auto-14bec388c3d3.webp"
     },
     {
       "id": "jump-rope",
       "name": "Saltar la cuerda",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "jump-rope--masculino--auto-e01c0de6fa80.webp"
     },
     {
       "id": "scap-pulls",
       "name": "Scap Pulls",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "scap-pulls--masculino--auto-cf660bce1603.webp"
     },
     {
       "id": "scap-push-ups",

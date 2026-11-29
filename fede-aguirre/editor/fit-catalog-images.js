@@ -4521,11 +4521,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "arm-circles--femenino--auto-add3814f1843.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "arm-circles--masculino--auto-c3f71d669610.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "neck-extension": {
     "femenino": {
       "file": "neck-extension--femenino--auto-00dd7075cb2b.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "neck-extension--masculino--auto-b181d43859e5.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4535,11 +4545,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "neck-flexion--femenino--auto-44b21bdb328e.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "neck-flexion--masculino--auto-5511e98a6fcb.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "neck-side-stretch": {
     "femenino": {
       "file": "neck-side-stretch--femenino--auto-f7b51e982513.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "neck-side-stretch--masculino--auto-1aa4f4bf1406.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4549,11 +4569,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "battle-rope-double-waves--femenino--auto-a006353c03a9.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "battle-rope-double-waves--masculino--auto-af6bc0b4792d.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "overhead-lat-side-bend": {
     "femenino": {
       "file": "overhead-lat-side-bend--femenino--auto-2eea1585e013.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "overhead-lat-side-bend--masculino--auto-54c8bcd2c506.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4563,11 +4593,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "overhead-triceps-stretch--femenino--auto-53038b69c59a.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "overhead-triceps-stretch--masculino--auto-1a08676d0ca1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "plank-jack": {
     "femenino": {
       "file": "plank-jack--femenino--auto-1cf58015e1e1.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "plank-jack--masculino--auto-91f30be624df.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4577,11 +4617,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "rowing-machine--femenino--auto-94fb95f5f6a4.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "rowing-machine--masculino--auto-11a54e7db199.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "high-knees": {
     "femenino": {
       "file": "high-knees--femenino--auto-96340e014370.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "high-knees--masculino--auto-14bec388c3d3.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4591,11 +4641,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "jump-rope--femenino--auto-3dbbe13c60a9.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "jump-rope--masculino--auto-e01c0de6fa80.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "scap-pulls": {
     "femenino": {
       "file": "scap-pulls--femenino--auto-d3a28b8f3201.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "scap-pulls--masculino--auto-cf660bce1603.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
