@@ -3741,11 +3741,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "side-plank--femenino--auto-a8026f20c155.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "side-plank--masculino--auto-bbcaca82b984.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "plank-shoulder-tap": {
     "femenino": {
       "file": "plank-shoulder-tap--femenino--auto-c3aecb698564.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "plank-shoulder-tap--masculino--auto-f16f93a2af44.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3755,11 +3765,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "plank-up-down--femenino--auto-2c6d0f1c899c.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "plank-up-down--masculino--auto-b05660bc9b97.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "reverse-crunch": {
     "femenino": {
       "file": "reverse-crunch--femenino--auto-073d2a035e1c.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "reverse-crunch--masculino--auto-f9e92079cc9b.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -3769,11 +3789,21 @@ window.FIT_CATALOG_IMAGES = {
       "file": "ab-wheel-rollout--femenino--auto-c4b54e767462.webp",
       "label": "REFERENCIA",
       "provisional": false
+    },
+    "masculino": {
+      "file": "ab-wheel-rollout--masculino--auto-7e2310116412.webp",
+      "label": "REFERENCIA",
+      "provisional": false
     }
   },
   "seated-knee-tuck": {
     "femenino": {
       "file": "seated-knee-tuck--femenino--auto-bce1722f9b40.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    },
+    "masculino": {
+      "file": "seated-knee-tuck--masculino--auto-e573fc00cb7f.webp",
       "label": "REFERENCIA",
       "provisional": false
     }
@@ -4159,6 +4189,48 @@ window.FIT_CATALOG_IMAGES = {
   "marching-in-place": {
     "femenino": {
       "file": "marching-in-place--femenino--auto-d1b32578e2a0.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "medicine-ball-chest-pass": {
+    "femenino": {
+      "file": "medicine-ball-chest-pass--femenino--auto-cf9ead020a75.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "medicine-ball-slam": {
+    "femenino": {
+      "file": "medicine-ball-slam--femenino--auto-855a80ce3249.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "mountain-climbers": {
+    "femenino": {
+      "file": "mountain-climbers--femenino--auto-ab5e4e1e7df2.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "kneeling-hip-flexor-stretch": {
+    "femenino": {
+      "file": "kneeling-hip-flexor-stretch--femenino--auto-94ecafbe7313.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "arm-circles": {
+    "femenino": {
+      "file": "arm-circles--femenino--auto-add3814f1843.webp",
+      "label": "REFERENCIA",
+      "provisional": false
+    }
+  },
+  "neck-extension": {
+    "femenino": {
+      "file": "neck-extension--femenino--auto-00dd7075cb2b.webp",
       "label": "REFERENCIA",
       "provisional": false
     }

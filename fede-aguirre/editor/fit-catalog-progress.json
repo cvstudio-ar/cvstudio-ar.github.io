@@ -1,6 +1,6 @@
 {
   "catalogSize": 415,
-  "updatedFrom": "c6b07dce6e118990b63f3a5ff5812014aaecdf97",
+  "updatedFrom": "fab3f9e4d9487dc193acf1ba1e6b5ab74036ac89",
   "male": [
     {
       "id": "dumbbell-fly",
@@ -2183,43 +2183,43 @@
       "id": "side-plank",
       "name": "Plancha lateral",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "side-plank--masculino--auto-bbcaca82b984.webp"
     },
     {
       "id": "plank-shoulder-tap",
       "name": "Plank Shoulder Tap",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "plank-shoulder-tap--masculino--auto-f16f93a2af44.webp"
     },
     {
       "id": "plank-up-down",
       "name": "Plank Up-Down",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "plank-up-down--masculino--auto-b05660bc9b97.webp"
     },
     {
       "id": "reverse-crunch",
       "name": "Reverse crunch",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "reverse-crunch--masculino--auto-f9e92079cc9b.webp"
     },
     {
       "id": "ab-wheel-rollout",
       "name": "Rueda abdominal",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "ab-wheel-rollout--masculino--auto-7e2310116412.webp"
     },
     {
       "id": "seated-knee-tuck",
       "name": "Seated Knee Tuck",
       "group": "ABDOMEN · CORE",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "seated-knee-tuck--masculino--auto-e573fc00cb7f.webp"
     },
     {
       "id": "side-plank-hip-dip",
@@ -5517,43 +5517,43 @@
       "id": "medicine-ball-chest-pass",
       "name": "Medicine Ball Chest Pass",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "medicine-ball-chest-pass--femenino--auto-cf9ead020a75.webp"
     },
     {
       "id": "medicine-ball-slam",
       "name": "Medicine Ball Slam",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "medicine-ball-slam--femenino--auto-855a80ce3249.webp"
     },
     {
       "id": "mountain-climbers",
       "name": "Mountain Climber",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "mountain-climbers--femenino--auto-ab5e4e1e7df2.webp"
     },
     {
       "id": "kneeling-hip-flexor-stretch",
       "name": "Movilidad de cadera",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "kneeling-hip-flexor-stretch--femenino--auto-94ecafbe7313.webp"
     },
     {
       "id": "arm-circles",
       "name": "Movilidad de hombros",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "arm-circles--femenino--auto-add3814f1843.webp"
     },
     {
       "id": "neck-extension",
       "name": "Neck Extension",
       "group": "CARDIO · MOVILIDAD",
-      "status": "pending",
-      "file": null
+      "status": "ready",
+      "file": "neck-extension--femenino--auto-00dd7075cb2b.webp"
     },
     {
       "id": "neck-flexion",
