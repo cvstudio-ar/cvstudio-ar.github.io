@@ -1,6 +1,6 @@
 # FEDE AGUIRRE FIT
 
-El editor público vive en `fede-aguirre/editor/`. La plataforma privada agrega tres rutas bajo `plataforma/` para el entrenador, el alumno y las invitaciones. El editor original y sus imágenes pueden trasladarse con esa carpeta completa. El catálogo se carga desde los mismos archivos estáticos en todos los espacios.
+El acceso principal es `fede-aguirre/editor/` y conduce al panel autenticado `plataforma/entrenador/`. El editor original se usa dentro de **Entrenamiento** y **Plantillas**. El alumno y las invitaciones conservan sus rutas privadas. La edición local anterior está disponible desde **Datos y respaldos**, para recuperar archivos y datos del navegador. El catálogo se carga desde los mismos archivos estáticos en todos los espacios.
 
 ## Instalación
 

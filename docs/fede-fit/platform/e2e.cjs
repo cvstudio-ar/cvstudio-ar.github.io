@@ -57,7 +57,8 @@ async function main(){
         if(action==='storage')return db.storage.from('fede-fit-progress').download(params.path).then(({data,error})=>({data:!!data,error:!!error}));
       },{action,params});
     }
-    await login(coach,site+trainerUrl,creds.coach);
+    await login(coach,site,creds.coach);
+    await coach.waitForURL('**/plataforma/entrenador/');
     await coach.getByRole('heading',{name:'Panel del entrenador'}).waitFor();
     async function createInvite(email){
       await nav(coach,'Solicitudes');
@@ -133,6 +134,8 @@ async function main(){
       await fill(coach,'title','Rutina QA');
       const inner=coach.frameLocator('iframe[title="Editor privado de rutina"]');
       await inner.locator('#exerciseSelect').waitFor();
+      await coach.waitForFunction(()=>parseFloat(document.querySelector('.routine-frame')?.style.height)>600);
+      assert.equal(await inner.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2 && el.scrollWidth<=innerWidth+2),true);
       await inner.locator('#search').fill('bench press');
       const gymOption=await inner.locator('#exerciseSelect option').filter({hasText:/Press de banca con barra/}).first().getAttribute('value');
       await inner.locator('#exerciseSelect').selectOption(gymOption);

@@ -7,6 +7,18 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0c100d">
 <link rel="icon" href="./brand.svg" type="image/svg+xml">
+<script>
+{
+ const params=new URLSearchParams(location.search);
+ const embedded=window.parent!==window && params.has('rutina-privada');
+ if(!embedded && !params.has('modo-local') && !params.has('cuestionario')){
+  const destination=new URL('./plataforma/entrenador/',location.href);
+  if(params.has('rutina')) destination.hash='entrenamiento';
+  document.documentElement.hidden=true;
+  location.replace(destination.href);
+ }
+}
+</script>
 <style>
 :root{--accent:#adff19;--ink:#050806;--panel:#0d120e;--paper:#f4f6ed;--muted:#a4aea3;--stroke:#343b35}
 *{box-sizing:border-box}body{margin:0;background:#101612;color:var(--paper);font-family:Arial,Helvetica,sans-serif}
@@ -106,6 +118,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 
 </style>
 <link rel="stylesheet" href="./fit-suite.css?v=cef63624f44f">
+<link rel="stylesheet" href="./plataforma/rutina-integrada.css?v=1">
 </head>
 <body>
 <div class="app">
@@ -443,5 +456,5 @@ updatePoster();refreshEditors();
 <script src="./fit-catalog-images.js?v=cef63624f44f"></script>
 <script src="./fit-visuals.js?v=20261129-private1"></script>
 <script src="./fit-suite.js?v=20261129-private1"></script>
-<script src="./plataforma/routine-bridge.js"></script>
+<script src="./plataforma/routine-bridge.js?v=2"></script>
 </body></html>

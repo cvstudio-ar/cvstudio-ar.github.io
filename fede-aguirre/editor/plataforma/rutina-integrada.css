@@ -1,0 +1,55 @@
+@media screen {
+  .routine-embedded { background: #101811; }
+  .routine-embedded [hidden] { display: none !important; }
+  .routine-embedded .fit-editor-host .app {
+    display: grid;
+    grid-template-columns: minmax(19rem, .9fr) minmax(0, 1.55fr);
+    min-height: 0;
+  }
+  .routine-embedded .fit-editor-host .editor {
+    position: static;
+    min-width: 0;
+    overflow: visible;
+    padding: clamp(.8rem, 2vw, 1.4rem);
+    background: #131b15;
+    border-right: 1px solid #344533;
+  }
+  .routine-embedded .fit-editor-host .workspace {
+    min-height: 0;
+    overflow: clip;
+    padding: clamp(.65rem, 1.8vw, 1.25rem);
+    background: radial-gradient(ellipse at 50% 0, #293b22, #0c130d 62%);
+  }
+  .routine-embedded .fit-editor-host .toolbar { margin-bottom: .85rem; }
+  .routine-embedded .fit-editor-host .poster {
+    margin: 0 auto;
+    transform: none;
+    zoom: var(--fit-preview-scale, .6);
+    box-shadow: 0 .6rem 2rem #0006;
+  }
+  .routine-embedded .edit-top { margin-bottom: .75rem; padding-bottom: .65rem; }
+  .routine-embedded .fit-model-strip { padding: .6rem .75rem; }
+  .routine-embedded .routine-group {
+    border: 1px solid #344533;
+    border-radius: .55rem;
+    padding: 0 .8rem;
+    margin: 0 0 .65rem;
+    background: #101711;
+  }
+  .routine-embedded .routine-group > summary {
+    min-height: 44px;
+    padding: .9rem 0;
+    color: #f0f5e9;
+    font-weight: 700;
+    font-size: .86rem;
+    cursor: pointer;
+  }
+  .routine-embedded .routine-group > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .routine-embedded .routine-group[open] { padding-bottom: .8rem; }
+  .routine-embedded .routine-group[open] > summary { margin-bottom: .55rem; border-bottom: 1px solid #2e3d2d; }
+  .routine-embedded .row-button .cut { max-width: none; white-space: normal; }
+  @media (max-width: 670px) {
+    .routine-embedded .fit-editor-host .app { grid-template-columns: minmax(0, 1fr); }
+    .routine-embedded .fit-editor-host .editor { border-right: 0; border-bottom: 1px solid #344533; }
+  }
+}

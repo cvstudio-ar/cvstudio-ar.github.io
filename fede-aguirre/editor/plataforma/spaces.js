@@ -1,5 +1,5 @@
-import {db,run,esc,formValues,dateKey,when,whatsapp,routes,stateLabel,titleByKind} from './api.js';
-import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining} from './plans.js';
+import {db,run,esc,formValues,dateKey,when,whatsapp,routes,home,stateLabel,titleByKind} from './api.js';
+import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining} from './plans.js?v=unificado1';
 import {questionLabels} from './onboarding.js';
 import {makeBackup,legacyPicker} from './portability.js';
 
@@ -151,10 +151,16 @@ function planView(plan,rows,student,coach){
 }
 
 export async function coachScreen(host,user,coach,feedback){
-  let tab='home',selected=null,month=dateKey().slice(0,7),agendaDate='',cleanup=()=>{};
+  let tab=location.hash==='#entrenamiento'?'training':'home';
+  let selected=null,month=dateKey().slice(0,7),agendaDate='',cleanup=()=>{};
   let model, revision=0;
   const tabs={home:'Resumen',inbox:'Solicitudes',students:'Alumnos',training:'Entrenamiento',nutrition:'Alimentación',
     supplements:'Suplementación',calendar:'Calendario',progress:'Seguimiento',templates:'Plantillas',notifications:'Notificaciones',backup:'Datos y respaldos'};
+  const menu=[
+    ['Alumnos y actividad',['home','inbox','students','calendar','progress']],
+    ['Planificación',['training','nutrition','supplements','templates']],
+    ['Gestión',['notifications','backup']]
+  ];
   async function refresh(){
     const [students,inbox,remotePlans,remoteEvents,notifications]=await Promise.all([
       run(db.from('fit_students').select('*').eq('coach_id',user.id).order('name')),
@@ -165,11 +171,26 @@ export async function coachScreen(host,user,coach,feedback){
     model={students,inbox,remotePlans,remoteEvents,notifications,student:students.find(x=>x.id===selected)};
   }
   const content=()=>host.querySelector('#workspace');
-  const bindView=()=>host.innerHTML='<section class="panel"><h1>Panel del entrenador</h1><p>'+esc(coach.display_name)+'</p>'+
-    '<nav aria-label="Secciones del entrenador">'+Object.entries(tabs).map(([key,text])=>'<button type="button" data-action="nav" data-id="'+key+'"'+
-    (tab===key?' aria-current="page"':'')+'>'+text+'</button>').join('')+'</nav>'+
-    label('Expediente seleccionado','<select id="studentPicker">'+option('','Seleccioná un alumno',selected)+model.students.map(row=>option(row.id,row.name,selected)).join('')+'</select>')+
-    '</section><div id="workspace"></div>';
+  function mount(){
+    host.innerHTML='<div class="coach-layout"><aside class="coach-menu"><div class="coach-identity"><h1>Panel del entrenador</h1>'+
+      '<p>'+esc(coach.display_name)+'</p></div><nav aria-label="Secciones del entrenador">'+menu.map(([group,keys])=>
+      '<div class="coach-menu-group"><h2>'+group+'</h2>'+keys.map(key=>button(tabs[key],'nav',key)).join('')+'</div>').join('')+
+      '</nav></aside><div class="coach-main"><header class="coach-context"><h2 id="coachSection"></h2>'+
+      label('Expediente seleccionado','<select id="studentPicker"></select>')+
+      '</header><div id="workspace" aria-labelledby="coachSection"></div></div></div>';
+  }
+  function bindView(){
+    const view=content();
+    delete view.dataset.plan;
+    host.querySelector('#coachSection').textContent=tabs[tab];
+    for(const item of host.querySelectorAll('nav [data-action="nav"]')){
+      if(item.dataset.id===tab)item.setAttribute('aria-current','page');
+      else item.removeAttribute('aria-current');
+    }
+    host.querySelector('#studentPicker').innerHTML=option('','Seleccioná un alumno',selected)+
+      model.students.map(row=>option(row.id,row.name,selected)).join('');
+    view.innerHTML='<p class="muted">Cargando sección…</p>';
+  }
   async function draw(){
     const drawing=++revision;
     cleanup();cleanup=()=>{};
@@ -190,11 +211,11 @@ export async function coachScreen(host,user,coach,feedback){
         ['created','sent'].includes(row.state)?button('Revocar enlace','revoke',row.id):'')+'</div></article>','Todavía no hay invitaciones.'));
     }else if(tab==='students'){
       const detail=student?await readStudent(student.id):null;
-      body=pane('Alumnos',records(students,row=>'<article><strong>'+esc(row.name)+'</strong><p>'+esc(stateLabel[row.status])+'</p>'+button('Abrir expediente','student',row.id)+'</article>','Aceptá una solicitud para crear un expediente.'))+
+      body='<div class="coach-columns">'+pane('Lista de alumnos',records(students,row=>'<article><strong>'+esc(row.name)+'</strong><p>'+esc(stateLabel[row.status])+'</p>'+button('Abrir expediente','student',row.id)+'</article>','Aceptá una solicitud para crear un expediente.'))+
       (student?pane('Expediente de '+student.name,'<p>'+esc(student.email)+'</p>'+profileForm(student)+
         '<h3>Cuestionarios</h3>'+records(detail.questions,row=>'<details><summary>'+esc(when(row.received_at))+'</summary>'+questions(row.answers)+'</details>','Todavía no hay cuestionarios.')+
         '<h3>Notas privadas del entrenador</h3>'+records(detail.notes,row=>'<p>'+esc(row.body)+'</p>','Sin notas.')+
-        wrap('note',area('body','Nueva nota'),'Guardar nota')):'');
+        wrap('note',area('body','Nueva nota'),'Guardar nota')):'')+'</div>';
     }else if(titleByKind[tab]){
       const plans=student?remotePlans.filter(row=>row.student_id===student.id && row.kind===tab):[];
       body=pane(titleByKind[tab],button('Crear plan','new-plan',tab,'primary')+planRecords(plans,'coach',student));
@@ -212,7 +233,9 @@ export async function coachScreen(host,user,coach,feedback){
       body=pane('Notificaciones',notices(notifications));
     }else{
       body=pane('Datos y respaldos','<p>Descargá un respaldo privado de tu espacio. Incluye expedientes, registros y fotos privadas vigentes. Guardalo en un lugar seguro.</p>'+
-        button('Descargar respaldo','backup','','primary')+'<h3>Datos del editor anterior</h3><p>Elegí qué expediente importar. El original se conserva en el navegador y los planes importados quedan como borradores.</p><div id="migration"></div>');
+        button('Descargar respaldo','backup','','primary')+'<h3>Datos del editor anterior</h3><p>Elegí qué expediente importar. El original se conserva en el navegador y los planes importados quedan como borradores.</p><div id="migration"></div>'+
+        '<details class="legacy-tools"><summary>Herramientas del editor anterior</summary><p>Abrí la copia local para recuperar un respaldo, una rutina o una foto que guardaste antes de usar el panel privado.</p>'+
+        link('Abrir editor local',new URL('?modo-local=1&rutina=1',home).href)+'</details>');
     }
     if(drawing!==revision)return;
     content().innerHTML=body;
@@ -236,7 +259,13 @@ export async function coachScreen(host,user,coach,feedback){
         if(plan)printTraining(plan.payload.days[Number(target.dataset.trainingPdf)].routine);return;
       }
       if(!action)return;
-      if(action==='nav'){tab=id;await draw();return;}
+      if(action==='nav'){
+        tab=id;
+        await draw();
+        if(matchMedia('(max-width: 850px)').matches)host.querySelector('#coachSection').scrollIntoView();
+        else window.scrollTo(0,0);
+        return;
+      }
       if(action==='student'){selected=id;model.student=model.students.find(row=>row.id===id);await draw();return;}
       if(action==='mark'){await run(db.from('fit_notifications').update({read_at:new Date().toISOString()}).eq('id',id));await update();return;}
       if(action==='backup'){await makeBackup(user,model);feedback('Respaldo descargado.');return;}
@@ -269,6 +298,13 @@ export async function coachScreen(host,user,coach,feedback){
       }
       if(action==='plan-edit'||action==='plan-duplicate'){
         const editing=action==='plan-edit'?plan:{...plan,series_id:null,revision:0,student_id:student?.id || null,title:plan.title+' (copia)'};
+        if(action==='plan-duplicate' && plan.kind==='training' && editing.student_id!==plan.student_id){
+          editing.payload=structuredClone(plan.payload);
+          for(const day of editing.payload.days || []){
+            day.routine.student=student?.name || '';
+            if(student?.model)day.routine.modelSex=student.model;
+          }
+        }
         cleanup();cleanup=editPlan(content(),editing,model.students,update,feedback)||(()=>{});
       }
     }catch(error){feedback(error.message,true);}
@@ -297,7 +333,7 @@ export async function coachScreen(host,user,coach,feedback){
       await update('Cambios guardados.');
     }catch(error){feedback(error.message,true);}finally{button.disabled=false;}
   }
-  await refresh();await draw();
+  await refresh();mount();await draw();
   host.addEventListener('click',click);host.addEventListener('submit',submitData);host.addEventListener('change',change);
   return ()=>{cleanup();host.removeEventListener('click',click);host.removeEventListener('submit',submitData);host.removeEventListener('change',change);};
 }

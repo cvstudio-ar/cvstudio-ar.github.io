@@ -60,28 +60,33 @@ export function editPlan(host, initial, students, done, feedback) {
   if (!plan.kind || !titleByKind[plan.kind]) return;
   const authStudent=students.find(s=>s.id===plan.student_id);
   let days=payload.days || [], frame, activeDay=0, removeListener=()=>{};
-  host.innerHTML='<section class="panel"><h2>'+esc(titleByKind[plan.kind])+'</h2><form id="planForm"><div class="grid">'+
+  const training=plan.kind==='training';
+  host.innerHTML='<section class="panel plan-editor'+(training?' plan-editor-training':'')+'"><h2>'+esc(training?'Creador de rutinas':titleByKind[plan.kind])+'</h2><form id="planForm"><div class="grid plan-metadata">'+
     input('title','Título',plan.title,'required maxlength="140"')+
     input('start','Desde',plan.starts_on || dateKey(),'type="date" required')+
     input('end','Hasta',plan.ends_on,'type="date"')+
     (plan.series_id?'<p><strong>Destino</strong><br>'+esc(authStudent?.name || 'Plantilla')+'</p>':
       '<label><span>Alumno o plantilla</span><select name="student"><option value="">Plantilla</option>'+
       students.filter(s=>s.status!=='archived').map(s=>'<option value="'+esc(s.id)+'"'+(s.id===plan.student_id?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>')+
-    '</div><div id="planFields"></div><div id="planPreview"></div><div class="actions"><button type="button" data-edit="preview">Vista previa</button>'+
+    '</div><div id="planFields"></div><div id="planPreview"></div><div class="actions plan-save">'+(training?'':'<button type="button" data-edit="preview">Vista previa</button>')+
     '<button type="submit" value="draft">Guardar borrador</button><button type="submit" value="assigned" class="primary">Guardar y asignar</button>'+
     '<button type="button" data-edit="cancel">Volver</button></div></form></section>';
   const form=host.querySelector('form'), editor=form.querySelector('#planFields'), preview=form.querySelector('#planPreview');
-  const block=()=>'<div class="actions"><button type="button" data-edit="add-day">Agregar día</button></div><div id="trainingDays" class="actions"></div>'+
-    '<iframe title="Editor privado de rutina" src="'+home.href+'?rutina-privada=1"></iframe>';
+  let destination=plan.student_id || '';
+  const block=()=>'<section class="training-days" aria-labelledby="routineDaysTitle"><h3 id="routineDaysTitle">Días del plan</h3>'+
+    '<div id="trainingDays"></div></section><iframe class="routine-frame" title="Editor privado de rutina" src="'+home.href+'?rutina-privada=integrada"></iframe>';
   const post=(action,data)=>frame?.contentWindow.postMessage({scope:'fit-private-routine',action,data},location.origin);
-  let ready=false, snapshot;
+  let ready=false, snapshot, working=false;
+  const loadDay=()=>{ready=false;post('load',days[activeDay].routine);};
   const dayNav=()=>{
-    editor.querySelector('#trainingDays').innerHTML=days.map((day,i)=>'<button type="button" data-edit="goto-day" data-index="'+i+'"'+(i===activeDay?' aria-current="page"':'')+'>'+esc(day.label)+'</button>').join('')+
-      '<button type="button" data-edit="duplicate-day">Duplicar día actual</button><button type="button" data-edit="remove-day">Quitar día actual</button>';
+    editor.querySelector('#trainingDays').innerHTML='<div class="actions day-select">'+days.map((day,i)=>'<button type="button" data-edit="goto-day" data-index="'+i+'"'+(i===activeDay?' aria-current="true"':'')+'>'+esc(day.label)+'</button>').join('')+'</div>'+
+      '<div class="actions day-tools"><button type="button" data-edit="add-day">Agregar día</button><button type="button" data-edit="duplicate-day">Duplicar día</button>'+
+      '<button type="button" data-edit="remove-day"'+(days.length===1?' disabled':'')+'>Quitar día</button></div>';
   };
   const newDay=()=>{
     const n=days.length+1;
-    return {label:'Día '+n,routine:{day:String(n),student:authStudent?.name || '',modelSex:authStudent?.model || 'masculino',items:[]}};
+    const student=students.find(row=>row.id===destination);
+    return {label:'Día '+n,routine:{day:String(n),student:student?.name || '',modelSex:student?.model || 'masculino',items:[]}};
   };
   if (plan.kind==='training') {
     if(!days.length) days=[newDay()];
@@ -89,7 +94,10 @@ export function editPlan(host, initial, students, done, feedback) {
     frame=editor.querySelector('iframe');
     const receive=event=>{
       if (event.origin!==location.origin || event.source!==frame.contentWindow || event.data?.scope!=='fit-private-routine') return;
-      if(event.data.action==='ready'){ ready=true; post('load',days[activeDay].routine); }
+      if(event.data.action==='ready')loadDay();
+      if(event.data.action==='loaded')ready=true;
+      if(event.data.action==='height' && Number.isInteger(event.data.height) && event.data.height>=200 && event.data.height<=10000)
+        frame.style.height=event.data.height+'px';
       if(event.data.action==='snapshot' && snapshot) {
         days[activeDay].routine=event.data.data;
         snapshot();
@@ -127,8 +135,26 @@ export function editPlan(host, initial, students, done, feedback) {
   };
   const draft=()=>({...plan,title:form.elements.title.value.trim(),starts_on:form.elements.start.value,
     ends_on:form.elements.end.value,student_id:form.elements.student?.value ?? plan.student_id});
+  if(training && form.elements.student)form.elements.student.addEventListener('change',async event=>{
+    const picker=event.target;
+    if(working || !ready){picker.value=destination;return;}
+    working=true;
+    try{
+      await capture();
+      destination=picker.value;
+      const target=students.find(row=>row.id===destination);
+      for(const day of days){
+        day.routine.student=target?.name || '';
+        if(target?.model)day.routine.modelSex=target.model;
+      }
+      loadDay();
+    }catch(error){picker.value=destination;feedback(error.message,true);}
+    finally{working=false;}
+  });
   form.addEventListener('submit',async event=>{
     event.preventDefault();
+    if(working)return;
+    working=true;
     const button=event.submitter;
     button.disabled=true;
     try{
@@ -140,11 +166,12 @@ export function editPlan(host, initial, students, done, feedback) {
       await savePlan(next,data,mode);
       removeListener();
       await done(mode==='template'?'Plantilla guardada.':'Plan guardado.');
-    } catch(error){feedback(error.message,true);} finally{button.disabled=false;}
+    } catch(error){feedback(error.message,true);} finally{working=false;button.disabled=false;}
   });
   form.addEventListener('click',async event=>{
     const button=event.target.closest('button[data-edit]');
-    if(!button)return;
+    if(!button || working)return;
+    working=true;
     const command=button.dataset.edit;
     const nearest=selector=>button.closest(selector);
     try{
@@ -156,7 +183,7 @@ export function editPlan(host, initial, students, done, feedback) {
         if(command==='add-day'){if(days.length>=14)throw new Error('El plan admite hasta 14 días.');days.push(newDay());activeDay=days.length-1;}
         if(command==='duplicate-day'){if(days.length>=14)throw new Error('El plan admite hasta 14 días.');const day=newDay();day.routine={...structuredClone(days[activeDay].routine),day:day.routine.day};days.push(day);activeDay=days.length-1;}
         if(command==='remove-day'){if(days.length===1)return;days.splice(activeDay,1);activeDay=Math.min(activeDay,days.length-1);}
-        dayNav();post('load',days[activeDay].routine);return;
+        dayNav();loadDay();return;
       }
       if(command==='add-meal') nearest('.nutrition-day').querySelector('.meals').insertAdjacentHTML('beforeend',mealFields(emptyMeal()));
       if(command==='remove-meal') nearest('.meal').remove();
@@ -173,7 +200,7 @@ export function editPlan(host, initial, students, done, feedback) {
       if(command==='remove-food') nearest('.food').remove();
       if(command==='add-supplement') editor.querySelector('.supplements').insertAdjacentHTML('beforeend',supplementFields());
       if(command==='remove-supplement') nearest('.supplement').remove();
-    }catch(error){feedback(error.message,true);}
+    }catch(error){feedback(error.message,true);}finally{working=false;}
   });
   return removeListener;
 }
@@ -215,7 +242,7 @@ export function printTraining(routine) {
   const frame=document.createElement('iframe');
   frame.className='pdf-frame';
   frame.title='Exportación de entrenamiento';
-  frame.src=home.href+'?rutina-privada=1';
+  frame.src=home.href+'?rutina-privada=pdf';
   const post=(action,data)=>frame.contentWindow.postMessage({scope:'fit-private-routine',action,data},location.origin);
   const close=()=>{removeEventListener('message',receive);frame.remove();clearTimeout(timeout);};
   const timeout=setTimeout(close,25000);

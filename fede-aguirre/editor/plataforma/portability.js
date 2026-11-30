@@ -42,7 +42,7 @@ export async function makeBackup(user,model){
 }
 const legacyEventKinds={'Entrenamiento':'training','Control':'checkin','Mediciones':'measurement','Revisión de dieta':'nutrition','Seguimiento':'checkin','Otro':'plan'};
 async function mapExercises(){
-  const response=await fetch(home.href);
+  const response=await fetch(new URL('?modo-local=1',home));
   if(!response.ok)throw new Error('No se pudo consultar el catálogo para importar rutinas.');
   const html=await response.text(), match=html.match(/const EXERCISES\s*=\s*(\[[^\r\n]*\]);/);
   if(!match)throw new Error('El catálogo local no está disponible.');
