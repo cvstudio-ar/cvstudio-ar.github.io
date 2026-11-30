@@ -16,26 +16,27 @@ export function authScreen(host, space, token, feedback, refresh, recovery) {
   host.innerHTML='<section class="panel narrow"><h1>'+heading+'</h1>'+
     (!student?'<p>Gestioná alumnos, planes y controles.</p>':'')+
     '<form id="privateLogin">'+(recovery?'':'<label><span>Correo electrónico</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>')+
-    '<label><span>Contraseña</span><input name="password" type="password" minlength="8" maxlength="72" autocomplete="'+(recovery?'new-password':'current-password')+'"></label>'+
+    '<label><span>'+(recovery?'Nueva contraseña':'Contraseña')+'</span><input name="password" type="password" minlength="'+(recovery?'12':'8')+'" maxlength="72" autocomplete="'+(recovery?'new-password':'current-password')+'"></label>'+
     '<div class="actions"><button class="primary" type="submit" value="'+(recovery?'recover':'login')+'">'+(recovery?'Actualizar contraseña':'Ingresar')+'</button>'+
-    (!recovery&&config.emailRecovery?'<button type="submit" value="reset" formnovalidate>Recuperar contraseña</button>':'')+
+    (!recovery&&config.emailRecovery?'<button type="button" data-recovery>Recuperar contraseña</button>':'')+
     (space==='invite'&&token&&!recovery?'<button type="submit" value="signup">Crear cuenta</button>':'')+'</div></form>'+
     (!recovery?'<p class="muted">Para completar una invitación, usá el correo indicado por tu entrenador.</p>':'')+'</section>';
+  if(!recovery&&config.emailRecovery)host.querySelector('[data-recovery]').onclick=()=>{
+    const email=host.querySelector('[name="email"]').value;
+    recoveryScreen(host,space,email,feedback,refresh);
+  };
   host.querySelector('form').addEventListener('submit',async event=>{
     event.preventDefault();
     const form=event.target,values=formValues(form),action=event.submitter.value;
     try {
       if(action!=='recover' && !form.elements.email.reportValidity())return;
-      if(action!=='reset' && !values.password) throw new Error('Ingresá una contraseña.');
-      const redirect=new URL(space==='invite'?routes.invite:student?routes.student:routes.coach);
-      if(action==='reset'){
-        if(!config.emailRecovery)throw new Error('La recuperación por correo todavía no está habilitada.');
-        await run(db.auth.resetPasswordForEmail(values.email,{redirectTo:redirect.href}));
-        feedback('Si el correo está registrado, vas a recibir el acceso de recuperación.');return;
-      }
+      if(!values.password) throw new Error('Ingresá una contraseña.');
       if(action==='recover'){
+        if(Array.from(values.password).length<12 || new TextEncoder().encode(values.password).length>72)
+          throw new Error('Elegí una contraseña de al menos 12 caracteres y hasta 72 bytes.');
         await run(db.auth.updateUser({password:values.password}));
-        feedback('Contraseña actualizada.');await refresh(true);return;
+        await run(db.auth.signOut({scope:'global'}));
+        feedback('Contraseña actualizada. Ingresá con la nueva contraseña.');await refresh(true);return;
       }
       if(action==='signup'){
         if(values.password.length<12)throw new Error('Elegí una contraseña de al menos 12 caracteres.');
@@ -51,6 +52,36 @@ export function authScreen(host, space, token, feedback, refresh, recovery) {
       await refresh();
     }catch(error){feedback(error.message,true);}
   });
+}
+function recoveryScreen(host,space,email,feedback,refresh){
+  const redirect=space==='coach'?routes.coach:space==='invite'?routes.invite:routes.student;
+  host.innerHTML='<section class="panel narrow"><h1>Recuperar contraseña</h1>'+
+    '<form id="privateRecovery"><label><span>Correo electrónico</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>'+
+    '<label><span>Código de recuperación</span><input name="code" type="text" autocomplete="one-time-code" inputmode="numeric" maxlength="10" pattern="[0-9]{6,10}"></label>'+
+    '<div class="actions"><button class="primary" type="submit" value="verify">Verificar código</button>'+
+    '<button type="submit" value="request" formnovalidate>Enviar código</button><button type="button" data-back>Volver al ingreso</button></div></form></section>';
+  const form=host.querySelector('form');
+  form.elements.email.value=email;
+  form.querySelector('[data-back]').onclick=()=>refresh();
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(!form.elements.email.reportValidity())return;
+    const button=event.submitter, data=formValues(form);
+    const address=data.email.trim().toLowerCase();
+    for(const control of form.querySelectorAll('button'))control.disabled=true;
+    try{
+      if(button.value==='request'){
+        await db.auth.resetPasswordForEmail(address,{redirectTo:redirect.href});
+        feedback('Si el correo está registrado, vas a recibir un código. Revisá también la carpeta de correo no deseado.');
+        form.elements.code.focus();
+        return;
+      }
+      if(!/^[0-9]{6,10}$/.test(data.code))throw new Error('Ingresá el código que recibiste por correo.');
+      const {data:verified,error}=await db.auth.verifyOtp({type:'recovery',email:address,token:data.code});
+      if(error || !verified.session)throw new Error('El código es inválido o venció. Pedí uno nuevo e intentá otra vez.');
+    }catch(error){feedback(error.message,true);}
+    finally{for(const control of form.querySelectorAll('button'))control.disabled=false;}
+  };
 }
 const sections=[
   ['personal','Datos personales y contacto',[

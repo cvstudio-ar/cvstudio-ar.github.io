@@ -42,7 +42,7 @@ function refresh(endRecovery=false){
   return rendering;
 }
 logout.onclick=async()=>{
-  try{await run(db.auth.signOut());banner.hidden=true;await refresh();}
+  try{await run(db.auth.signOut());banner.hidden=true;await refresh(true);}
   catch(error){feedback(error.message,true);}
 };
 db.auth.onAuthStateChange((event,session)=>{
