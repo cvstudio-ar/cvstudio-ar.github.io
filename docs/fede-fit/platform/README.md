@@ -4,6 +4,8 @@ El acceso principal es `fede-aguirre/editor/` y conduce al panel autenticado `pl
 
 Cada día guarda sus ejercicios en orden y sus indicaciones técnicas en el registro del plan. La vista previa y el PDF dividen el día en hojas A4 con un máximo de seis fichas. El modo equilibrado reparte las fichas entre las mismas hojas. El PDF del día incluye todas sus hojas, y la vista de un plan de varios días también permite descargar todos los días juntos. El respaldo JSON conserva las indicaciones y la distribución elegida.
 
+El [flujo de las dos modalidades](modalidades.md) explica cómo entregar PDF a un alumno sin cuenta, recibir solicitudes nuevas y activar el portal de un expediente que ya existe.
+
 ## Instalación
 
 1. Usá un proyecto Supabase dedicado al cliente. En esta instalación es `kcqiuakeyqqsbjmdkwkd`. Confirmá el plan y los límites del destino antes de crear otro proyecto.

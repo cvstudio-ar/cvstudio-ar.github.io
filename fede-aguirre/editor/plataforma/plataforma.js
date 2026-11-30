@@ -1,6 +1,6 @@
 import {db,run,esc,routes} from './api.js';
 import {authScreen,inviteScreen,invitationToken} from './onboarding.js';
-import {coachScreen,studentScreen} from './spaces.js?v=hojas1';
+import {coachScreen,studentScreen} from './spaces.js?v=modalidades1';
 
 const app=document.querySelector('#app'), banner=document.querySelector('#status'), logout=document.querySelector('#logout');
 const space=document.documentElement.dataset.space;

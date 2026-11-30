@@ -99,7 +99,8 @@
 .coach-main .panel { padding: clamp(.8rem, 1.55vw, 1.35rem); }
 .coach-main details > summary { cursor: pointer; }
 .coach-main .legacy-tools { margin-top: 1rem; }
-.coach-main #invitationResult a { overflow-wrap: anywhere; }
+.coach-main .invitation-result a { overflow-wrap: anywhere; }
+.coach-main .portal-invitation { margin-block: 1.25rem; padding-block: .7rem; border-block: 1px solid var(--line); }
 .coach-main .plan-metadata { grid-template-columns: minmax(13rem, 1.6fr) repeat(2, minmax(9rem, .8fr)) minmax(12rem, 1fr); }
 .coach-main .plan-editor-training { padding: 0; }
 .plan-editor-training > h2, .plan-editor-training .plan-metadata, .training-days {

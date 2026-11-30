@@ -36,4 +36,4 @@ export const when = date => new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 export function formValues(form) { return Object.fromEntries(new FormData(form)); }
 export const titleByKind={training:'Entrenamiento',nutrition:'Alimentación',supplements:'Suplementación'};
-export const stateLabel={sent:'Invitación preparada',received:'Cuestionario recibido',evaluation:'Pendiente de evaluación',active:'Alumno activo',paused:'Pausado',archived:'Archivado',revoked:'Revocada',expired:'Vencida'};
+export const stateLabel={sent:'Invitación enviada',created:'Invitación preparada',received:'Cuestionario recibido',accepted:'Solicitud admitida',evaluation:'Pendiente de evaluación',active:'Alumno activo',paused:'Pausado',archived:'Archivado',revoked:'Revocada',expired:'Vencida'};

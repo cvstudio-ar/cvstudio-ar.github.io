@@ -102,7 +102,8 @@ async function main(){
       await coach.reload();
       await nav(coach,'Solicitudes');
       await coach.locator('#workspace article').filter({hasText:creds.a.email}).getByRole('button',{name:'Aceptar y crear expediente'}).click();
-      await success(coach,'Expediente creado');
+      await success(coach,'Solicitud aceptada');
+      await nav(coach,'Solicitudes');
       await coach.locator('#workspace article').filter({hasText:creds.b.email}).getByRole('button',{name:'Aceptar y crear expediente'}).click();
       await coach.locator('#studentPicker option').filter({hasText:'Alumna Ficticia B'}).waitFor({state:'attached'});
       }else{
