@@ -17,7 +17,7 @@
   addEventListener("message",safeParent(({action,data})=>{
     if (action==="load" && data && Array.isArray(data.items)) {
       routine={...defaultData(),...data,visualMode:"3d",
-        items:data.items.slice(0,6).map(({customImage,...item})=>item)};
+        items:data.items.map(({customImage,...item})=>item)};
       if (!routine.items.length) routine.items=[defaultItem()];
       active=0;
       for (const key of ["brand","subbrand","day","group","student","date","accent"]) byId(key).value=routine[key]||"";
@@ -25,7 +25,7 @@
       send("loaded");
     }
     if (action==="read") send("snapshot",{data:currentRoutine()});
-    if (action==="pdf") pdfExportA4().finally(()=>send("pdf-finished"));
+    if (action==="pdf") pdfExportA4(Array.isArray(data)?data:undefined).finally(()=>send("pdf-finished"));
   }));
   for (const id of ["customPose","resetPhoto","fitModelFile","fitModelRemove"]) {
     const element=byId(id);

@@ -67,6 +67,7 @@
 .platform .compact { font-size: .9rem; }
 .platform .training-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap: .8rem; }
 .platform .training-grid img { display: block; width: 100%; height: auto; border-radius: .5rem; }
+.platform .training-technique { white-space: pre-line; overflow-wrap: anywhere; }
 .platform iframe { width: 100%; min-height: min(770px,76vh); border: 1px solid var(--line); border-radius: .5rem; background: #0a100b; }
 .platform .pdf-frame { position: absolute; width: 1px; min-height: 0; height: 1px; opacity: 0; pointer-events: none; }
 .platform .chart { display: block; width: 100%; height: auto; margin: 1rem 0; }

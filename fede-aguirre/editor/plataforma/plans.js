@@ -69,12 +69,12 @@ export function editPlan(host, initial, students, done, feedback) {
       '<label><span>Alumno o plantilla</span><select name="student"><option value="">Plantilla</option>'+
       students.filter(s=>s.status!=='archived').map(s=>'<option value="'+esc(s.id)+'"'+(s.id===plan.student_id?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>')+
     '</div><div id="planFields"></div><div id="planPreview"></div><div class="actions plan-save">'+(training?'':'<button type="button" data-edit="preview">Vista previa</button>')+
-    '<button type="submit" value="draft">Guardar borrador</button><button type="submit" value="assigned" class="primary">Guardar y asignar</button>'+
+    '<button type="submit" value="draft">'+(window.fitIcon?.('save') || '')+'Guardar borrador</button><button type="submit" value="assigned" class="primary">'+(window.fitIcon?.('send') || '')+'Guardar y asignar</button>'+
     '<button type="button" data-edit="cancel">Volver</button></div></form></section>';
   const form=host.querySelector('form'), editor=form.querySelector('#planFields'), preview=form.querySelector('#planPreview');
   let destination=plan.student_id || '';
   const block=()=>'<section class="training-days" aria-labelledby="routineDaysTitle"><h3 id="routineDaysTitle">Días del plan</h3>'+
-    '<div id="trainingDays"></div></section><iframe class="routine-frame" title="Editor privado de rutina" src="'+home.href+'?rutina-privada=integrada"></iframe>';
+    '<div id="trainingDays"></div></section><iframe class="routine-frame" title="Editor privado de rutina" src="'+home.href+'?rutina-privada=integrada&v=hojas1"></iframe>';
   const post=(action,data)=>frame?.contentWindow.postMessage({scope:'fit-private-routine',action,data},location.origin);
   let ready=false, snapshot, working=false;
   const loadDay=()=>{ready=false;post('load',days[activeDay].routine);};
@@ -161,8 +161,8 @@ export function editPlan(host, initial, students, done, feedback) {
       const next=draft(), data=await capture();
       const mode=next.student_id?button.value:'template';
       if (mode==='assigned' && plan.kind==='nutrition' && !String(data.professional || '').trim()) throw new Error('Registrá el profesional que indicó el plan alimentario.');
-      if (mode==='assigned' && plan.kind==='training' && !data.days.every(day=>day.routine.items.some(item=>item.sourceId)))
-        throw new Error('Seleccioná al menos un ejercicio del catálogo en cada día.');
+      if (mode==='assigned' && plan.kind==='training' && !data.days.every(day=>day.routine.items.length && day.routine.items.every(item=>item.sourceId)))
+        throw new Error('Seleccioná un ejercicio del catálogo para cada ficha antes de asignar la rutina.');
       await savePlan(next,data,mode);
       removeListener();
       await done(mode==='template'?'Plantilla guardada.':'Plan guardado.');
@@ -210,10 +210,14 @@ export function planPreview(plan, includeImages=false) {
   let content='';
   if(plan.kind==='training'){
     const model=day=>day.routine.modelSex==='femenino'?'femenino':'masculino';
-    content=(data.days || []).map((day,i)=>'<section><h3>'+esc(day.label)+'</h3><div class="training-grid">'+day.routine.items.map(item=>{
+    const days=data.days || [];
+    content=(days.length>1?'<div class="actions"><button class="primary" type="button" data-training-pdf="all">Descargar rutina completa en PDF A4</button></div>':'')+
+      days.map((day,i)=>'<section><h3>'+esc(day.label)+'</h3><div class="training-grid">'+day.routine.items.map(item=>{
       const file=window.FIT_CATALOG_IMAGES?.[item.sourceId]?.[model(day)]?.file;
       const img=includeImages && file?'<img loading="lazy" src="'+home.href+'exercise-assets/'+encodeURIComponent(file)+'" alt="'+esc(item.name)+'">':'';
-      return '<article>'+img+'<strong>'+esc(item.name)+'</strong><p>'+esc(item.series || '—')+' series · '+esc(item.reps || '—')+' rep. · '+esc(item.rest || '—')+' descanso</p></article>';
+      const note=String(item.technique ?? '').trim();
+      return '<article>'+img+'<strong>'+esc(item.name)+'</strong><p>'+esc(item.series || '—')+' series · '+esc(item.reps || '—')+' rep. · '+esc(item.rest || '—')+' descanso</p>'+
+        (note?'<p class="training-technique"><b>Indicaciones técnicas</b><br>'+esc(note)+'</p>':'')+'</article>';
     }).join('')+'</div><button type="button" data-training-pdf="'+i+'">Descargar día en PDF A4</button></section>').join('');
   }else if(plan.kind==='nutrition'){
     content='<p>'+esc(data.professional)+' '+esc(data.registration)+'</p>'+(data.days || []).filter(day=>day.meals.length).map(day=>
@@ -238,18 +242,21 @@ export function printPlan(plan) {
   addEventListener('afterprint',()=>sheet.remove(),{once:true});
   window.print();
 }
-export function printTraining(routine) {
+export function printTraining(plan,key) {
+  const days=plan?.payload?.days || [];
+  const routines=key==='all'?days.map(day=>day.routine):[days[Number(key)]?.routine].filter(Boolean);
+  if(!routines.length)return;
   const frame=document.createElement('iframe');
   frame.className='pdf-frame';
   frame.title='Exportación de entrenamiento';
-  frame.src=home.href+'?rutina-privada=pdf';
+  frame.src=home.href+'?rutina-privada=pdf&v=hojas1';
   const post=(action,data)=>frame.contentWindow.postMessage({scope:'fit-private-routine',action,data},location.origin);
   const close=()=>{removeEventListener('message',receive);frame.remove();clearTimeout(timeout);};
-  const timeout=setTimeout(close,25000);
+  const timeout=setTimeout(close,120000);
   function receive(event){
     if(event.origin!==location.origin || event.source!==frame.contentWindow || event.data?.scope!=='fit-private-routine')return;
-    if(event.data.action==='ready')post('load',routine);
-    if(event.data.action==='loaded')post('pdf');
+    if(event.data.action==='ready')post('load',routines[0]);
+    if(event.data.action==='loaded')post('pdf',routines);
     if(event.data.action==='pdf-finished')close();
   }
   addEventListener('message',receive);

@@ -1,7 +1,7 @@
 .coach-platform {
   --coach-gutter: clamp(.85rem, 2vw, 2.5rem);
   --coach-rail: clamp(11rem, 15vw, 15rem);
-  background: #0d130e;
+  background: radial-gradient(ellipse at top right, #1a271a, #0d130e 52rem);
 }
 .coach-platform .platform-header {
   padding-inline: var(--coach-gutter);
@@ -49,6 +49,11 @@
 .coach-identity p { margin: 0; color: var(--muted); font-size: .83rem; }
 .coach-layout .coach-menu nav { display: grid; gap: 1.1rem; align-items: start; }
 .coach-menu-group { display: grid; gap: .12rem; }
+.coach-menu-group + .coach-menu-group { border-top: 1px solid #2a3a2b; padding-top: .75rem; }
+.coach-platform .fit-icon { width: 1.12em; height: 1.12em; vertical-align: -.16em; margin-inline-end: .55em; }
+.coach-menu-group .fit-icon { color: #a1b89d; }
+.coach-menu-group [aria-current="page"] .fit-icon { color: var(--lime); }
+.coach-main .panel > h2 { letter-spacing: -.015em; }
 .coach-menu-group h2 {
   margin: 0 0 .15rem;
   padding: 0 .55rem;
@@ -135,6 +140,7 @@
   .coach-menu { border: 0; border-bottom: 1px solid var(--line); padding-inline: var(--coach-gutter); }
   .coach-layout .coach-menu nav { display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin-bottom: 0; }
   .coach-menu-group { display: flex; align-items: center; gap: .12rem; flex-wrap: wrap; }
+  .coach-menu-group + .coach-menu-group { border: 0; padding-top: 0; }
   .coach-menu-group button { width: auto; }
   .coach-menu-group h2 { width: 100%; }
 }

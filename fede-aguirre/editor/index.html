@@ -119,6 +119,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 </style>
 <link rel="stylesheet" href="./fit-suite.css?v=cef63624f44f">
 <link rel="stylesheet" href="./plataforma/rutina-integrada.css?v=1">
+<link rel="stylesheet" href="./plataforma/rutina-hojas.css?v=1">
 </head>
 <body>
 <div class="app">
@@ -136,9 +137,11 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
  <label class="field"><span>Alumno/a</span><input id="student" placeholder="Opcional" maxlength="45" /></label>
  <label class="field"><span>Fecha</span><input id="date" placeholder="Opcional" maxlength="24" /></label>
  </div>
- <h2>02 · Elegí el ejercicio <span class="chip">Hasta 6 por hoja</span></h2>
+ <h2>02 · Elegí el ejercicio <span class="chip">6 por hoja A4</span></h2>
+ <p id="routineCount" class="minihint" aria-live="polite"></p>
+ <label class="field"><span>Distribución de las hojas</span><select id="pageLayout"><option value="packed">Seis por hoja</option><option value="balanced">Equilibrada</option></select></label>
  <div id="rowList" class="row-list"></div>
- <div class="actions"><button class="btn" id="addRow">+ Agregar</button><button class="btn" id="deleteRow">Eliminar seleccionado</button></div>
+ <div class="actions"><button class="btn" id="addRow">Agregar ejercicio</button><button class="btn" id="duplicateRow">Duplicar ejercicio</button><button class="btn" id="moveRowUp">Subir ejercicio</button><button class="btn" id="moveRowDown">Bajar ejercicio</button><button class="btn full" id="deleteRow">Eliminar seleccionado</button></div>
  <h2>03 · Editá la ficha seleccionada</h2>
  <label class="field"><span>Buscar en los 415 ejercicios</span><input id="search" placeholder="Ej.: sentadilla, remo, press..." /></label>
  <label class="field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fitReadyOnly" style="width:auto;accent-color:#adff19"><span style="margin:0">Solo ejercicios con fotografía FIT</span></label>
@@ -150,6 +153,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
  <label class="field"><span>Repeticiones</span><input id="reps" maxlength="32" /></label>
  </div>
  <label class="field"><span>Descanso</span><input id="rest" maxlength="20" /></label>
+ <label class="field"><span>Indicaciones técnicas · opcional</span><textarea id="technique" maxlength="120" placeholder="Ej.: Controlá la fase de descenso."></textarea></label>
  <p class="minihint">Elegí el ejercicio exacto y personalizá las series, repeticiones y descansos. Seleccioná el modelo visual de tu preferencia.</p>
 
  <label class="field"><span>Tipo de imagen del ejercicio</span><select id="visualMode"><option value="3d">Humano 3D · Imagen exacta del ejercicio</option></select></label>
@@ -159,7 +163,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
  <h2>04 · Guardar y compartir</h2>
  <div class="actions">
   <button class="btn accent full" id="print">Descargar PDF A4</button>
-  <button class="btn full" id="printNative" type="button">Imprimir desde el navegador (alternativa)</button>
+  <button class="btn full" id="printNative" type="button">Imprimir hoja visible desde el navegador</button>
   <button class="btn" id="export">Guardar datos (.json)</button>
   <button class="btn" id="importButton">Abrir datos (.json)</button>
   <button class="btn" id="example">Cargar día 1</button>
@@ -170,14 +174,16 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 </aside>
 <main class="workspace">
  <div class="toolbar"><span>VISTA PREVIA · Hacé clic en una ficha para editarla</span><button id="print2">Descargar PDF A4</button></div>
+ <nav class="routine-pages" aria-label="Hojas del entrenamiento"><button type="button" id="pageBack" aria-label="Página anterior">‹</button><span id="pageIndicator" aria-live="polite"></span><button type="button" id="pageNext" aria-label="Página siguiente">›</button></nav>
  <section id="poster" class="poster" aria-label="Vista previa de rutina para imprimir">
   <header class="p-head"><div><div id="pBrand" class="logo-title">FEDE AGUIRRE</div><div id="pSubbrand" class="logo-sub">FITNESS</div></div><div class="central-head">ENTRENAMIENTO<br><em>PERSONALIZADO</em></div><div class="day-head"><div class="day-number">DÍA <span id="pDay">1</span></div><div class="day-label" id="pGroup">PECTORAL</div></div></header>
   <div class="p-cards" id="cards"></div>
-  <footer class="poster-footer"><span>FEDE AGUIRRE FITNESS · 3D: Exercise Images (CC0)</span><span id="pStudent"></span><b id="pDate"></b></footer>
+  <footer class="poster-footer"><span>FEDE AGUIRRE FITNESS · 3D: Exercise Images (CC0)</span><span id="pStudent"></span><b id="pDate"></b><span id="pPage"></span></footer>
  </section>
 </main>
 </div>
 <div id="toast" class="toast"></div>
+<script src="./plataforma/fit-icons.js"></script>
 <script src="./fit-photos-a.js"></script>
 <script src="./fit-photos-b.js"></script>
 <script>
@@ -221,9 +227,21 @@ const defaultItem = ()=>({name:'NOMBRE DEL EJERCICIO',series:'__',reps:'__/__/__
 const defaultData = ()=>({visualMode:'3d',brand:'FEDE AGUIRRE',subbrand:'FITNESS',day:'1',group:'PECTORAL',student:'',date:'',accent:'#adff19',items:FIRST_DAY.items.map(x=>({...x,id:null}))});
 const privateRoutine=window.parent!==window && new URLSearchParams(location.search).has('rutina-privada');
 let routine=defaultData(),active=0;
-try {const stored=privateRoutine?null:localStorage.getItem('fede-fitness-editor-v2');if(stored){let data=JSON.parse(stored);if(Array.isArray(data.items)&&data.items.length>0)routine={...routine,...data,visualMode:'3d',items:data.items.slice(0,6)};}} catch(e){}
+try {const stored=privateRoutine?null:localStorage.getItem('fede-fitness-editor-v2');if(stored){let data=JSON.parse(stored);if(Array.isArray(data.items)&&data.items.length>0)routine={...routine,...data,visualMode:'3d'};}} catch(e){}
 function save(){if(privateRoutine)return;try{localStorage.setItem('fede-fitness-editor-v2',JSON.stringify(routine));}catch(e){}}
 function safe(s){return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+const cardsPerSheet=6;
+function routineSheets(day){
+ const count=Math.ceil(day.items.length/cardsPerSheet);
+ let offset=0;
+ return Array.from({length:count},(_,index)=>{
+  const length=day.pageLayout==='balanced'?Math.floor(day.items.length/count)+(index<day.items.length%count?1:0):cardsPerSheet;
+  const sheet={offset,items:day.items.slice(offset,offset+length)};
+  offset+=length;
+  return sheet;
+ });
+}
+function exerciseTechnique(item){return String(item.technique ?? '').trim().replace(/\s+/g,' ').slice(0,120);}
 function updatePoster(){
  document.documentElement.style.setProperty('--accent',routine.accent||'#adff19');
  byId('poster').style.setProperty('--accent',routine.accent||'#adff19');
@@ -233,13 +251,33 @@ function updatePoster(){
  byId('pGroup').textContent=routine.group||'ENTRENAMIENTO';
  byId('pStudent').textContent=routine.student?`ALUMNO/A: ${routine.student}`:'';
  byId('pDate').textContent=routine.date||'';
- const cards=byId('cards'); cards.innerHTML=routine.items.map((it,i)=>`<article class="exercise-card ${active===i?'active':''}" data-index="${i}" title="Clic para editar este ejercicio"><div class="img-col"><div class="num">${String(i+1).padStart(2,'0')}</div><div class="scene">${scene(it)}</div></div><div class="card-info"><h3 title="${safe(it.name||'EJERCICIO')}">${safe(window.FitVisual?.media(it).kind==='published'?'REFERENCIA':it.name||'EJERCICIO')}</h3><div class="accent-stripes"></div><div class="data-line"><b>SERIES:</b><span>${safe(it.series||'—')}</span></div><div class="data-line"><b>REPETICIONES:</b><span>${safe(it.reps||'—')}</span></div><div class="data-line"><b>DESCANSO:</b><span>${safe(it.rest||'—')}</span></div></div><div class="target">${targetSVG(it.muscle)}</div></article>`).join('');
+ const sheets=routineSheets(routine);
+ const page=Math.max(0,sheets.findIndex(sheet=>active>=sheet.offset && active<sheet.offset+sheet.items.length));
+ const sheet=sheets[page];
+ const pageText=`Página ${page+1} de ${sheets.length}`;
+ byId('pPage').textContent=pageText;
+ byId('pageIndicator').textContent=pageText;
+ byId('routineCount').textContent=`${routine.items.length} ejercicios · ${sheets.length} ${sheets.length===1?'hoja':'hojas'} A4`;
+ byId('pageLayout').value=routine.pageLayout==='balanced'?'balanced':'packed';
+ byId('pageBack').disabled=page===0;
+ byId('pageNext').disabled=page===sheets.length-1;
+ byId('pageBack').onclick=()=>selectRow(sheets[page-1].offset);
+ byId('pageNext').onclick=()=>selectRow(sheets[page+1].offset);
+ const cards=byId('cards');
+ cards.innerHTML=sheet.items.map((it,j)=>{
+  const i=sheet.offset+j, note=exerciseTechnique(it);
+  const title=note?'<h3>Indicaciones técnicas</h3><p class="technique-note">'+safe(note)+'</p>':
+    window.FitVisual?.media(it).kind==='published'?'':'<h3>'+safe(it.name||'Ejercicio')+'</h3>';
+  return `<article class="exercise-card ${active===i?'active':''}" data-index="${i}" title="${safe(it.name||'Ejercicio')}"><div class="img-col"><div class="num">${String(i+1).padStart(2,'0')}</div><div class="scene">${scene(it)}</div></div><div class="card-info">${title}<div class="data-line"><b>SERIES:</b><span>${safe(it.series||'—')}</span></div><div class="data-line"><b>REPETICIONES:</b><span>${safe(it.reps||'—')}</span></div><div class="data-line"><b>DESCANSO:</b><span>${safe(it.rest||'—')}</span></div></div><div class="target">${targetSVG(it.muscle)}</div></article>`;
+ }).join('');
  for(const el of cards.querySelectorAll('[data-index]'))el.addEventListener('click',()=>selectRow(Number(el.dataset.index)));
- byId('rowList').innerHTML=routine.items.map((it,i)=>`<button class="row-button ${i===active?'selected':''}" data-index="${i}"><span class="row-number">${String(i+1).padStart(2,'0')}</span><span><strong>${safe(it.name||'EJERCICIO')}</strong><span class="cut">${safe(it.series)} series · ${safe(it.reps)} reps · ${safe(it.rest)} descanso</span></span></button>`).join('');
+ byId('rowList').innerHTML=sheet.items.map((it,j)=>{const i=sheet.offset+j;return `<button class="row-button ${i===active?'selected':''}" data-index="${i}" aria-pressed="${i===active}"><span class="row-number">${String(i+1).padStart(2,'0')}</span><span><strong>${safe(it.name||'EJERCICIO')}</strong><span class="cut">${safe(it.series)} series · ${safe(it.reps)} reps · ${safe(it.rest)} descanso</span></span></button>`;}).join('');
+ byId('moveRowUp').disabled=active===0;
+ byId('moveRowDown').disabled=active===routine.items.length-1;
  for(const el of byId('rowList').querySelectorAll('[data-index]'))el.addEventListener('click',()=>selectRow(Number(el.dataset.index)));
 }
 function refreshEditors(){const o=routine.items[active];if(!o)return;
- byId('series').value=o.series||'';byId('reps').value=o.reps||'';byId('rest').value=o.rest||'';
+ byId('series').value=o.series||'';byId('reps').value=o.reps||'';byId('rest').value=o.rest||'';byId('technique').value=o.technique||'';
  const matched=EXERCISES.find(e=>e.id===o.id)||EXERCISES.find(e=>e.pose===o.pose&&e.name.toUpperCase()===String(o.name).toUpperCase());
  byId('category').value=matched?.category || 'TODAS';
  fillExerciseSelect(matched?.id||'');
@@ -263,11 +301,12 @@ byId('fitReadyOnly').addEventListener('change',()=>fillExerciseSelect());
 byId('search').addEventListener('input',()=>{byId('category').value='TODAS';fillExerciseSelect()});
 byId('exerciseSelect').addEventListener('change',e=>{
  const ex=EXERCISES.find(x=>x.id===e.target.value);if(!ex)return;
- Object.assign(routine.items[active],{name:ex.name.toUpperCase(),pose:ex.pose,muscle:ex.muscle,id:ex.id,customImage:null});
+ Object.assign(routine.items[active],{name:ex.name.toUpperCase(),pose:ex.pose,muscle:ex.muscle,id:ex.id,sourceId:ex.sourceId,customImage:null});
  routine.visualMode='3d';byId('visualMode').value='3d';
  save();updatePoster();toast(ex.name+' seleccionado');
 });
-for(const key of ['series','reps','rest'])byId(key).addEventListener('input',e=>{if(!routine.items[active])return;routine.items[active][key]=e.target.value;save();updatePoster()});
+for(const key of ['series','reps','rest','technique'])byId(key).addEventListener('input',e=>{if(!routine.items[active])return;routine.items[active][key]=e.target.value;save();updatePoster()});
+byId('pageLayout').addEventListener('change',e=>{routine.pageLayout=e.target.value;save();updatePoster();});
 
 byId('customPose').addEventListener('change',e=>{
  const f=e.target.files?.[0];if(!f)return;
@@ -283,10 +322,17 @@ byId('customPose').addEventListener('change',e=>{
  };reader.readAsDataURL(f);e.target.value='';
 });
 byId('resetPhoto').addEventListener('click',()=>{delete routine.items[active].customImage;save();updatePoster();toast('Imagen personalizada retirada')});
-byId('addRow').addEventListener('click',()=>{if(routine.items.length>=6)return toast('Esta hoja admite hasta 6 ejercicios. Duplicá el archivo para otro día.');routine.items.push(defaultItem());save();selectRow(routine.items.length-1)});
+byId('addRow').addEventListener('click',()=>{routine.items.push(defaultItem());save();selectRow(routine.items.length-1)});
+byId('duplicateRow').addEventListener('click',()=>{routine.items.splice(active+1,0,{...routine.items[active]});save();selectRow(active+1)});
+for(const [id,direction] of [['moveRowUp',-1],['moveRowDown',1]])byId(id).addEventListener('click',()=>{
+ const next=active+direction;
+ if(next<0 || next>=routine.items.length)return;
+ const [exercise]=routine.items.splice(active,1);
+ routine.items.splice(next,0,exercise);save();selectRow(next);
+});
 byId('deleteRow').addEventListener('click',()=>{if(routine.items.length<=1)return toast('La hoja debe contener al menos un ejercicio.');routine.items.splice(active,1);active=Math.max(0,active-1);save();selectRow(active)});
 // PDF A4 independiente del diálogo de impresión. Mantener impresión manual por separado.
-function pdfColors() { return {accent: /^#[0-9a-f]{6}$/i.test(routine.accent || '') ? routine.accent : '#adff19',white:'#f4f5f1',muted:'#b7c2b2'}; }
+function pdfColors(day) { return {accent: /^#[0-9a-f]{6}$/i.test(day.accent || '') ? day.accent : '#adff19',white:'#f4f5f1',muted:'#b7c2b2'}; }
 function pdfRoundRect(ctx,x,y,w,h,r,fill,stroke,lw=2) {
   ctx.beginPath(); ctx.roundRect(x,y,w,h,r); if(fill){ctx.fillStyle=fill;ctx.fill();}
   if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke();}
@@ -297,9 +343,10 @@ function pdfText(ctx,t,x,y,size=30,color='#fff',font='Impact, "Arial Black", san
   if(maxW)ctx.fillText(String(t??''),x,y,maxW);
   else ctx.fillText(String(t??''),x,y);
 }
-function pdfWrap(ctx,text,maxWidth,fontSize,maxLines=2){
-  ctx.font=`${fontSize}px Impact, "Arial Black", sans-serif`;
-  const words=String(text??'').toUpperCase().split(/\s+/);let lines=[],line='';
+function pdfWrap(ctx,text,maxWidth,fontSize,maxLines=2,font='Impact, "Arial Black", sans-serif',uppercase=true){
+  ctx.font=`${fontSize}px ${font}`;
+  const source=String(text??'');
+  const words=(uppercase?source.toUpperCase():source).split(/\s+/);let lines=[],line='';
   for(const word of words){const next=line?line+' '+word:word;
     if(ctx.measureText(next).width>maxWidth && line){lines.push(line);line=word;}else line=next;}
   if(line)lines.push(line);
@@ -334,127 +381,148 @@ async function pdfFramesForExercise(item){
     return {label:({start:'INICIO',mid:'MOVIMIENTO',end:'FINAL',hold:'POSTURA'})[f.label]||f.label.toUpperCase(),image};
   }));
 }
-function pdfBuildOnePage(jpegData,width,height){
+function pdfBuildPages(pages,width,height){
   const enc=new TextEncoder(),parts=[],offsets=[0];let length=0;
   function add(data){const bytes=typeof data==='string'?enc.encode(data):data;parts.push(bytes);length+=bytes.length;}
   function object(n,head,bytes=null){offsets[n]=length;add(n+' 0 obj\n');add(head);if(bytes){add('stream\n');add(bytes);add('\nendstream\n');}add('endobj\n');}
   add('%PDF-1.4\n%CVStudio\n');
   object(1,'<< /Type /Catalog /Pages 2 0 R >>\n');
-  object(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>\n');
-  object(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /ProcSet [/PDF /ImageC] /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>\n');
-  object(4,`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegData.length} >>\n`,jpegData);
+  const size=3+pages.length*3;
+  object(2,`<< /Type /Pages /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] /Count ${pages.length} >>\n`);
   const stream=enc.encode('q\n595.28 0 0 841.89 0 0 cm\n/Im1 Do\nQ\n');
-  object(5,`<< /Length ${stream.length} >>\n`,stream);
+  pages.forEach((jpegData,i)=>{
+    const id=3+i*3;
+    object(id,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im1 ${id+1} 0 R >> >> /Contents ${id+2} 0 R >>\n`);
+    object(id+1,`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegData.length} >>\n`,jpegData);
+    object(id+2,`<< /Length ${stream.length} >>\n`,stream);
+  });
   const xref=length;
-  add('xref\n0 6\n0000000000 65535 f \n');
-  for(let i=1;i<=5;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
-  add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  add('xref\n0 '+size+'\n0000000000 65535 f \n');
+  for(let i=1;i<size;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+  add('trailer\n<< /Size '+size+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
   return new Blob(parts,{type:'application/pdf'});
 }
-async function pdfExportA4(){
+async function pdfExportA4(days=[structuredClone(routine)]){
   const buttons=[byId('print'),byId('print2')].filter(Boolean);
   buttons.forEach(b=>{b.disabled=true;b.textContent='Generando PDF…';});
   try {
-    const items=routine.items.slice(0,6);if(!items.length)throw Error('No hay ejercicios para exportar');
-    const frames=await Promise.all(items.map(pdfFramesForExercise));
-    const missing=items.filter((it,i)=>!frames[i].length||frames[i].some(f=>!f.image));
-    if(missing.length&&!confirm('Hay '+missing.length+' ejercicios sin fotografía FIT disponible. El PDF no incluirá maniquíes ni imágenes de otro modelo. ¿Descargar igualmente?'))return;
+    const sheets=days.flatMap(day=>{
+      const pages=routineSheets(day);
+      return pages.map((sheet,index)=>({...sheet,day,pageText:`Página ${index+1} de ${pages.length}`}));
+    });
+    if(!sheets.length)throw Error('No hay ejercicios para exportar');
     const W=1600,H=2263,c=document.createElement('canvas');c.width=W;c.height=H;
     const g=c.getContext('2d',{alpha:false});if(!g)throw Error('El navegador no admite Canvas');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    const {accent,white,muted}=pdfColors();
-    g.fillStyle='#020503';g.fillRect(0,0,W,H);
-    for(let i=0;i<44;i++){
-      const x=i*37+3;
-      if(x<W){g.fillStyle='#192b11';g.fillRect(x,3,3,3);g.fillRect(W-x-9,10,3,3);}
-    }
-    const titleFont='Impact, "Arial Black", sans-serif';
-    const brandLogo=/^FEDE AGUIRRE$/i.test(routine.brand||'')?await pdfLoadImage('./brand.svg',3000):null;
-    if(brandLogo){pdfDrawImageContain(g,brandLogo,28,15,560,200);}else{pdfText(g,(routine.brand||'FEDE AGUIRRE').toUpperCase(),43,94,73,white,titleFont,565);pdfText(g,(routine.subbrand||'FITNESS').toUpperCase(),95,143,30,accent,'Arial, sans-serif',470);}
-    g.fillStyle=accent;g.fillRect(618,32,3,155);
-    pdfText(g,'ENTRENAMIENTO',652,83,49,white,titleFont,550);
-    pdfText(g,'PERSONALIZADO',652,139,52,accent,titleFont,550);
-    g.save();g.transform(1,0,-0.18,1,0,0);g.fillStyle=accent;g.fillRect(1357,35,202,84);g.restore();
-    pdfText(g,'DÍA '+String(routine.day||'1'),1347,102,59,'#091005',titleFont,200);
-    const group=String(routine.group||'GRUPO MUSCULAR').toUpperCase();
-    const groupLines=pdfWrap(g,group,340,35,2);
-    groupLines.forEach((s,i)=>pdfText(g,s,1265,158+i*41,38,white,titleFont,300));
-    g.fillStyle=accent;g.fillRect(29,228,W-58,2);
-    const top=255,bottom=2183,gap=10,ch=(bottom-top-gap*(items.length-1))/items.length;
+    const pages=[], brandLogo=await pdfLoadImage('./brand.svg',3000);
     let failed=0;
-    for(let i=0;i<items.length;i++){
-      const it=items[i],y=top+i*(ch+gap),x=29,w=W-58,h=ch;
-      pdfRoundRect(g,x,y,w,h,8,'#080d08',accent,2);
-      const imageX=x+12,imageW=610,infoX=x+650,infoW=605;
-      // Maximize the image area while preserving its aspect ratio and the number rail.
-      const photoX=imageX+116,photoW=imageW-122,photoY=y+8,photoH=h-16;
-      g.save();g.beginPath();g.rect(imageX,y+8,imageW,h-16);g.clip();
-      g.fillStyle='#0a0d0c';g.fillRect(imageX,y+8,imageW,h-16);
-      const pics=frames[i]||[];
-      if(pics.length){
-        const iw=photoW/pics.length;
-        for(let j=0;j<pics.length;j++){
-          const q=pics[j],xx=photoX+j*iw;
-          if(q.image){
-            pdfDrawImageContain(g,q.image,xx+2,photoY,Math.max(1,iw-4),Math.max(1,photoH));
-          }else{
-            failed++;pdfText(g,'IMAGEN NO DISPONIBLE',xx+12,y+h/2,16,muted,'Arial, sans-serif',iw-24);
+    for(const {items,offset,day,pageText} of sheets){
+      const {accent,white,muted}=pdfColors(day);
+      const frames=await Promise.all(items.map(item=>pdfFramesForExercise(item,day.modelSex==='femenino'?'femenino':'masculino')));
+      g.fillStyle='#020503';g.fillRect(0,0,W,H);
+      for(let i=0;i<44;i++){
+        const x=i*37+3;
+        if(x<W){g.fillStyle='#192b11';g.fillRect(x,3,3,3);g.fillRect(W-x-9,10,3,3);}
+      }
+      const titleFont='Impact, "Arial Black", sans-serif';
+      if(brandLogo && /^FEDE AGUIRRE$/i.test(day.brand||'')){pdfDrawImageContain(g,brandLogo,28,15,560,200);}else{pdfText(g,(day.brand||'FEDE AGUIRRE').toUpperCase(),43,94,73,white,titleFont,565);pdfText(g,(day.subbrand||'FITNESS').toUpperCase(),95,143,30,accent,'Arial, sans-serif',470);}
+      g.fillStyle=accent;g.fillRect(618,32,3,155);
+      pdfText(g,'ENTRENAMIENTO',652,83,49,white,titleFont,550);
+      pdfText(g,'PERSONALIZADO',652,139,52,accent,titleFont,550);
+      g.save();g.transform(1,0,-0.18,1,0,0);g.fillStyle=accent;g.fillRect(1357,35,202,84);g.restore();
+      pdfText(g,'DÍA '+String(day.day||'1'),1347,102,59,'#091005',titleFont,200);
+      const group=String(day.group||'GRUPO MUSCULAR').toUpperCase();
+      const groupLines=pdfWrap(g,group,340,35,2);
+      groupLines.forEach((s,i)=>pdfText(g,s,1265,158+i*41,38,white,titleFont,300));
+      g.fillStyle=accent;g.fillRect(29,228,W-58,2);
+      const top=255,bottom=2183,gap=12,ch=(bottom-top-gap*(cardsPerSheet-1))/cardsPerSheet;
+      for(let i=0;i<items.length;i++){
+        const it=items[i],y=top+i*(ch+gap),x=29,w=W-58,h=ch;
+        pdfRoundRect(g,x,y,w,h,8,'#080d08',accent,2);
+        const imageX=x+12,imageW=610,infoX=x+650,infoW=605;
+        // Maximize the image area while preserving its aspect ratio and the number rail.
+        const photoX=imageX+116,photoW=imageW-122,photoY=y+8,photoH=h-16;
+        g.save();g.beginPath();g.rect(imageX,y+8,imageW,h-16);g.clip();
+        g.fillStyle='#0a0d0c';g.fillRect(imageX,y+8,imageW,h-16);
+        const pics=frames[i]||[];
+        if(pics.length){
+          const iw=photoW/pics.length;
+          for(let j=0;j<pics.length;j++){
+            const q=pics[j],xx=photoX+j*iw;
+            if(q.image){
+              pdfDrawImageContain(g,q.image,xx+2,photoY,Math.max(1,iw-4),Math.max(1,photoH));
+            }else{
+              failed++;pdfText(g,'IMAGEN NO DISPONIBLE',xx+12,y+h/2,16,muted,'Arial, sans-serif',iw-24);
+            }
+
+
           }
-          
-          
+        }else{
+          failed++;pdfText(g,'FOTOGRAFÍA FIT PENDIENTE',imageX+136,y+h/2,22,muted,'Arial, sans-serif',imageW-155);
         }
-      }else{
-        failed++;pdfText(g,'FOTOGRAFÍA FIT PENDIENTE',imageX+136,y+h/2,22,muted,'Arial, sans-serif',imageW-155);
+        g.restore();
+        g.save();g.translate(imageX+13,y+16);g.transform(1,0,-0.10,1,0,0);g.fillStyle=accent;g.fillRect(0,0,100,60);g.restore();
+        pdfText(g,String(offset+i+1).padStart(2,'0'),imageX+20,y+64,48,'#0a0e07',titleFont,80);
+        const note=exerciseTechnique(it);
+        const published=pics.some(q=>q.image && q.kind==='published');
+        if(note){
+          pdfText(g,'INDICACIONES TÉCNICAS',infoX,y+49,28,white,titleFont,infoW-12);
+          const lines=pdfWrap(g,note,infoW-12,24,4,'Arial, sans-serif',false);
+          lines.forEach((line,j)=>pdfText(g,line,infoX,y+87+j*27,24,white,'Arial, sans-serif',infoW-12));
+        }else if(!published){
+          pdfWrap(g,it.name||'EJERCICIO',infoW-14,34,2).forEach((line,j)=>pdfText(g,line,infoX,y+62+j*42,34,white,titleFont,infoW-12));
+        }
+        function dataLine(label,value,dy){
+          pdfText(g,label,infoX,y+dy,27,white,titleFont,205);
+          pdfText(g,String(value??'—'),infoX+196,y+dy,32,accent,titleFont,infoW-206);
+        }
+        const detailsY=note?204:published?104:174;
+        dataLine('SERIES:',it.series||'—',detailsY);
+        dataLine('REPETICIONES:',it.reps||'—',detailsY+40);
+        dataLine('DESCANSO:',it.rest||'—',detailsY+80);
+        const bx=x+w-246,bw=226,by=y+65,bh=h-125;
+        pdfRoundRect(g,bx,by,bw,bh,11,'#111b13','#70882b',2);
+        g.fillStyle=accent;g.beginPath();g.arc(bx+bw/2,by+38,9,0,Math.PI*2);g.fill();
+        const muscle=(MUSCLE_LABELS[it.muscle]||String(it.muscle||'GENERAL').toUpperCase());
+        pdfText(g,muscle,bx+12,by+95,33,accent,titleFont,bw-24);
+        pdfText(g,'MÚSCULO OBJETIVO',bx+21,by+125,17,muted,'Arial, sans-serif',bw-30);
       }
-      g.restore();
-      g.save();g.translate(imageX+13,y+16);g.transform(1,0,-0.10,1,0,0);g.fillStyle=accent;g.fillRect(0,0,100,60);g.restore();
-      pdfText(g,String(i+1).padStart(2,'0'),imageX+20,y+64,48,'#0a0e07',titleFont,80);
-      const nameLines=pdfWrap(g,pics.some(q=>q.image)&&pics.every(q=>q.kind==='published')?'REFERENCIA':it.name||'EJERCICIO',infoW-14,42,2);
-      nameLines.forEach((s,j)=>pdfText(g,s,infoX,y+52+j*47,42,white,titleFont,infoW-12));
-      for(let j=0;j<4;j++){g.fillStyle=accent;g.fillRect(infoX+j*30,y+123,22,9);}
-      function dataLine(label,value,dy){
-        pdfText(g,label,infoX,y+dy,27,white,titleFont,205);
-        pdfText(g,String(value??'—'),infoX+196,y+dy,32,accent,titleFont,infoW-206);
-      }
-      dataLine('SERIES:',it.series||'—',176);
-      dataLine('REPETICIONES:',it.reps||'—',223);
-      dataLine('DESCANSO:',it.rest||'—',270);
-      const bx=x+w-246,bw=226,by=y+65,bh=h-125;
-      pdfRoundRect(g,bx,by,bw,bh,11,'#111b13','#70882b',2);
-      g.fillStyle=accent;g.beginPath();g.arc(bx+bw/2,by+38,9,0,Math.PI*2);g.fill();
-      const muscle=(MUSCLE_LABELS[it.muscle]||String(it.muscle||'GENERAL').toUpperCase());
-      pdfText(g,muscle,bx+12,by+95,33,accent,titleFont,bw-24);
-      pdfText(g,'MÚSCULO OBJETIVO',bx+21,by+125,17,muted,'Arial, sans-serif',bw-30);
+      g.fillStyle='#8d9a8c';g.fillRect(29,2205,W-58,1);
+      pdfText(g,'FEDE AGUIRRE FITNESS',40,2243,20,white,'Arial, sans-serif',340);
+      pdfText(g,(day.student?'ALUMNO/A: '+day.student:''),460,2243,20,muted,'Arial, sans-serif',550);
+      pdfText(g,day.date||'',1070,2243,20,accent,'Arial, sans-serif',190);
+      pdfText(g,pageText,1380,2243,20,muted,'Arial, sans-serif',170);
+      const imageBlob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.92));
+      if(!imageBlob||imageBlob.size<5000)throw Error('Error al convertir la hoja en imagen');
+      pages.push(new Uint8Array(await imageBlob.arrayBuffer()));
     }
-    g.fillStyle='#8d9a8c';g.fillRect(29,2205,W-58,1);
-    pdfText(g,'FEDE AGUIRRE FITNESS',40,2243,20,white,'Arial, sans-serif',340);
-    pdfText(g,(routine.student?'ALUMNO/A: '+routine.student:''),632,2243,20,muted,'Arial, sans-serif',550);
-    pdfText(g,routine.date||'',1380,2243,20,accent,'Arial, sans-serif',170);
-    const imageBlob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.92));
-    if(!imageBlob||imageBlob.size<5000)throw Error('Error al convertir la hoja en imagen');
-    const bytes=new Uint8Array(await imageBlob.arrayBuffer());
-    const pdf=pdfBuildOnePage(bytes,W,H);
+    if(failed&&!confirm('Hay ejercicios sin fotografía FIT disponible. ¿Descargar igualmente?'))return;
+    const pdf=pdfBuildPages(pages,W,H);
     if(pdf.size<5000)throw Error('El archivo PDF generado es demasiado pequeño');
     const link=document.createElement('a'),url=URL.createObjectURL(pdf);
-    const filename=`Fede_Aguirre_Dia_${String(routine.day||'1').replace(/[^a-z0-9_-]/gi,'')}_A4.pdf`;
+    const label=days.length===1?'Dia_'+String(days[0].day||'1').replace(/[^a-z0-9_-]/gi,''):'Rutina_completa';
+    const filename=`Fede_Aguirre_${label}_A4.pdf`;
     link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
-    toast(failed?`PDF A4 listo; ${failed} ilustraciones no cargaron. El archivo es válido.`:'PDF A4 descargado: una sola página.');
+    toast(`PDF A4 descargado · ${pages.length} ${pages.length===1?'página':'páginas'}.`);
   }catch(e){console.error('Error exportando PDF:',e);toast('No se pudo generar el PDF: '+e.message);}
-  finally{buttons.forEach(b=>{b.disabled=false;b.textContent='Descargar PDF A4';});}
+  finally{buttons.forEach(b=>{b.disabled=false;b.innerHTML=(window.fitIcon?.('download') || '')+'Descargar PDF A4';});}
 }
 function printPoster(){pdfExportA4()}
 byId('print').addEventListener('click',printPoster);byId('print2').addEventListener('click',printPoster);
 byId('printNative').addEventListener('click',()=>window.print());
 byId('export').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(routine,null,2)],{type:'application/json'}));a.download=`rutina_${(routine.group||'fitness').toLowerCase().replace(/[^a-z0-9]+/gi,'_')}_dia_${routine.day||'1'}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('Rutina guardada como archivo JSON')});
 byId('importButton').addEventListener('click',()=>byId('importFile').click());
-byId('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.items)||data.items.length===0)throw Error('Datos incompletos');routine={...defaultData(),...data,visualMode:'3d',items:data.items.slice(0,6)};active=0;for(const key of ['brand','subbrand','day','group','student','date','accent'])byId(key).value=routine[key]||'';routine.visualMode='3d';byId('visualMode').value='3d';save();selectRow(0);toast('Rutina cargada')}catch(e){toast('No pude abrir ese archivo JSON')}e.target.value=''});
+byId('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.items)||data.items.length===0)throw Error('Datos incompletos');routine={...defaultData(),...data,visualMode:'3d'};active=0;for(const key of ['brand','subbrand','day','group','student','date','accent'])byId(key).value=routine[key]||"";routine.visualMode='3d';byId('visualMode').value='3d';save();selectRow(0);toast('Rutina cargada')}catch(e){toast('No pude abrir ese archivo JSON')}e.target.value=''});
 byId('example').addEventListener('click',()=>{routine=defaultData();active=0;for(const key of ['brand','subbrand','day','group','student','date','accent'])byId(key).value=routine[key]||'';routine.visualMode='3d';byId('visualMode').value='3d';save();selectRow(0);toast('Día 1 restaurado')});
-byId('blank').addEventListener('click',()=>{routine={...routine,day:'__',group:'GRUPO MUSCULAR',student:'',date:'',items:Array.from({length:6},defaultItem)};byId('day').value=routine.day;byId('group').value=routine.group;byId('student').value='';byId('date').value='';active=0;save();selectRow(0);toast('Hoja en blanco lista para editar')});
+byId('blank').addEventListener('click',()=>{routine={...routine,day:'__',group:'GRUPO MUSCULAR',student:'',date:'',items:[defaultItem()]};byId('day').value=routine.day;byId('group').value=routine.group;byId('student').value='';byId('date').value='';active=0;save();selectRow(0);toast('Hoja en blanco lista para editar')});
+for(const [id,icon] of Object.entries({addRow:'add',duplicateRow:'copy',moveRowUp:'up',moveRowDown:'down',deleteRow:'remove',print:'download',print2:'download'}))
+ byId(id).insertAdjacentHTML('afterbegin',window.fitIcon?.(icon) || '');
+for(const [id,icon] of [['pageBack','back'],['pageNext','next']])if(window.fitIcon)byId(id).innerHTML=window.fitIcon(icon);
 updatePoster();refreshEditors();
 </script>
 <script src="./fit-catalog-images.js?v=cef63624f44f"></script>
-<script src="./fit-visuals.js?v=20261129-private1"></script>
+<script src="./fit-visuals.js?v=hojas1"></script>
 <script src="./fit-suite.js?v=20261129-private1"></script>
-<script src="./plataforma/routine-bridge.js?v=2"></script>
+<script src="./plataforma/routine-bridge.js?v=hojas1"></script>
 </body></html>

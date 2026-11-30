@@ -1,9 +1,11 @@
 import {db,run,esc,formValues,dateKey,when,whatsapp,routes,home,stateLabel,titleByKind} from './api.js';
-import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining} from './plans.js?v=unificado1';
+import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining} from './plans.js?v=hojas1';
 import {questionLabels} from './onboarding.js';
 import {makeBackup,legacyPicker} from './portability.js';
 
-const button=(label,action,id='',css='')=>'<button type="button" class="'+css+'" data-action="'+action+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';
+const actionIcons={'new-plan':'add','new-template':'add','plan-duplicate':'copy','plan-view':'templates','plan-print':'download','backup':'backup'};
+const button=(label,action,id='',css='')=>'<button type="button" class="'+css+'" data-action="'+action+'" data-id="'+esc(id)+'">'+
+  (window.fitIcon?.(action==='nav'?id:actionIcons[action]) || '')+esc(label)+'</button>';
 const link=(label,url)=>'<a class="action" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>';
 const option=(value,label,selected)=>'<option value="'+esc(value)+'"'+(value===selected?' selected':'')+'>'+esc(label)+'</option>';
 const empty=text=>'<p class="muted">'+esc(text)+'</p>';
@@ -256,7 +258,7 @@ export async function coachScreen(host,user,coach,feedback){
     try{
       if(target.dataset.trainingPdf!==undefined){
         const plan=remotePlans.find(row=>row.id===content().dataset.plan);
-        if(plan)printTraining(plan.payload.days[Number(target.dataset.trainingPdf)].routine);return;
+        if(plan)printTraining(plan,target.dataset.trainingPdf);return;
       }
       if(!action)return;
       if(action==='nav'){
@@ -383,7 +385,7 @@ export async function studentScreen(host,user,feedback){
     try{
       if(target.dataset.trainingPdf!==undefined && openPlan){
         const row=detail.plans.find(plan=>plan.id===openPlan);
-        printTraining(row.payload.days[Number(target.dataset.trainingPdf)].routine);return;
+        printTraining(row,target.dataset.trainingPdf);return;
       }
       if(action==='nav'){tab=id;openPlan=null;render();return;}
       if(action==='back'){openPlan=null;render();return;}

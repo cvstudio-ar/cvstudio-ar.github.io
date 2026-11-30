@@ -1,0 +1,60 @@
+.p-cards {
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+}
+.poster { height: 1273px; }
+.poster-footer #pPage { margin-left: auto; color: #e4ebdf; }
+.poster .card-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  padding-block: 8px;
+}
+.poster .card-info h3 {
+  min-height: 0;
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 1.1;
+  letter-spacing: .045em;
+}
+.technique-note {
+  margin: 0 0 6px;
+  color: #e6ecdf;
+  font: 14px/1.16 Arial, sans-serif;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.poster .data-line { margin-bottom: 5px; }
+.poster .card-info:has(.technique-note) .data-line { margin-bottom: 3px; }
+.poster .card-info:has(.technique-note) .data-line b { font-size: 14px; }
+.poster .card-info:has(.technique-note) .data-line span { font-size: 16px; }
+.poster .data-line span { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.routine-pages {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: .55rem;
+  margin: 0 auto .75rem;
+  max-width: 900px;
+  border-block: 1px solid #384b32;
+}
+.routine-pages button {
+  min-height: 38px;
+  min-width: 42px;
+  border-radius: .4rem;
+  border: 1px solid #4b6442;
+  background: #152119;
+  color: #ddf1d7;
+  font-size: 1.3rem;
+}
+.routine-pages button:disabled, .editor .btn:disabled { opacity: .45; cursor: default; }
+.routine-pages span { color: #dce8d8; font-size: .9rem; font-weight: 700; }
+.fit-icon { display: inline-block; width: 1.05em; height: 1.05em; flex: none; vertical-align: -.16em; margin-inline-end: .45em; }
+.routine-pages .fit-icon { margin: 0; }
+@media print {
+  .routine-pages { display: none !important; }
+  .poster .card-info h3 { min-height: 0 !important; font-size: 13px !important; }
+  .technique-note { font-size: 12px; line-height: 1.16; }
+}

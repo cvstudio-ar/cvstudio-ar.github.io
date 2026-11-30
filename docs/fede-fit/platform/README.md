@@ -2,6 +2,8 @@
 
 El acceso principal es `fede-aguirre/editor/` y conduce al panel autenticado `plataforma/entrenador/`. El editor original se usa dentro de **Entrenamiento** y **Plantillas**. El alumno y las invitaciones conservan sus rutas privadas. La edición local anterior está disponible desde **Datos y respaldos**, para recuperar archivos y datos del navegador. El catálogo se carga desde los mismos archivos estáticos en todos los espacios.
 
+Cada día guarda sus ejercicios en orden y sus indicaciones técnicas en el registro del plan. La vista previa y el PDF dividen el día en hojas A4 con un máximo de seis fichas. El modo equilibrado reparte las fichas entre las mismas hojas. El PDF del día incluye todas sus hojas, y la vista de un plan de varios días también permite descargar todos los días juntos. El respaldo JSON conserva las indicaciones y la distribución elegida.
+
 ## Instalación
 
 1. Usá un proyecto Supabase dedicado al cliente. En esta instalación es `kcqiuakeyqqsbjmdkwkd`. Confirmá el plan y los límites del destino antes de crear otro proyecto.
