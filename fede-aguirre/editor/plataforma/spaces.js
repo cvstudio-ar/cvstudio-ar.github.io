@@ -307,7 +307,12 @@ export async function coachScreen(host,user,coach,feedback){
     content().innerHTML=body;
     if(tab==='backup') legacyPicker(content().querySelector('#migration'),feedback,update);
   }
-  const update=async(message)=>{if(message)feedback(message);await refresh();await draw();};
+  const update=async(message)=>{
+    const view=revision;
+    await refresh();
+    if(view===revision)await draw();
+    if(message)feedback(message);
+  };
   const change=event=>{
     if(event.target.id==='studentStatus'){
       studentStatus=event.target.value;
@@ -339,6 +344,7 @@ export async function coachScreen(host,user,coach,feedback){
       }
       if(action==='student'){selected=id;model.student=model.students.find(row=>row.id===id);await draw();return;}
       if(action==='delivery' && student){
+        revision++;
         cleanup();cleanup=()=>{};
         const available=remotePlans.filter(row=>row.student_id===student.id);
         content().innerHTML=pane('Entrega completa',deliveryForm(available,student)+
@@ -373,18 +379,20 @@ export async function coachScreen(host,user,coach,feedback){
       }
       if(action.startsWith('photo')){if(await photoAction(student,action,id,target))await update('Foto eliminada.');return;}
       if(action==='new-plan'||action==='new-template'){
+        revision++;
         cleanup();cleanup=editPlan(content(),{kind:id,student_id:action==='new-plan'?student?.id:null},
           model.students,update,feedback)||(()=>{});return;
       }
       const plan=remotePlans.find(row=>row.id===id);
       if(!plan)return;
-      if(action==='plan-view'){cleanup();content().dataset.plan=id;content().innerHTML=planView(plan,remotePlans,model.students.find(row=>row.id===plan.student_id),true);return;}
+      if(action==='plan-view'){revision++;cleanup();content().dataset.plan=id;content().innerHTML=planView(plan,remotePlans,model.students.find(row=>row.id===plan.student_id),true);return;}
       if(action==='plan-print'){if(plan.kind==='training')printTraining(plan,'all');else printPlan(plan);return;}
       if(action==='plan-suspend'){
         if(!confirm('¿Suspender este plan a partir de hoy?'))return;
         await savePlan({...plan,starts_on:dateKey(),ends_on:null},{},'suspended');await update('Plan suspendido.');return;
       }
       if(action==='plan-edit'||action==='plan-duplicate'){
+        revision++;
         const editing=action==='plan-edit'?plan:{...plan,series_id:null,revision:0,student_id:student?.id || null,title:plan.title+' (copia)'};
         if(action==='plan-duplicate' && plan.kind==='training' && editing.student_id!==plan.student_id){
           editing.payload=structuredClone(plan.payload);
