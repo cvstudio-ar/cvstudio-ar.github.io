@@ -101,7 +101,7 @@ async function restore(){
   const manifest=await verify();
   const dsn=env('FIT_TARGET_DB');
   const countScript=path.join(root,'records.sql');
-  const shield=['-c',"do $ begin if exists(select 1 from auth.users) or exists(select 1 from public.fit_students) then raise exception 'El destino debe estar vacío'; end if; end $;"];
+  const shield=['-c',"do $$ begin if exists(select 1 from auth.users) or exists(select 1 from public.fit_students) then raise exception 'El destino debe estar vacío'; end if; end $$;"];
   await processTool('psql',['--no-psqlrc','--single-transaction','--set=ON_ERROR_STOP=1',
     ...shield,'-c','alter table public.fit_checkins disable trigger fit_checkin_notification',
     '--file',countScript,'-c','alter table public.fit_checkins enable trigger fit_checkin_notification'],dsn);
