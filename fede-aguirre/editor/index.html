@@ -402,7 +402,7 @@ function pdfBuildPages(pages,width,height){
   add('trailer\n<< /Size '+size+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
   return new Blob(parts,{type:'application/pdf'});
 }
-async function pdfExportA4(days=[structuredClone(routine)]){
+async function pdfExportA4(days=[structuredClone(routine)],renderOnly=false){
   const buttons=[byId('print'),byId('print2')].filter(Boolean);
   buttons.forEach(b=>{b.disabled=true;b.textContent='Generando PDF…';});
   try {
@@ -496,6 +496,7 @@ async function pdfExportA4(days=[structuredClone(routine)]){
       if(!imageBlob||imageBlob.size<5000)throw Error('Error al convertir la hoja en imagen');
       pages.push(new Uint8Array(await imageBlob.arrayBuffer()));
     }
+    if(renderOnly)return {pages,failed};
     if(failed&&!confirm('Hay ejercicios sin fotografía FIT disponible. ¿Descargar igualmente?'))return;
     const pdf=pdfBuildPages(pages,W,H);
     if(pdf.size<5000)throw Error('El archivo PDF generado es demasiado pequeño');
@@ -505,7 +506,7 @@ async function pdfExportA4(days=[structuredClone(routine)]){
     link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
     toast(`PDF A4 descargado · ${pages.length} ${pages.length===1?'página':'páginas'}.`);
-  }catch(e){console.error('Error exportando PDF:',e);toast('No se pudo generar el PDF: '+e.message);}
+  }catch(e){if(renderOnly)throw e;console.error('Error exportando PDF:',e);toast('No se pudo generar el PDF: '+e.message);}
   finally{buttons.forEach(b=>{b.disabled=false;b.innerHTML=(window.fitIcon?.('download') || '')+'Descargar PDF A4';});}
 }
 function printPoster(){pdfExportA4()}
@@ -524,5 +525,5 @@ updatePoster();refreshEditors();
 <script src="./fit-catalog-images.js?v=cef63624f44f"></script>
 <script src="./fit-visuals.js?v=hojas1"></script>
 <script src="./fit-suite.js?v=20261129-private1"></script>
-<script src="./plataforma/routine-bridge.js?v=hojas1"></script>
+<script src="./plataforma/routine-bridge.js?v=entrega1"></script>
 </body></html>

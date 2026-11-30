@@ -26,6 +26,9 @@
     }
     if (action==="read") send("snapshot",{data:currentRoutine()});
     if (action==="pdf") pdfExportA4(Array.isArray(data)?data:undefined).finally(()=>send("pdf-finished"));
+    if (action==="render-sheets" && Array.isArray(data)) {
+      pdfExportA4(data,true).then(result=>send("rendered-sheets",result),()=>send("render-failed"));
+    }
   }));
   for (const id of ["customPose","resetPhoto","fitModelFile","fitModelRemove"]) {
     const element=byId(id);

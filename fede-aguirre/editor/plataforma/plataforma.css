@@ -68,6 +68,31 @@
 .platform .training-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap: .8rem; }
 .platform .training-grid img { display: block; width: 100%; height: auto; border-radius: .5rem; }
 .platform .training-technique { white-space: pre-line; overflow-wrap: anywhere; }
+.platform .nutrition-plan { --meal-ink: #edf4e7; --meal-soft: #bac9b9; --meal-accent: #b7fb2e; --meal-border: #344635; --meal-panel: #121c15; color: var(--meal-ink); }
+.platform .nutrition-professional { color: var(--meal-soft); }
+.platform .nutrition-plan-day { margin-block: 1.25rem; }
+.platform .nutrition-plan-day > h3 { font-size: 1.1rem; margin: 0 0 .75rem; padding-bottom: .3rem; border-bottom: 1px solid var(--meal-border); }
+.platform .nutrition-meals { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); align-items: start; gap: .75rem; }
+.platform .nutrition-meal { margin: 0; padding: .85rem; min-width: 0; border: 1px solid var(--meal-border); border-inline-start: 3px solid var(--meal-accent); border-radius: .65rem; background: var(--meal-panel); }
+.platform .nutrition-meal-head { display: flex; align-items: center; gap: .55rem; }
+.platform .nutrition-meal-head h4 { margin: 0; overflow-wrap: anywhere; }
+.platform .nutrition-meal-head time { margin-inline-start: auto; white-space: nowrap; color: var(--meal-accent); font-variant-numeric: tabular-nums; }
+.platform .meal-icon { display: inline-grid; width: 2rem; height: 2rem; flex: none; place-items: center; border: 1px solid var(--meal-border, #4d623b); border-radius: .5rem; color: var(--meal-accent, #b7fb2e); vertical-align: middle; }
+.platform .meal-icon svg { width: 1.25rem; height: 1.25rem; }
+.platform legend .meal-icon { width: 1.55rem; height: 1.55rem; margin-inline-end: .35rem; }
+.platform .nutrition-foods { list-style: none; margin: .6rem 0 0; padding: 0; }
+.platform .nutrition-food { padding: .45rem 0; border-top: 1px solid var(--meal-border); overflow-wrap: anywhere; }
+.platform .nutrition-food-line { display: flex; align-items: center; gap: .45rem; }
+.platform .nutrition-food-line .meal-icon { width: 1.5rem; height: 1.5rem; }
+.platform .nutrition-food-line .meal-icon svg { width: .95rem; height: .95rem; }
+.platform .nutrition-group { display: block; color: var(--meal-soft); font-weight: 400; }
+.platform .nutrition-portion { margin-inline-start: auto; flex: none; max-width: 42%; color: var(--meal-accent); overflow-wrap: anywhere; }
+.platform .nutrition-food p, .platform .nutrition-notes p { margin: .15rem 0 0; color: var(--meal-soft); }
+.platform .nutrition-food p, .platform .nutrition-notes, .platform .supplement-details { overflow-wrap: anywhere; }
+.platform .nutrition-notes { margin-top: .6rem; padding: .4rem .55rem; border-inline-start: 2px solid var(--meal-border); }
+.platform .nutrition-notes p { white-space: pre-wrap; }
+.platform .notice-count { margin-inline-start: .35rem; padding: .1rem .4rem; border-radius: .9rem; background: #344c20; color: #f0ffd6; font-size: .8em; }
+.platform .delivery-instructions { white-space: pre-wrap; overflow-wrap: anywhere; }
 .platform iframe { width: 100%; min-height: min(770px,76vh); border: 1px solid var(--line); border-radius: .5rem; background: #0a100b; }
 .platform .pdf-frame { position: absolute; width: 1px; min-height: 0; height: 1px; opacity: 0; pointer-events: none; }
 .platform .chart { display: block; width: 100%; height: auto; margin: 1rem 0; }
@@ -81,13 +106,31 @@
   .platform-header img { width: 46px; height: 44px; }
 }
 @page { size: A4; margin: 15mm; }
+@page delivery-training { size: A4; margin: 0; }
 @media print {
-  .platform { color: #101710; background: white; }
+  .platform, .platform.coach-platform { color: #101710; background: white; }
   .platform-header, .platform-status, .platform #app > :not(.print-sheet), .platform .actions { display: none !important; }
   .platform #app { padding: 0; }
-  .platform .print-sheet { display: block !important; }
-  .platform .print-sheet header { border-bottom: 3px solid #87af29; padding-bottom: .5rem; }
+  .platform .print-sheet { display: block !important; background: white; color: #101710; }
+  .platform .print-sheet header {
+    border-bottom: 3px solid #87af29;
+    padding: .25rem .7rem;
+    background: #111a13;
+    color: #f6f9f1;
+    font-weight: 700;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
   .platform .print-sheet header img { height: 15mm; vertical-align: middle; }
   .platform .print-sheet h2 { break-after: avoid; }
   .platform .print-sheet li { break-inside: avoid; }
+  .platform .nutrition-plan { --meal-ink: #102011; --meal-soft: #39493a; --meal-accent: #365911; --meal-border: #b0c3a2; --meal-panel: #f4f8f1; }
+  .platform .nutrition-plan-day > h3, .platform .nutrition-meal-head { break-after: avoid; }
+  .platform .nutrition-meals { display: block; }
+  .platform .nutrition-meal { margin-block: 0 .45rem; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .platform .nutrition-meal-head .meal-icon { width: 1.6rem; height: 1.6rem; }
+  .platform .nutrition-plan-day { margin-block: .8rem; }
+  .platform .delivery-training { page: delivery-training; break-inside: avoid; }
+  .platform .delivery-training img { display: block; width: 210mm; height: 296.8mm; }
+  .platform .delivery-training + .delivery-training, .platform .print-sheet > section + .delivery-section { break-before: page; }
 }

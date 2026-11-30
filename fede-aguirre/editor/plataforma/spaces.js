@@ -1,5 +1,5 @@
 import {db,run,esc,formValues,dateKey,when,whatsapp,routes,home,stateLabel,titleByKind} from './api.js';
-import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining} from './plans.js?v=hojas1';
+import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining,printDelivery} from './plans.js?v=entrega1';
 import {questionLabels} from './onboarding.js';
 import {makeBackup,legacyPicker} from './portability.js';
 
@@ -66,6 +66,29 @@ function stats(rows) {
 function notices(rows){
   return records(rows,row=>'<article><strong>'+esc(row.message)+'</strong><p class="muted">'+esc(when(row.created_at))+'</p>'+
     (row.read_at?'':button('Marcar como leída','mark',row.id))+'</article>','Todavía no hay notificaciones.');
+}
+function plansEnding(rows){
+  const end=new Date();
+  end.setTime(end.getTime()+7*86400000);
+  return currentPlans(rows).filter(row=>row.ends_on && row.ends_on<=dateKey(end))
+    .sort((a,b)=>a.ends_on.localeCompare(b.ends_on));
+}
+function upcomingChecks(rows){
+  const now=Date.now(), limit=now+7*86400000;
+  return rows.filter(row=>row.status==='pending' && ['checkin','measurement'].includes(row.kind) &&
+    Date.parse(row.scheduled_at)>=now && Date.parse(row.scheduled_at)<=limit);
+}
+const endingItems=(plans,studentName=()=>null)=>records(plans,row=>'<article><strong>'+esc(row.title)+'</strong><p>'+
+  esc([titleByKind[row.kind],studentName(row.student_id),'Finaliza el '+row.ends_on].filter(Boolean).join(' · '))+'</p></article>',
+  'No hay planes que finalicen en los próximos siete días.');
+
+function deliveryForm(plans,student){
+  const choices=Object.entries(titleByKind).map(([kind,title])=>label(title,'<select name="'+kind+'">'+option('','Omitir sección')+
+    plans.filter(row=>row.kind===kind && ['draft','assigned'].includes(row.status)).map(row=>
+      option(row.id,row.title+' · v'+row.revision+' · '+planStates[row.status])).join('')+'</select>')).join('');
+  return '<p>Elegí los documentos para '+esc(student.name)+'. En el diálogo de impresión seleccioná Guardar como PDF.</p>'+
+    wrap('delivery','<div class="grid">'+choices+'</div>'+area('instructions','Indicaciones generales (opcional)'),'Preparar PDF A4')+
+    '<div class="actions">'+link('Preparar WhatsApp para adjuntar PDF',whatsapp(student.phone,'Hola. Te comparto tu planificación de FEDE FIT en el PDF adjunto.'))+'</div>';
 }
 function calendar(rows, student, coach) {
   return records(rows,row=>'<article><strong>'+esc(row.title)+'</strong><p>'+
@@ -171,7 +194,7 @@ function planView(plan,rows,student,coach){
 
 export async function coachScreen(host,user,coach,feedback){
   let tab=location.hash==='#entrenamiento'?'training':'home';
-  let selected=null,month=dateKey().slice(0,7),agendaDate='',cleanup=()=>{};
+  let selected=null,month=dateKey().slice(0,7),agendaDate='',studentStatus='',cleanup=()=>{};
   let model, revision=0,lastInvitation;
   const tabs={home:'Resumen',inbox:'Solicitudes',students:'Alumnos',training:'Entrenamiento',nutrition:'Alimentación',
     supplements:'Suplementación',calendar:'Calendario',progress:'Seguimiento',templates:'Plantillas',notifications:'Notificaciones',backup:'Datos y respaldos'};
@@ -227,7 +250,10 @@ export async function coachScreen(host,user,coach,feedback){
     if(tab==='home'){
       const upcoming=remoteEvents.filter(event=>event.status==='pending'&&new Date(event.scheduled_at)>new Date());
       body=pane('Resumen','<div class="stats">'+[[students.filter(s=>s.status==='active').length,'Alumnos activos'],[inbox.filter(s=>s.state==='received').length,'Solicitudes nuevas'],[upcoming.length,'Próximas actividades'],[currentPlans(remotePlans).length,'Planes vigentes']].map(([value,label])=>
-        '<article><strong>'+value+'</strong>'+label+'</article>').join('')+'</div>')+pane('Próximas actividades',calendar(upcoming.slice(0,6),null,false));
+        '<article><strong>'+value+'</strong>'+label+'</article>').join('')+'</div>')+
+        pane('Planes próximos a vencer',endingItems(plansEnding(remotePlans),id=>students.find(row=>row.id===id)?.name))+
+        pane('Próximos controles',calendar(upcomingChecks(remoteEvents),null,false))+
+        pane('Próximas actividades',calendar(upcoming.slice(0,6),null,false));
     }else if(tab==='inbox'){
       body=pane('Nueva invitación','<p class="muted">Para un alumno que ya tiene expediente, generá la invitación desde Alumnos.</p>'+
         invitationForm()+'<div id="invitationResult">'+invitationResult()+'</div>')+
@@ -243,9 +269,12 @@ export async function coachScreen(host,user,coach,feedback){
         wrap('manual-student','<div class="grid">'+field('name','Nombre y apellido','text','required maxlength="100"')+
           field('email','Correo (opcional)','email','maxlength="254"')+field('phone','WhatsApp (opcional)','tel','maxlength="32"')+
           modelPicker()+'</div>','Crear expediente'))+
-      '<div class="coach-columns">'+pane('Lista de alumnos',records(students,row=>'<article><strong>'+esc(row.name)+'</strong><p>'+esc(stateLabel[row.status])+
+      '<div class="coach-columns">'+pane('Lista de alumnos',label('Filtrar por estado','<select id="studentStatus">'+
+        option('','Todos',studentStatus)+['active','paused','evaluation','archived'].map(key=>option(key,key==='paused'?'Pausados (inactivos)':stateLabel[key],studentStatus)).join('')+'</select>')+
+        records(students.filter(row=>!studentStatus || row.status===studentStatus),row=>'<article><strong>'+esc(row.name)+'</strong><p>'+esc(stateLabel[row.status])+
         ' · '+(row.user_id?'Portal vinculado':'Expediente manual')+'</p>'+button('Abrir expediente','student',row.id)+'</article>','Creá un expediente manual o aceptá una solicitud.'))+
-      (student?pane('Expediente de '+student.name,'<p>'+esc(student.email || 'Sin correo registrado')+'</p>'+profileForm(student)+
+      (student?pane('Expediente de '+student.name,'<p>'+esc(student.email || 'Sin correo registrado')+'</p>'+
+        button('Preparar entrega completa en PDF','delivery','','primary')+profileForm(student)+
         (!student.user_id&&student.status!=='archived'?'<section class="portal-invitation"><h3>Activar su portal privado</h3><p>Al aceptar el cuestionario se vincula la cuenta a este expediente.</p>'+
           invitationForm(student)+'<div id="invitationResult">'+invitationResult(student.id)+'</div></section>':'')+
         '<h3>Cuestionarios</h3>'+records(detail.questions,row=>'<details><summary>'+esc(when(row.received_at))+'</summary>'+questions(row.answers)+'</details>','Todavía no hay cuestionarios.')+
@@ -280,6 +309,11 @@ export async function coachScreen(host,user,coach,feedback){
   }
   const update=async(message)=>{if(message)feedback(message);await refresh();await draw();};
   const change=event=>{
+    if(event.target.id==='studentStatus'){
+      studentStatus=event.target.value;
+      draw().catch(error=>feedback(error.message,true));
+      return;
+    }
     if(event.target.id!=='studentPicker')return;
     selected=event.target.value;
     model.student=model.students.find(row=>row.id===selected);
@@ -304,6 +338,13 @@ export async function coachScreen(host,user,coach,feedback){
         return;
       }
       if(action==='student'){selected=id;model.student=model.students.find(row=>row.id===id);await draw();return;}
+      if(action==='delivery' && student){
+        cleanup();cleanup=()=>{};
+        const available=remotePlans.filter(row=>row.student_id===student.id);
+        content().innerHTML=pane('Entrega completa',deliveryForm(available,student)+
+          '<div class="actions">'+button('Volver al expediente','student',student.id)+'</div>');
+        return;
+      }
       if(action==='mark'){await run(db.from('fit_notifications').update({read_at:new Date().toISOString()}).eq('id',id));await update();return;}
       if(action==='backup'){await makeBackup(user,model);feedback('Respaldo descargado.');return;}
       if(action==='accept'){
@@ -363,6 +404,14 @@ export async function coachScreen(host,user,coach,feedback){
     const data=formValues(form),student=model.student,button=event.submitter;
     button.disabled=true;
     try{
+      if(kind==='delivery'){
+        if(!student)throw new Error('Seleccioná un expediente.');
+        const selection=Object.keys(titleByKind).map(key=>model.remotePlans.find(row=>row.id===data[key] &&
+          row.kind===key && row.student_id===student.id && ['draft','assigned'].includes(row.status))).filter(Boolean);
+        const instructions=data.instructions.trim();
+        if(!selection.length&&!instructions)throw new Error('Elegí por lo menos un documento o escribí indicaciones generales.');
+        await printDelivery(student,selection,instructions);return;
+      }
       if(kind==='manual-student'){
         selected=await run(db.rpc('fit_create_manual_student',{p_name:data.name,p_email:data.email,p_phone:data.phone,p_model:data.model}));
         await update('Expediente manual creado.');return;
@@ -402,10 +451,15 @@ export async function studentScreen(host,user,feedback){
     if(!student){
       host.innerHTML=pane('Mi espacio','<p>Tu cuenta todavía no está vinculada a un expediente. Si recibiste una invitación, abrí ese enlace para completar el cuestionario.</p>');return;
     }
+    const unread=notifications.filter(row=>!row.read_at).length;
+    const checks=upcomingChecks(detail.events);
+    const ending=plansEnding(detail.plans);
+    const noticeCount=unread+checks.length+ending.length;
     host.innerHTML='<section class="panel"><h1>'+esc(student.name)+'</h1><p>'+esc(stateLabel[student.status])+'</p>'+
       (contact?.whatsapp?link('Contactar a mi entrenador',whatsapp(contact.whatsapp,'Hola, te contacto desde mi espacio privado de FEDE FIT.')):'')+
       '<nav aria-label="Mi espacio">'+Object.entries(tabs).map(([key,text])=>'<button type="button" data-action="nav" data-id="'+key+'"'+
-      (tab===key?' aria-current="page"':'')+'>'+text+'</button>').join('')+'</nav></section><div id="studentWorkspace"></div>';
+      (tab===key?' aria-current="page"':'')+'>'+text+(key==='notifications'&&noticeCount?
+        '<span class="notice-count" aria-label="'+noticeCount+' avisos pendientes">'+noticeCount+'</span>':'')+'</button>').join('')+'</nav></section><div id="studentWorkspace"></div>';
     const available=currentPlans(detail.plans);
     const entry=detail.plans.find(row=>row.id===openPlan);
     let body;
@@ -424,7 +478,9 @@ export async function studentScreen(host,user,feedback){
       body=pane('Controles y evolución',(enabled?checkinForm():empty('El registro de controles se habilita desde tu expediente.'))+stats(detail.checkins))+
         photosSection(student,photos,enabled);
     }else{
-      body=pane('Avisos',notices(notifications));
+      body=pane('Notificaciones',notices(notifications))+
+        (checks.length?pane('Próximos controles',calendar(checks,null,false)):'')+
+        (ending.length?pane('Planes próximos a vencer',endingItems(ending)):'');
     }
     host.querySelector('#studentWorkspace').innerHTML=body;
   }
@@ -437,7 +493,7 @@ export async function studentScreen(host,user,feedback){
         const row=detail.plans.find(plan=>plan.id===openPlan);
         printTraining(row,target.dataset.trainingPdf);return;
       }
-      if(action==='nav'){tab=id;openPlan=null;render();return;}
+      if(action==='nav'){tab=id;openPlan=null;if(tab==='notifications')await read();render();return;}
       if(action==='back'){openPlan=null;render();return;}
       if(action==='plan-view'){openPlan=id;render();return;}
       if(action==='plan-print'){

@@ -6,6 +6,8 @@ Cada día guarda sus ejercicios en orden y sus indicaciones técnicas en el regi
 
 El [flujo de las dos modalidades](modalidades.md) explica cómo entregar PDF a un alumno sin cuenta, recibir solicitudes nuevas y activar el portal de un expediente que ya existe.
 
+La guía de [alimentación, suplementación y entrega de planes](entrega-y-seguimiento.md) documenta la edición ilustrada, los avisos y la exportación combinada.
+
 ## Instalación
 
 1. Usá un proyecto Supabase dedicado al cliente. En esta instalación es `kcqiuakeyqqsbjmdkwkd`. Confirmá el plan y los límites del destino antes de crear otro proyecto.
