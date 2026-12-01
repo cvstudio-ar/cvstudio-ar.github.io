@@ -21,12 +21,17 @@
       delete routine.combinations[block.id];
     }
   }
+  function selectionStatus(){
+    const required={biserie:2,triserie:3}[byId('combineKind').value];
+    byId('makeCombination').disabled=required?selected.size!==required:selected.size<2;
+    byId('combineCount').textContent=selected.size+' seleccionados'+(required?' de '+required:'');
+  }
   function combine(){
     const items=routine.items.filter(item=>selected.has(item)&&!item.blockId);
     if(items.length<2)return;
     const begin=routine.items.indexOf(items[0]);
     const id=crypto.randomUUID();
-    (routine.combinations??={})[id]={kind:byId('combineKind').value};
+    (routine.combinations??={})[id]={kind:byId('combineKind').value==='circuito'?'circuito':'auto'};
     for(const item of items)item.blockId=id;
     routine.items=routine.items.filter(item=>!selected.has(item));
     clear();insert(items,begin);
@@ -65,8 +70,7 @@
     byId('combineSelection').hidden=!selecting;
     byId('beginCombine').setAttribute('aria-expanded',String(selecting));
     byId('beginCombine').disabled=routine.items.filter(item=>!item.blockId).length<2&&!selecting;
-    byId('makeCombination').disabled=selected.size<2;
-    byId('combineCount').textContent=selected.size+' seleccionados';
+    selectionStatus();
     const visible=selecting?figures:sheet.groups;
     byId('rowList').innerHTML=visible.map(group=>{
       const rows=group.entries.map(({item,index,label})=>{
@@ -93,7 +97,13 @@
     }
   }
   function init(){
-    byId('beginCombine').onclick=()=>{selecting=!selecting;selected.clear();updatePoster();};
+    byId('beginCombine').onclick=()=>{
+      selecting=!selecting;
+      selected.clear();
+      if(selecting)byId('combineKind').value='auto';
+      updatePoster();
+    };
+    byId('combineKind').onchange=selectionStatus;
     byId('makeCombination').onclick=combine;
     byId('rowList').onclick=event=>{
       const row=event.target.closest('[data-index]');
@@ -104,8 +114,7 @@
       if(index===undefined)return;
       const item=routine.items[Number(index)];
       if(event.target.checked)selected.add(item);else selected.delete(item);
-      byId('makeCombination').disabled=selected.size<2;
-      byId('combineCount').textContent=selected.size+' seleccionados';
+      selectionStatus();
     };
     const settings=byId('combinationSettings');
     settings.oninput=event=>{
