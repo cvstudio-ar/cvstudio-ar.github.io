@@ -8,7 +8,7 @@ import path from 'node:path';
 
 const scope=[
   'auth.users','auth.identities','auth.mfa_factors','public.fit_coaches','public.fit_staff','public.fit_students',
-  'fit_private.invitations','public.fit_questionnaires','public.fit_notes','public.fit_plans',
+  'fit_private.invitations','public.fit_questionnaires','public.fit_assigned_questionnaires','public.fit_notes','public.fit_plans',
   'public.fit_events','public.fit_checkins','public.fit_notifications'
 ];
 const bucket='fede-fit-progress';

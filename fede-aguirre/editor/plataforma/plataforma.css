@@ -93,6 +93,17 @@
 .platform .training-parameters { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .6rem 0 0; }
 .platform .training-parameters dt { color: #a8bba5; font-size: .82rem; }
 .platform .training-parameters dd { margin: 0; overflow-wrap: anywhere; }
+.platform .questionnaire-section { border-block: 1px solid #344936; margin-block: 1.15rem; padding-block: .65rem; }
+.platform .questionnaire-card { border: 1px solid #415641; border-radius: .55rem; padding: .75rem; margin: .55rem 0; }
+.platform .questionnaire-card summary { color: #eaf3e7; cursor: pointer; font-weight: 700; overflow-wrap: anywhere; }
+.platform .questionnaire-card[open] summary { color: #b7fb2e; margin-bottom: .8rem; }
+.platform .questionnaire-dates { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: #a8bba5; font-size: .9rem; }
+.platform .questionnaire-responses dt { color: #c5d9bc; font-weight: 700; }
+.platform .questionnaire-responses dd { margin: .2rem 0 .85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.platform .questionnaire-prompt { border-top: 1px solid #344936; padding-block: .7rem; }
+.platform .questionnaire-check { display: flex; flex-direction: row; align-items: flex-start; gap: .6rem; }
+.platform .questionnaire-check input { width: auto; flex: none; accent-color: #b7fb2e; }
+.platform [data-permission="view"] :is([data-action="review-questionnaire"],[data-action="review-initial"],.questionnaire-card:has([data-form="assign-questionnaire"])) { display: none !important; }
 .platform .nutrition-plan { --meal-ink: #edf4e7; --meal-soft: #bac9b9; --meal-accent: #b7fb2e; --meal-border: #344635; --meal-panel: #121c15; color: var(--meal-ink); }
 .platform .nutrition-professional { color: var(--meal-soft); }
 .platform .nutrition-plan-day { margin-block: 1.25rem; }

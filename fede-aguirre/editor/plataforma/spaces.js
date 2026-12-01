@@ -1,7 +1,8 @@
 import {db,run,esc,formValues,dateKey,when,whatsapp,routes,home,stateLabel,titleByKind} from './api.js';
 import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining,printDelivery} from './plans.js?v=combinadas1';
-import {questionLabels} from './onboarding.js';
-import {makeBackup,legacyPicker} from './portability.js';
+import {makeBackup,legacyPicker} from './portability.js?v=cuestionarios1';
+import {initialResponses,readAssigned,coachQuestionnaires,studentQuestionnaires,changeQuestionForm,
+  assignQuestionnaire,submitQuestionnaire} from './questionnaires.js?v=1';
 
 const actionIcons={'new-plan':'add','new-template':'add','plan-duplicate':'copy','plan-view':'templates','plan-print':'download','backup':'backup'};
 const button=(label,action,id='',css='')=>'<button type="button" class="'+css+'" data-action="'+action+'" data-id="'+esc(id)+'">'+
@@ -37,11 +38,6 @@ function planShare(plan,student){
   return link(online?'Compartir acceso por WhatsApp':'Preparar WhatsApp para adjuntar PDF',whatsapp(student.phone,message));
 }
 
-function questions(answers) {
-  return '<dl>'+Object.entries(answers || {}).flatMap(([key,value])=>value&&typeof value==='object'?Object.entries(value):[[key,value]])
-    .filter(([,value])=>typeof value==='string' && value.trim()).map(([key,value])=>
-    '<dt>'+esc(questionLabels[key] || key)+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>';
-}
 function checkinForm(){
   return wrap('checkin','<div class="grid">'+field('date','Fecha','date','required value="'+dateKey()+'" max="'+dateKey()+'"')+
     field('weight','Peso (kg, opcional)','number','min="20" max="350" step=".1"')+field('waist','Cintura (cm, opcional)','number','min="30" max="300" step=".1"')+
@@ -285,12 +281,12 @@ export async function coachScreen(host,user,coach,feedback){
         invitationForm()+'<div id="invitationResult">'+invitationResult()+'</div>')+
         pane('Solicitudes',records(inbox,row=>'<article><h3>'+esc(row.email)+'</h3><p>'+esc(stateLabel[row.state] || 'Invitación preparada')+
         ' · '+esc(when(row.expires_at))+'</p>'+(row.student_name?'<p>Expediente de '+esc(row.student_name)+'</p>':'')+
-        (row.answers?'<details><summary>Ver cuestionario</summary>'+questions(row.answers)+'</details>':'')+
+        (row.answers?'<details><summary>Ver cuestionario</summary>'+initialResponses(row.answers)+'</details>':'')+
         '<div class="actions">'+(row.state==='received'?button(row.student_id?'Aceptar y activar portal':'Aceptar y crear expediente','accept',row.id,'primary')+
         (row.phone?link('Confirmar recepción por WhatsApp',whatsapp(row.phone,'Hola. Recibí tu cuestionario de FEDE FIT. Voy a revisarlo.')):''):
         ['created','sent'].includes(row.state)?button('Revocar enlace','revoke',row.id):'')+'</div></article>','Todavía no hay invitaciones.'));
     }else if(tab==='students'){
-      const detail=student?await readStudent(student.id):null;
+      const [detail,assigned]=student?await Promise.all([readStudent(student.id),readAssigned(student.id)]):[];
       body=pane('Nuevo expediente manual','<p>Creá un expediente para preparar y compartir planes en PDF. Podés activar el portal más adelante.</p>'+
         wrap('manual-student','<div class="grid">'+field('name','Nombre y apellido','text','required maxlength="100"')+
           field('email','Correo (opcional)','email','maxlength="254"')+field('phone','WhatsApp (opcional)','tel','maxlength="32"')+
@@ -303,7 +299,7 @@ export async function coachScreen(host,user,coach,feedback){
         button('Preparar entrega completa en PDF','delivery','','primary')+profileForm(student)+
         (!student.user_id&&student.status!=='archived'?'<section class="portal-invitation"><h3>Activar su portal privado</h3><p>Al aceptar el cuestionario se vincula la cuenta a este expediente.</p>'+
           invitationForm(student)+'<div id="invitationResult">'+invitationResult(student.id)+'</div></section>':'')+
-        '<h3>Cuestionarios</h3>'+records(detail.questions,row=>'<details><summary>'+esc(when(row.received_at))+'</summary>'+questions(row.answers)+'</details>','Todavía no hay cuestionarios.')+
+        coachQuestionnaires(student,detail.questions,assigned)+
         '<h3>Notas privadas del entrenador</h3>'+records(detail.notes,row=>'<p>'+esc(row.body)+'</p>','Sin notas.')+
         wrap('note',area('body','Nueva nota'),'Guardar nota')):'')+'</div>';
     }else if(titleByKind[tab]){
@@ -340,6 +336,8 @@ export async function coachScreen(host,user,coach,feedback){
     if(message)feedback(message);
   };
   const change=event=>{
+    const questionnaire=event.target.closest('form[data-form="assign-questionnaire"]');
+    if(questionnaire&&event.target.name==='kind'){changeQuestionForm(questionnaire,'kind',event.target);return;}
     if(event.target.id==='studentStatus'){
       studentStatus=event.target.value;
       draw().catch(error=>feedback(error.message,true));
@@ -361,6 +359,17 @@ export async function coachScreen(host,user,coach,feedback){
         if(plan)printTraining(plan,target.dataset.trainingPdf);return;
       }
       if(!action)return;
+      if(action==='question-add'||action==='question-remove'){
+        changeQuestionForm(target.form,action,target);return;
+      }
+      if(action==='review-questionnaire'||action==='review-initial'){
+        target.disabled=true;
+        try{
+          await run(db.rpc('fit_review_questionnaire',{p_id:id,p_initial:action==='review-initial'}));
+          await update('Cuestionario marcado como revisado.');
+        }finally{target.disabled=false;}
+        return;
+      }
       if(action==='nav'){
         tab=id;
         await draw();
@@ -438,6 +447,11 @@ export async function coachScreen(host,user,coach,feedback){
     const data=formValues(form),student=model.student,button=event.submitter;
     button.disabled=true;
     try{
+      if(kind==='assign-questionnaire'){
+        if(student?.id!==form.dataset.student)throw new Error('Volvé a abrir el expediente antes de asignar.');
+        await assignQuestionnaire(form);
+        await update('Cuestionario asignado en el portal.');return;
+      }
       if(kind==='delivery'){
         if(!student)throw new Error('Seleccioná un expediente.');
         const selection=Object.keys(titleByKind).map(key=>model.remotePlans.find(row=>row.id===data[key] &&
@@ -474,12 +488,14 @@ export async function coachScreen(host,user,coach,feedback){
 }
 
 export async function studentScreen(host,user,feedback){
-  let tab='home',student,detail,notifications,contact,photos=[],openPlan,agendaDate=dateKey(),agendaMode='month';
-  const tabs={home:'Hoy',training:'Entrenamiento',nutrition:'Alimentación',supplements:'Suplementación',calendar:'Calendario',progress:'Evolución',notifications:'Avisos'};
+  let tab='home',student,detail,notifications,contact,photos=[],assigned=[],openPlan,agendaDate=dateKey(),agendaMode='month';
+  const tabs={home:'Hoy',training:'Entrenamiento',nutrition:'Alimentación',supplements:'Suplementación',calendar:'Calendario',progress:'Evolución',questionnaires:'Cuestionarios',notifications:'Avisos'};
   async function read(){
     student=await run(db.from('fit_students').select('*').eq('user_id',user.id).maybeSingle());
     if(!student)return;
-    [detail,notifications,contact,photos]=await Promise.all([readStudent(student.id),notificationsQuery(user),run(db.rpc('fit_coach_contact')),getPhotos(student)]);
+    [detail,notifications,contact,photos,assigned]=await Promise.all([
+      readStudent(student.id),notificationsQuery(user),run(db.rpc('fit_coach_contact')),getPhotos(student),readAssigned(student.id)
+    ]);
   }
   function render(){
     if(!student){
@@ -508,6 +524,8 @@ export async function studentScreen(host,user,feedback){
         '<h3>Historial</h3>'+records(detail.plans.filter(row=>row.kind===tab),row=>'<article>'+esc(row.title+' · v'+row.revision)+' '+button('Abrir','plan-view',row.id)+'</article>','Sin versiones anteriores.'));
     }else if(tab==='calendar'){
       body=pane('Calendario',studentAgenda(detail.events,agendaDate,agendaMode));
+    }else if(tab==='questionnaires'){
+      body=pane('Cuestionarios',studentQuestionnaires(detail.questions,assigned));
     }else if(tab==='progress'){
       const enabled=student.allow_checkins && student.status==='active';
       body=pane('Controles y evolución',(enabled?checkinForm():empty('El registro de controles se habilita desde tu expediente.'))+stats(detail.checkins))+
@@ -559,6 +577,10 @@ export async function studentScreen(host,user,feedback){
     event.preventDefault();
     event.submitter.disabled=true;
     try {
+      if(kind==='submit-questionnaire'){
+        await submitQuestionnaire(event.target);
+        await read();render();feedback('Cuestionario enviado.');return;
+      }
       if(kind==='checkin')await registerCheckin(student,formValues(event.target));
       if(kind==='photo')await uploadPhoto(student,event.target);
       await read();render();feedback('Registro guardado.');

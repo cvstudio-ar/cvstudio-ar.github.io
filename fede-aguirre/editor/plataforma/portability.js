@@ -22,7 +22,7 @@ async function allRows(table,order='id'){
   }
 }
 export async function makeBackup(user,model){
-  const names=['fit_students','fit_questionnaires','fit_notes','fit_plans','fit_events','fit_checkins','fit_notifications'];
+  const names=['fit_students','fit_questionnaires','fit_assigned_questionnaires','fit_notes','fit_plans','fit_events','fit_checkins','fit_notifications'];
   const data=Object.fromEntries(await Promise.all(names.map(async name=>[name,await allRows(name)])));
   const storage=db.storage.from('fede-fit-progress'),photos=[];
   for(const student of data.fit_students.filter(s=>s.photo_consent)){
