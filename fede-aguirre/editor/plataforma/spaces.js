@@ -1,12 +1,14 @@
 import {db,run,esc,formValues,dateKey,when,whatsapp,routes,home,stateLabel,titleByKind} from './api.js';
 import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining,printDelivery,printTracking} from './plans.js?v=seguimiento1';
-import {makeBackup,legacyPicker} from './portability.js?v=seguimiento1';
+import {makeBackup,legacyPicker} from './portability.js?v=comercial1';
 import {initialResponses,readAssigned,coachQuestionnaires,studentQuestionnaires,changeQuestionForm,
   assignQuestionnaire,submitQuestionnaire} from './questionnaires.js?v=1';
-import {activityStatus,changeEvent,changePeriod,coachAgenda,controlKinds,dossierActivity,eventTypes,writeEvent} from './agenda.js?v=2';
-import {membershipView,paymentsView,savePayment} from './billing.js?v=1';
+import {activityStatus,changeEvent,changePeriod,coachAgenda,controlKinds,dossierActivity,eventTypes,writeEvent} from './agenda.js?v=comercial1';
+import {paymentsView,savePayment} from './billing.js?v=comercial1';
+import {ars,assignOffer,coachCommerce,manageCommercial,readCommerce,renewalNotice,saveCollection,saveCommercialOffer,
+  selectOffer,studentCommerce} from './commerce.js?v=1';
 import {compareControls,compressPhoto,pendingControls,progressView,reviewControl,saveControl,showControlPhoto} from './progress.js?v=2';
-import {overview,trackingRows} from './overview.js?v=1';
+import {overview,trackingRows} from './overview.js?v=comercial1';
 
 const actionIcons={'new-plan':'add','new-template':'add','plan-duplicate':'copy','plan-view':'templates','plan-print':'download','backup':'backup'};
 const button=(label,action,id='',css='')=>'<button type="button" class="'+css+'" data-action="'+action+'" data-id="'+esc(id)+'">'+
@@ -185,20 +187,23 @@ export async function coachScreen(host,user,coach,feedback){
   const resetTracking=()=>{tracking={};paymentId='';};
   let model, revision=0,lastInvitation;
   const tabs={home:'Resumen',inbox:'Solicitudes',students:'Alumnos',training:'Entrenamiento',nutrition:'Alimentación',
-    supplements:'Suplementación',calendar:'Calendario',progress:'Seguimiento',templates:'Plantillas',notifications:'Notificaciones',backup:'Datos y respaldos'};
+    supplements:'Suplementación',calendar:'Calendario',progress:'Seguimiento',templates:'Plantillas',
+    commerce:'Planes y precios',notifications:'Notificaciones',backup:'Datos y respaldos'};
   const menu=[
     ['Alumnos y actividad',['home','inbox','students','calendar','progress']],
     ['Planificación',['training','nutrition','supplements','templates']],
-    ['Gestión',['notifications','backup']]
+    ['Gestión',['commerce','notifications','backup']]
   ];
   async function refresh(){
-    const [students,inbox,remotePlans,events,notifications,controls,payments,assigned,initialQuestions]=await Promise.all([
+    const [students,inbox,remotePlans,events,notifications,controls,payments,assigned,initialQuestions,offers,collection]=await Promise.all([
       run(db.from('fit_students').select('*').eq('coach_id',user.id).order('name')),
       run(db.rpc('fit_invite_inbox')),trackingRows('fit_plans','*',query=>query.eq('coach_id',user.id)),
       trackingRows('fit_events','*'),notificationsQuery(user),
       trackingRows('fit_checkins','id,student_id,event_id,reviewed_at,recorded_on,photo_positions'),
       trackingRows('fit_payments','*'),trackingRows('fit_assigned_questionnaires','id,student_id,title,assigned_at,submitted_at,reviewed_at'),
-      trackingRows('fit_questionnaires','id,student_id,received_at,reviewed_at')
+      trackingRows('fit_questionnaires','id,student_id,received_at,reviewed_at'),
+      run(db.from('fit_commercial_offers').select('*').eq('coach_id',user.id).order('months').order('created_at')),
+      run(db.from('fit_collection_settings').select('*').eq('coach_id',user.id).maybeSingle())
     ]);
     const owned=new Set(students.map(s=>s.id));
     const own=rows=>rows.filter(row=>owned.has(row.student_id));
@@ -206,7 +211,8 @@ export async function coachScreen(host,user,coach,feedback){
     const remoteEvents=own(events).sort((a,b)=>Date.parse(a.scheduled_at)-Date.parse(b.scheduled_at));
     if(!selected || !students.some(x=>x.id===selected)) selected=students.find(x=>x.status!=='archived')?.id;
     model={students,inbox,remotePlans,remoteEvents,notifications,student:students.find(x=>x.id===selected),controls:own(controls),
-      payments:own(payments).sort((a,b)=>b.due_on.localeCompare(a.due_on)),assigned:own(assigned),initialQuestions:own(initialQuestions)};
+      payments:own(payments).sort((a,b)=>b.due_on.localeCompare(a.due_on)),assigned:own(assigned),initialQuestions:own(initialQuestions),
+      offers,collection};
   }
   const content=()=>host.querySelector('#workspace');
   const invitationResult=(studentId=null)=>{
@@ -250,6 +256,7 @@ export async function coachScreen(host,user,coach,feedback){
         invitationForm()+'<div id="invitationResult">'+invitationResult()+'</div>')+
         pane('Solicitudes',records(inbox,row=>'<article><h3>'+esc(row.email)+'</h3><p>'+esc(stateLabel[row.state] || 'Invitación preparada')+
         ' · '+esc(when(row.expires_at))+'</p>'+(row.student_name?'<p>Expediente de '+esc(row.student_name)+'</p>':'')+
+        (row.commercial_quote?'<p>Plan solicitado · '+esc(row.commercial_quote.name)+' · '+esc(ars(row.commercial_quote.total))+' · Pendiente de pago</p>':'')+
         (row.answers?'<details><summary>Ver cuestionario</summary>'+initialResponses(row.answers)+'</details>':'')+
         '<div class="actions">'+(row.state==='received'?button(row.student_id?'Aceptar y activar portal':'Aceptar y crear expediente','accept',row.id,'primary')+
         (row.phone?link('Confirmar recepción por WhatsApp',whatsapp(row.phone,'Hola. Recibí tu cuestionario de FEDE FIT. Voy a revisarlo.')):''):
@@ -278,7 +285,7 @@ export async function coachScreen(host,user,coach,feedback){
           '<h4>'+esc(title)+'</h4>'+planRecords(plans.filter(row=>row.kind===key),'coach',student)).join('')+'</details>'+
         coachQuestionnaires(student,detail.questions,assigned)+
         progressView(student,detail,{coach:true,...tracking,privateNotes})+
-        paymentsView(student,ownPayments,ownPayments.find(row=>row.id===paymentId))+
+        paymentsView(student,ownPayments,ownPayments.find(row=>row.id===paymentId),assignOffer(student,model.offers))+
         '<details class="tracking-section"><summary>Historial de actividad</summary>'+calendar(activity,detail.checkins)+'</details>'+
         '<h3>Notas privadas del entrenador</h3>'+records(detail.notes,row=>'<p>'+esc(row.body)+'</p>','Sin notas.')+
         wrap('note',area('body','Nueva nota'),'Guardar nota')):'')+'</div>';
@@ -299,6 +306,8 @@ export async function coachScreen(host,user,coach,feedback){
           tracking.selected?trackingRows('fit_checkin_private','*',q=>q.eq('checkin_id',tracking.selected)):[]]);
         body=pane('Seguimiento de '+student.name,progressView(student,detail,{coach:true,...tracking,privateNotes}))+photosSection(student,photos,student.status==='active');
       }
+    }else if(tab==='commerce'){
+      body=coachCommerce(model,host.dataset.permission==='view');
     }else if(tab==='notifications'){
       body=pane('Notificaciones',notices(notifications,true));
     }else{
@@ -347,6 +356,17 @@ export async function coachScreen(host,user,coach,feedback){
         if(plan)printTraining(plan,target.dataset.trainingPdf);return;
       }
       if(!action)return;
+      if(action==='commerce-cancel'){
+        if(!confirm('¿Cancelar esta solicitud pendiente?'))return;
+        target.disabled=true;
+        try{await manageCommercial(id,'cancel');await update('Solicitud cancelada.');}
+        finally{target.disabled=false;}
+        return;
+      }
+      if(action==='commerce-dossier'){
+        selected=id;model.student=model.students.find(row=>row.id===id);tab='students';resetTracking();
+        await draw();content().querySelector('#dossier-payments')?.scrollIntoView({block:'start'});return;
+      }
       if(action==='question-add'||action==='question-remove'){
         changeQuestionForm(target.form,action,target);return;
       }
@@ -360,6 +380,7 @@ export async function coachScreen(host,user,coach,feedback){
       }
       if(action==='nav'){
         tab=id;
+        if(id==='commerce')await refresh();
         if(id==='notifications')model.notifications=await notificationsQuery(user);
         await draw();
         if(matchMedia('(max-width: 850px)').matches)host.querySelector('#coachSection').scrollIntoView();
@@ -459,6 +480,20 @@ export async function coachScreen(host,user,coach,feedback){
     const data=formValues(form),student=model.student,button=event.submitter;
     button.disabled=true;
     try{
+      if(kind==='commerce-offer'||kind==='commerce-collection'){
+        if(kind==='commerce-offer')await saveCommercialOffer(form);
+        else await saveCollection(form,user.id,model.collection);
+        await update(kind==='commerce-offer'?'Plan comercial guardado.':'Datos de cobro guardados.');return;
+      }
+      if(kind==='commerce-assign'||kind==='commerce-payment'){
+        if(kind==='commerce-assign'){
+          if(student?.id!==form.dataset.student)throw new Error('Volvé a abrir el expediente antes de asignar.');
+          await selectOffer(form);
+        }else await manageCommercial(form.dataset.id,form.dataset.mode,form);
+        await update(kind==='commerce-assign'?'Plan asignado. Pendiente de pago.':
+          form.dataset.mode==='confirm'?'Pago confirmado y período registrado.':'Pago y vencimiento actualizados.');
+        content().querySelector('#dossier-payments')?.scrollIntoView({block:'start'});return;
+      }
       if(kind==='assign-questionnaire'){
         if(student?.id!==form.dataset.student)throw new Error('Volvé a abrir el expediente antes de asignar.');
         await assignQuestionnaire(form);
@@ -525,13 +560,14 @@ export async function coachScreen(host,user,coach,feedback){
 }
 
 export async function studentScreen(host,user,feedback){
-  let tab='home',student,detail,notifications,contact,photos=[],assigned=[],openPlan,agendaDate=dateKey(),agendaMode='month',membership,tracking={};
-  const tabs={home:'Hoy',training:'Entrenamiento',nutrition:'Alimentación',supplements:'Suplementación',calendar:'Calendario',progress:'Evolución',questionnaires:'Cuestionarios',notifications:'Avisos'};
+  let tab='home',student,detail,notifications,contact,photos=[],assigned=[],openPlan,agendaDate=dateKey(),agendaMode='month',commerce,tracking={};
+  const tabs={home:'Hoy',training:'Entrenamiento',nutrition:'Alimentación',supplements:'Suplementación',calendar:'Calendario',
+    progress:'Evolución',questionnaires:'Cuestionarios',commerce:'Planes y contratación',notifications:'Avisos'};
   async function read(){
     student=await run(db.from('fit_students').select('*').eq('user_id',user.id).maybeSingle());
     if(!student)return;
-    [detail,notifications,contact,photos,assigned,membership]=await Promise.all([
-      readStudent(student.id),notificationsQuery(user),run(db.rpc('fit_coach_contact')),getPhotos(student),readAssigned(student.id),run(db.rpc('fit_my_membership'))
+    [detail,notifications,contact,photos,assigned,commerce]=await Promise.all([
+      readStudent(student.id),notificationsQuery(user),run(db.rpc('fit_coach_contact')),getPhotos(student),readAssigned(student.id),readCommerce()
     ]);
   }
   function render(){
@@ -541,7 +577,8 @@ export async function studentScreen(host,user,feedback){
     const unread=notifications.filter(row=>!row.read_at).length;
     const checks=upcomingChecks(detail.events);
     const ending=plansEnding(detail.plans);
-    const noticeCount=unread+checks.length+ending.length;
+    const membershipReminder=renewalNotice(commerce);
+    const noticeCount=unread+checks.length+ending.length+Number(!!membershipReminder);
     host.innerHTML='<section class="panel"><h1>'+esc(student.name)+'</h1><p>'+esc(stateLabel[student.status])+'</p>'+
       (contact?.whatsapp?link('Contactar a mi entrenador',whatsapp(contact.whatsapp,'Hola, te contacto desde mi espacio privado de FEDE FIT.')):'')+
       '<nav aria-label="Mi espacio">'+Object.entries(tabs).map(([key,text])=>'<button type="button" data-action="nav" data-id="'+key+'"'+
@@ -556,7 +593,7 @@ export async function studentScreen(host,user,feedback){
       const goal=student.goal||detail.questions.find(row=>row.answers?.goals?.goal)?.answers.goals.goal;
       const next=pendingControls(detail.events).find(e=>Date.parse(e.scheduled_at)>=Date.now());
       body=(goal?pane('Objetivo de entrenamiento','<p>'+esc(goal)+'</p>'):'')+
-        (membership?pane('Plan contratado',membershipView(membership)):'')+
+        studentCommerce(commerce,{overview:true})+
         (next?pane('Próximo control',calendar([next],detail.checkins)+(student.status==='active'?button('Completar control','control-start',next.id):'')):'')+
         pane('Planes vigentes',planRecords(available,'student'))+pane('Próximas actividades',calendar(upcoming,detail.checkins));
     }else if(titleByKind[tab]){
@@ -566,12 +603,15 @@ export async function studentScreen(host,user,feedback){
       body=pane('Calendario',studentAgenda(detail.events.filter(row=>row.status!=='cancelled'),agendaDate,agendaMode,detail.checkins));
     }else if(tab==='questionnaires'){
       body=pane('Cuestionarios',studentQuestionnaires(detail.questions,assigned));
+    }else if(tab==='commerce'){
+      body=studentCommerce(commerce)||pane('Planes y contratación',empty('La contratación no está disponible para este expediente.'));
     }else if(tab==='progress'){
       const enabled=student.allow_checkins && student.status==='active';
       body=pane('Controles y evolución',progressView(student,detail,tracking))+
         photosSection(student,photos,enabled);
     }else{
       body=pane('Notificaciones',notices(notifications))+
+        (membershipReminder?pane('Vencimientos del servicio',membershipReminder):'')+
         (checks.length?pane('Próximos controles',calendar(checks,detail.checkins)):'')+
         (ending.length?pane('Planes próximos a vencer',endingItems(ending)):'');
     }
@@ -587,6 +627,13 @@ export async function studentScreen(host,user,feedback){
         printTraining(row,target.dataset.trainingPdf);return;
       }
       if(action==='nav'){tab=id;openPlan=null;tracking={};await read();render();return;}
+      if(action==='commerce-cancel'){
+        if(!confirm('¿Cancelar tu solicitud de plan?'))return;
+        target.disabled=true;
+        try{await manageCommercial(id,'cancel');await read();render();feedback('Solicitud cancelada.');}
+        finally{target.disabled=false;}
+        return;
+      }
       if(action==='control-photo'){await showControlPhoto(student,id,target.dataset.position,target);return;}
       if(['control-open','control-start','control-close'].includes(action)){
         tracking=action==='control-start'?{chosen:id}:action==='control-open'?{selected:id}:{};
@@ -622,6 +669,9 @@ export async function studentScreen(host,user,feedback){
     event.preventDefault();
     event.submitter.disabled=true;
     try {
+      if(kind==='commerce-select'){
+        await selectOffer(event.target);await read();render();feedback('Solicitud enviada. Revisá los datos de cobro.');return;
+      }
       if(kind==='submit-questionnaire'){
         await submitQuestionnaire(event.target);
         await read();render();feedback('Cuestionario enviado.');return;

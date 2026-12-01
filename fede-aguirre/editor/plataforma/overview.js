@@ -1,6 +1,7 @@
 import {dateKey,db,esc,run,when} from './api.js';
 import {controlKinds} from './agenda.js';
-import {money,paymentStatus} from './billing.js';
+import {money,paymentStatus} from './billing.js?v=comercial1';
+import {commercialPending,dueSoon} from './commerce.js?v=1';
 
 export async function trackingRows(table,columns,filter=query=>query){
   const all=[];
@@ -33,7 +34,8 @@ export function overview(model){
     .concat(model.initialQuestions.filter(q=>!q.reviewed_at).map(q=>({...q,title:'Cuestionario inicial del registro',submitted_at:q.received_at})))
     .sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at));
   const plans=upcomingPlans(model.remotePlans);
-  const pending=model.payments.filter(p=>!p.paid_on);
+  const pending=model.payments.filter(p=>p.offer_snapshot?commercialPending(p):!p.paid_on);
+  const expiry=model.payments.filter(p=>(!p.starts_on||p.starts_on<=today)&&dueSoon({...p,paid:!!p.paid_on,commercial:!!p.offer_snapshot},today));
   const income=model.payments.filter(p=>p.paid_on?.startsWith(month));
   const totals=new Map();
   for(const row of income)totals.set(row.currency,(totals.get(row.currency)||0)+Math.round(Number(row.amount)*100));
@@ -47,7 +49,9 @@ export function overview(model){
       questionnaires.map(q=>item(q.student_id,q.title+' · '+when(q.submitted_at))).concat(intake.length?
         ['<p>'+intake.length+' solicitudes por admitir.</p><button type="button" data-action="nav" data-id="inbox">Abrir solicitudes</button>']:[]))+
     metric('Planes próximos a vencer',plans.length,plans.map(p=>item(p.student_id,p.title+' · '+p.ends_on)))+
-    metric('Pagos pendientes o vencidos',pending.length,pending.map(p=>item(p.student_id,p.plan+' · '+paymentStatus(p)+' · '+p.due_on)))+
+    metric('Contrataciones próximas a vencer',expiry.length,expiry.map(p=>item(p.student_id,p.plan+' · '+p.due_on)))+
+    metric('Pagos pendientes o vencidos',pending.length,pending.map(p=>item(p.student_id,p.plan+' · '+
+      (p.offer_snapshot?'Pendiente de pago':paymentStatus(p)+' · '+p.due_on))))+
     metric('Ingresos registrados este mes',labels.join(' / ')||'0',income.map(p=>item(p.student_id,p.plan+' · '+money(p.amount,p.currency)+' · '+p.paid_on)))+
     '</div>';
 }

@@ -1,6 +1,6 @@
 import {db,run,esc,routes} from './api.js';
-import {authScreen,inviteScreen,invitationToken} from './onboarding.js?v=recuperacion1';
-import {coachScreen,studentScreen} from './spaces.js?v=seguimiento2';
+import {authScreen,inviteScreen,invitationToken} from './onboarding.js?v=comercial1';
+import {coachScreen,studentScreen} from './spaces.js?v=comercial1';
 import {changeTemporary,userManagement} from './usuarios.js';
 
 const app=document.querySelector('#app'), banner=document.querySelector('#status'), logout=document.querySelector('#logout');
@@ -44,7 +44,7 @@ async function draw(){
     if(adminLink)adminLink.hidden=staff?.role!=='admin';
     if(staff?.role==='viewer')app.dataset.permission='view';
   }
-  if(space==='invite'){inviteScreen(app,user,token,feedback);return;}
+  if(space==='invite'){await inviteScreen(app,user,token,feedback);return;}
   if(space==='student'){clear=await studentScreen(app,user,feedback);return;}
   const coach=await run(db.from('fit_coaches').select('user_id,display_name,whatsapp').eq('user_id',user.id).maybeSingle());
   if(!coach){unauthorized();return;}

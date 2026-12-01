@@ -1,6 +1,7 @@
 import {db,run,esc,formValues,routes} from './api.js';
 import {config} from './config.js';
 import {passwordToggle,staffAction} from './usuarios.js';
+import {readCommerce,selectOffer,studentCommerce} from './commerce.js?v=1';
 
 const POST_AUTH='fede-fit-invitation';
 export function invitationToken() {
@@ -102,9 +103,35 @@ function prompt([id,label,type,required]) {
     '<input'+attrs+' type="'+type+'" '+(type==='number'?'min="0" max="350" step=".1"':'maxlength="'+(id==='name'?100:id==='phone'?32:180)+'"')+'>';
   return '<label><span>'+esc(label)+'</span>'+input+'</label>';
 }
-export function inviteScreen(host,user,token,feedback){
+export async function inviteScreen(host,user,token,feedback){
   if(!token){
     host.innerHTML='<section class="panel narrow"><h1>Cuestionario inicial</h1><p>Abrí el enlace individual que recibiste por WhatsApp.</p><a href="'+routes.student.href+'">Ir a mi espacio</a></section>';return;
+  }
+  let commercial=await readCommerce(token);
+  function mountCommerce(){
+    const panel=document.createElement('div');
+    host.append(panel);
+    const render=data=>{panel.innerHTML=studentCommerce(data,{intro:true});};
+    render(commercial);
+    panel.onsubmit=async event=>{
+      if(event.target.dataset.form!=='commerce-select')return;
+      event.preventDefault();
+      const button=event.submitter;
+      button.disabled=true;
+      try{
+        await selectOffer(event.target,token);
+        commercial=await readCommerce(token);
+        render(commercial);
+        feedback('Solicitud enviada. Revisá los datos de cobro.');
+      }catch(error){feedback(error.message,true);}
+      finally{button.disabled=false;}
+    };
+  }
+  function questionnaireReceived(){
+    host.innerHTML='<section class="panel narrow"><h1>Cuestionario recibido</h1><p>Federico puede revisarlo desde su panel.</p><a class="action" href="'+routes.student.href+'">Ir a mi espacio</a></section>';
+  }
+  if(commercial&&sessionStorage.getItem(POST_AUTH+'-received')===token){
+    questionnaireReceived();mountCommerce();return;
   }
   host.innerHTML='<section class="panel narrow"><h1>Tu punto de partida</h1><p class="muted">'+esc(user.email)+'</p><p id="stage" aria-live="polite"></p>'+
     '<form id="questionnaire">'+sections.map(([id,label,prompts],i)=>'<fieldset data-section="'+id+'"'+(i?' hidden':'')+'><legend>'+esc(label)+'</legend>'+
@@ -135,10 +162,12 @@ export function inviteScreen(host,user,token,feedback){
         [...step.querySelectorAll('input:not([type="checkbox"]),textarea,select')].map(input=>[input.name,input.value.trim()])
       )]));
       await run(db.rpc('fit_submit_invite',{p_token:token,p_answers:answers,p_consent:form.elements.consent.checked}));
-      sessionStorage.removeItem(POST_AUTH);
-      host.innerHTML='<section class="panel narrow"><h1>Cuestionario recibido</h1><p>Federico puede revisarlo desde su panel.</p><a class="action" href="'+routes.student.href+'">Ir a mi espacio</a></section>';
+      sessionStorage.setItem(POST_AUTH+'-received',token);
+      questionnaireReceived();
+      mountCommerce();
       feedback('Cuestionario enviado.');
     }catch(error){feedback(error.message,true);}finally{submit.disabled=false;}
   };
   show();
+  mountCommerce();
 }

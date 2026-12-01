@@ -53,7 +53,7 @@ function additions(model,history=false){
       history&&q.submitted_at?q.submitted_at:q.assigned_at,q.reviewed_at?'Revisado':q.submitted_at?'Completado':'Pendiente')),
     ...(history?model.initialQuestions.map(q=>virtual(q.student_id,'Cuestionario inicial del registro','questionnaire',
       q.received_at,q.reviewed_at?'Revisado':'Completado')):[]),
-    ...model.payments.flatMap(p=>[
+    ...model.payments.filter(p=>!p.offer_snapshot||p.paid_on).flatMap(p=>[
       virtual(p.student_id,p.plan,'expiry',at(p.due_on)),
       ...(p.paid_on?[virtual(p.student_id,p.plan,'renewal',at(p.paid_on),'Pago registrado')]:[])
     ]),

@@ -45,8 +45,12 @@ export async function makeBackup(user,model){
   }
   const coach=await run(db.from('fit_coaches').select('display_name,whatsapp').eq('user_id',user.id).single());
   const invitations=await run(db.rpc('fit_invite_inbox'));
+  const [offers,collection]=await Promise.all([
+    allRows('fit_commercial_offers'),run(db.from('fit_collection_settings').select('*').eq('coach_id',user.id).maybeSingle())
+  ]);
   download('fede-fit-respaldo-'+dateKey()+'.json',JSON.stringify({format:'fede-fit-portable-v1',
-    exported_at:new Date().toISOString(), coach, data, invitations, photos}));
+    exported_at:new Date().toISOString(), coach, data:{...data,fit_commercial_offers:offers,
+      fit_collection_settings:collection?[collection]:[]}, invitations, photos}));
 }
 const legacyEventKinds={'Entrenamiento':'training','Control':'checkin','Mediciones':'measurement','Revisión de dieta':'nutrition','Seguimiento':'checkin','Otro':'plan'};
 async function mapExercises(){
