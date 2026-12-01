@@ -435,6 +435,7 @@ function pdfBuildPages(pages,width,height){
 }
 async function pdfExportA4(days=[structuredClone(routine)],renderOnly=false){
   const buttons=[byId('print'),byId('print2')].filter(Boolean);
+  const labels=buttons.map(button=>button.innerHTML);
   buttons.forEach(b=>{b.disabled=true;b.textContent='Generando PDF…';});
   try {
     const sheets=days.flatMap(day=>{
@@ -576,7 +577,7 @@ async function pdfExportA4(days=[structuredClone(routine)],renderOnly=false){
     setTimeout(()=>URL.revokeObjectURL(url),60000);
     toast(`PDF A4 descargado · ${pages.length} ${pages.length===1?'página':'páginas'}.`);
   }catch(e){if(renderOnly)throw e;console.error('Error exportando PDF:',e);toast('No se pudo generar el PDF: '+e.message);}
-  finally{buttons.forEach(b=>{b.disabled=false;b.innerHTML=(window.fitIcon?.('download') || '')+'Descargar PDF A4';});}
+  finally{buttons.forEach((button,index)=>{button.disabled=false;button.innerHTML=labels[index];});}
 }
 function printPoster(){pdfExportA4()}
 byId('print').addEventListener('click',printPoster);byId('print2').addEventListener('click',printPoster);
