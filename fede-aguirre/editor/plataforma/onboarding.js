@@ -76,7 +76,7 @@ function recoveryScreen(host,email,feedback,refresh){
     button.disabled=true;
     try{
       const {error}=await db.auth.resetPasswordForEmail(form.elements.email.value.trim().toLowerCase(),{redirectTo:routes.recovery.href});
-      if(error?.status===0 || error?.name==='AuthRetryableFetchError'){
+      if(error?.status===0){
         feedback('No pudimos conectar. Volvé a intentar en unos minutos.',true);return;
       }
       feedback('Si el correo está registrado, vas a recibir un enlace. Revisá también el correo no deseado.');
