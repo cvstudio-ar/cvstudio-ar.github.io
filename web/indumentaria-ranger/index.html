@@ -1,1 +1,95 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Indumentaria Ranger | Demostración</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#171b16;color:#eee9da;font:16px system-ui}main{padding:36px;text-align:center}small{color:#b3b8a7}</style></head><body><main><small>CVStudio Argentina · Proyecto demostrativo</small><h1>Indumentaria Ranger</h1><p>Demostración en preparación.</p></main></body></html>
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Tienda demostrativa de indumentaria táctica y accesorios textiles Ranger.">
+<meta name="theme-color" content="#181b16">
+<title>Indumentaria Ranger | Tienda demo</title>
+<link rel="icon" href="assets/logo-ranger.webp" type="image/webp">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/data.js" defer></script>
+<script src="assets/shop.js" defer></script>
+</head>
+<body class="shop">
+<a class="skip" href="#principal">Saltar al contenido</a>
+<div class="demo-bar"><span id="demo-banner">DEMO INTERACTIVA</span><i></i> Sin pagos reales <a href="./admin.html">Abrir panel</a></div>
+<header class="header">
+  <div class="wrap header-inner">
+    <a href="./index.html" class="brand" aria-label="Indumentaria Ranger, inicio" data-brand></a>
+    <button class="icon-button mobile-menu" id="menu-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menú" data-icon="menu"></button>
+    <nav id="navigation" aria-label="Navegación principal">
+      <a href="#principal">Inicio</a><a href="#catalogo">Catálogo</a><a href="#preguntas">Preguntas frecuentes</a><a href="#contacto">Contacto</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="search-button" aria-label="Buscar productos" data-icon="search"></button>
+      <button class="icon-button" id="favorites-button" aria-label="Favoritos" data-icon="heart"></button><button class="icon-button" id="account-button" aria-label="Mi cuenta" data-icon="user"></button><button class="icon-button cart-button" id="cart-button" aria-label="Carrito"><span data-icon="bag"></span><span id="cart-count">0</span></button>
+    </div>
+  </div>
+</header>
+<main id="principal">
+  <h1 id="shop-fallback-title" class="sr-only" hidden></h1>
+  <div id="shop-sections">
+  <section id="portada" class="hero" aria-labelledby="hero-title">
+    <img id="hero-image" alt="" fetchpriority="high" width="1680" height="940">
+    <div class="wrap hero-content">
+      <p class="eyebrow" id="hero-kicker"></p>
+      <h1 id="hero-title"></h1>
+      <p id="hero-copy"></p>
+      <a class="button primary" id="hero-button" href="#catalogo">Explorar catálogo</a>
+    </div>
+  </section>
+  <div id="beneficios" class="benefits">
+    <div class="wrap benefit-grid">
+      <div><span data-icon="truck"></span><span><strong>Envíos a todo el país</strong><small>Opciones de entrega simuladas</small></span></div>
+      <div><span data-icon="layers"></span><span><strong>Variedad de talles y colores</strong><small>Según disponibilidad por producto</small></span></div>
+      <div><span data-icon="card"></span><span><strong>Compra de prueba</strong><small>Sin cobros ni datos bancarios</small></span></div>
+    </div>
+  </div>
+  <section id="catalogo" class="wrap catalog" aria-labelledby="catalog-title">
+    <div class="section-head"><div><p class="eyebrow">EQUIPAMIENTO RANGER</p><h2 id="catalog-title">Explorá el catálogo</h2></div><p id="results" role="status"></p></div>
+<div class="catalog-layout"><details class="filter-sidebar" id="sidebar" open><summary>Filtros del catálogo</summary>
+    <div class="filters">
+      <label class="search-field"><span data-icon="search"></span><input id="search" type="search" placeholder="Buscar productos…" aria-label="Buscar productos"></label>
+      <div id="categories" class="categories" role="group" aria-label="Categorías"></div><div class="price-filter"><label>Desde<input id="min-price" type="number" min="0" placeholder="$ 0"></label><label>Hasta<input id="max-price" type="number" min="0" placeholder="Sin límite"></label></div><label class="field-select"><span class="sr-only">Talle</span><select id="size-filter"><option value="">Todos los talles</option></select></label>
+      <label class="field-select"><span class="sr-only">Color</span><select id="color-filter"><option value="">Todos los colores</option></select></label>
+      <label class="check-line"><input type="checkbox" id="in-stock"> Solo con stock</label>
+      <button type="button" class="text-button" id="clear-filters">Limpiar filtros</button>
+    </div></details>
+    <div class="catalog-body">
+      <div class="catalog-toolbar"><div class="collections" id="collections" role="group" aria-label="Colecciones">
+        <button type="button" data-collection="">Todos</button><button type="button" data-collection="featured">Destacados</button><button type="button" data-collection="newItem">Novedades</button><button type="button" data-collection="offer">Ofertas</button>
+      </div><label class="field-select"><span class="sr-only">Orden</span><select id="sort"><option value="">Orden recomendado</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option><option value="name">Nombre A–Z</option></select></label></div>
+      <div class="products" id="products"></div>
+    </div></div>
+  </section>
+  <section id="promocion" class="wrap promo-section"><div><p class="eyebrow">PROMOCIONES</p><h2 id="promo-title"></h2><p id="promo-copy"></p></div><button class="button primary" type="button" id="promo-button"></button></section>
+  <section id="preguntas" class="faq-section" aria-labelledby="faq-title">
+    <div class="wrap faq-layout">
+      <div><p class="eyebrow">ANTES DE COMPRAR</p><h2 id="faq-title">Preguntas frecuentes</h2></div>
+      <div id="faq-list">
+        <details><summary>¿Cómo elijo el talle y el color?</summary><p>Abrí la ficha del producto, elegí un talle y seleccioná un color disponible. La ficha te muestra el stock de esa combinación.</p></details>
+        <details><summary>¿Qué opciones de envío puedo probar?</summary><p>En el carrito podés simular un envío estándar o exprés a domicilio, o elegir retiro sin cargo. Los importes se muestran antes de confirmar.</p></details>
+        <details><summary>¿Se realiza un cobro al confirmar?</summary><p>La compra es una simulación. Podés elegir tarjeta, transferencia o pago al retirar según la modalidad, sin ingresar datos bancarios.</p></details>
+        <details><summary>¿Dónde queda registrado mi pedido?</summary><p>Se guarda en el navegador y aparece en el panel de la demostración cuando se abre desde el mismo sitio y navegador.</p></details>
+      </div>
+    </div>
+  </section>
+</div></main>
+<footer id="contacto">
+  <div class="wrap footer-grid">
+    <div><a href="./index.html" class="brand" aria-label="Indumentaria Ranger, inicio" data-brand></a><p id="footer-copy"></p></div>
+    <div><h2>Contacto y redes</h2><div id="contact-links"></div><details><summary>Políticas comerciales</summary><p id="policy"></p></details></div>
+    <div><h2>Demostración</h2><a href="./admin.html">Panel administrativo</a><p>Desarrollado para CVStudio Argentina</p></div>
+  </div>
+  <div class="wrap footer-bottom"><span>Indumentaria Ranger</span><span>Catálogo y precios ilustrativos</span></div>
+</footer>
+<dialog id="product-dialog" class="product-dialog" aria-labelledby="product-title"><div id="product-content"></div></dialog>
+<dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-title"><div id="cart-content"></div></dialog>
+<dialog id="account-dialog" class="admin-dialog" aria-labelledby="account-title"><div id="account-content"></div></dialog><div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
+
+
+

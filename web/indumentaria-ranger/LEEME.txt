@@ -1,0 +1,39 @@
+INDUMENTARIA RANGER · DEMOSTRACIÓN PARA CVSTUDIO ARGENTINA
+
+Publicación estática
+Extraé el ZIP directamente en la carpeta de destino. index.html y admin.html
+deben quedar al mismo nivel que assets/. No hay compilación ni dependencias de
+servidor. El archivo .nojekyll permite publicar el contenido con GitHub Pages.
+Ambas páginas incluyen noindex, nofollow.
+
+Prueba local
+Usá un servidor HTTP local y abrí index.html y admin.html en el mismo navegador,
+desde la misma dirección. El enlace «Abrir panel» está en la franja superior.
+Las modificaciones, el carrito y los pedidos se guardan en localStorage y se
+sincronizan entre pestañas del mismo origen. En Configuración comercial podés
+restablecer los datos iniciales.
+
+Datos de prueba
+• Cuenta precargada con pedidos: valentina@example.test, PIN 1234.
+• Cupón inicial: RANGER10.
+• Código postal de prueba: 1425 para tarifa base y 3500 con recargo simulado.
+• Todos los pagos, pedidos y usuarios son simulados. Usá datos ficticios.
+• Los canales comerciales se activan al ingresar el WhatsApp, correo o enlaces
+  provistos por el cliente en Personalización web o Configuración comercial.
+
+Contenido
+• Tienda con ocho productos, categorías, colecciones, filtros, fichas con
+  galería, favoritos, carrito, cupones, compra simulada e historial de pedidos.
+• Panel con estadísticas, stock por variante, fotos, categorías, pedidos,
+  clientes, promociones, apariencia de la tienda y configuración comercial.
+• assets/logo-ranger.png es el logo del PDF original con fondo transparente
+  y nitidez ajustada. La tienda carga una versión WebP optimizada.
+• Las imágenes demostrativas se generaron con ImageGen: portada fotográfica de
+  un excursionista en un valle patagónico y fotografías de estudio de ocho
+  prendas, calzado y accesorios. Las imágenes de detalle muestran recortes
+  de las fotografías principales.
+Control de calidad
+Se verificaron escritorio, tablet y móvil emulado en Chromium. Las pruebas
+incluyeron navegación, filtros, fotos, favoritos, carrito, cupones y vigencias,
+cálculo de envíos, pagos de prueba, pedidos, edición y persistencia, sincronización
+entre pestañas, configuración comercial y restauración de los datos originales.
