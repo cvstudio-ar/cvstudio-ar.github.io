@@ -55,8 +55,8 @@ export function studentCommerce(data,{intro=false,overview=false}={}){
   const cards=data.offers.map(row=>{
     const savings=benchmark?Math.round((benchmark.total*row.months-row.total)*100)/100:null;
     const promotion=Number(row.total)<Number(row.list_price);
-    const savingsText=savings>0?'Ahorrás '+ars(savings)+' frente al plan mensual':
-      benchmark&&savings===0&&row.months>1?'Sin ahorro frente al plan mensual':'';
+    const savingsText=row===benchmark?'Precio de referencia mensual':savings>0?
+      'Ahorrás '+ars(savings)+' frente al plan mensual':benchmark?'Sin ahorro frente al plan mensual':'';
     return '<article class="commerce-card"><header><h3>'+esc(row.name)+'</h3><p>'+esc(monthly(row.months))+'</p></header>'+
       '<div class="commerce-price">'+(promotion?'<s>'+esc(ars(row.list_price))+'</s>':'')+'<strong>'+esc(ars(row.total))+'</strong>'+
       '<span>'+esc(ars(Math.round(row.total/row.months*100)/100))+' por mes</span></div>'+

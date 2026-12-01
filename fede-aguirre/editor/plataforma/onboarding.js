@@ -1,7 +1,7 @@
 import {db,run,esc,formValues,routes} from './api.js';
 import {config} from './config.js';
 import {passwordToggle,staffAction} from './usuarios.js';
-import {readCommerce,selectOffer,studentCommerce} from './commerce.js?v=1';
+import {readCommerce,selectOffer,studentCommerce} from './commerce.js?v=2';
 
 const POST_AUTH='fede-fit-invitation';
 export function invitationToken() {

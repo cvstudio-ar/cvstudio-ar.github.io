@@ -1,6 +1,6 @@
 import {db,run,esc,routes} from './api.js';
-import {authScreen,inviteScreen,invitationToken} from './onboarding.js?v=comercial1';
-import {coachScreen,studentScreen} from './spaces.js?v=comercial1';
+import {authScreen,inviteScreen,invitationToken} from './onboarding.js?v=comercial2';
+import {coachScreen,studentScreen} from './spaces.js?v=comercial2';
 import {changeTemporary,userManagement} from './usuarios.js';
 
 const app=document.querySelector('#app'), banner=document.querySelector('#status'), logout=document.querySelector('#logout');

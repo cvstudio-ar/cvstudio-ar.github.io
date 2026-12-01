@@ -4,11 +4,11 @@ import {makeBackup,legacyPicker} from './portability.js?v=comercial1';
 import {initialResponses,readAssigned,coachQuestionnaires,studentQuestionnaires,changeQuestionForm,
   assignQuestionnaire,submitQuestionnaire} from './questionnaires.js?v=1';
 import {activityStatus,changeEvent,changePeriod,coachAgenda,controlKinds,dossierActivity,eventTypes,writeEvent} from './agenda.js?v=comercial1';
-import {paymentsView,savePayment} from './billing.js?v=comercial1';
+import {paymentsView,savePayment} from './billing.js?v=comercial2';
 import {ars,assignOffer,coachCommerce,manageCommercial,readCommerce,renewalNotice,saveCollection,saveCommercialOffer,
-  selectOffer,studentCommerce} from './commerce.js?v=1';
+  selectOffer,studentCommerce} from './commerce.js?v=2';
 import {compareControls,compressPhoto,pendingControls,progressView,reviewControl,saveControl,showControlPhoto} from './progress.js?v=2';
-import {overview,trackingRows} from './overview.js?v=comercial1';
+import {overview,trackingRows} from './overview.js?v=comercial2';
 
 const actionIcons={'new-plan':'add','new-template':'add','plan-duplicate':'copy','plan-view':'templates','plan-print':'download','backup':'backup'};
 const button=(label,action,id='',css='')=>'<button type="button" class="'+css+'" data-action="'+action+'" data-id="'+esc(id)+'">'+

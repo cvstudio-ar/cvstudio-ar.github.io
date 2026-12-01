@@ -1,5 +1,5 @@
 import {dateKey,db,esc,run} from './api.js';
-import {commercialRecord} from './commerce.js?v=1';
+import {commercialRecord} from './commerce.js?v=2';
 
 const terms={monthly:'Mensual',quarterly:'Trimestral',semiannual:'Semestral',custom:'Personalizada'};
 export const paymentStatus=row=>row.paid_on||row.paid?'Pagado':row.due_on<dateKey()?'Vencido':'Pendiente';

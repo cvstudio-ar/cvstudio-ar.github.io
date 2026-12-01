@@ -44,7 +44,8 @@ function processTool(executable,args,dsn,stdout='inherit') {
   });
 }
 function localFile(name) {
-  if(!/^objects\/[a-f0-9-]{36}\/[a-f0-9-]{36}\.(?:jpg|jpeg|png|webp)$/i.test(name))throw new Error('Ruta de objeto inesperada.');
+  if(!/^objects\/[a-f0-9-]{36}\/(?:[a-f0-9-]{36}\.(?:jpg|jpeg|png|webp)|[a-f0-9-]{36}\/(?:frente|dorso|costado|perfil)\.jpg)$/i.test(name))
+    throw new Error('Ruta de objeto inesperada.');
   return path.join(root,...name.split('/'));
 }
 async function backup() {
@@ -105,9 +106,13 @@ async function restore(){
   const dsn=env('FIT_TARGET_DB');
   const countScript=path.join(root,'records.sql');
   const shield=['-c',"do $$ begin if exists(select 1 from auth.users) or exists(select 1 from public.fit_students) then raise exception 'El destino debe estar vacío'; end if; end $$;"];
+  // Commercial backups already contain the coach's catalog, including any hidden or repriced offers.
+  const hasOffers=manifest.migrations.some(file=>file.endsWith('_fit_commercial_plans.sql'));
+  const offerSeed=state=>hasOffers?['-c','alter table public.fit_coaches '+state+' trigger fit_seed_commercial_offers']:[];
   await processTool('psql',['--no-psqlrc','--single-transaction','--set=ON_ERROR_STOP=1',
     ...shield,'-c','alter table public.fit_checkins disable trigger fit_checkin_notification',
-    '--file',countScript,'-c','alter table public.fit_checkins enable trigger fit_checkin_notification'],dsn);
+    ...offerSeed('disable'),'--file',countScript,...offerSeed('enable'),
+    '-c','alter table public.fit_checkins enable trigger fit_checkin_notification'],dsn);
   console.log('Registros restaurados. Si se interrumpe Storage, retomá con restore-files y el mismo respaldo.');
   await restoreFiles(manifest);
 }

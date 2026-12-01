@@ -1,7 +1,7 @@
 import {dateKey,db,esc,run,when} from './api.js';
 import {controlKinds} from './agenda.js';
-import {money,paymentStatus} from './billing.js?v=comercial1';
-import {commercialPending,dueSoon} from './commerce.js?v=1';
+import {money,paymentStatus} from './billing.js?v=comercial2';
+import {commercialPending,dueSoon} from './commerce.js?v=2';
 
 export async function trackingRows(table,columns,filter=query=>query){
   const all=[];
