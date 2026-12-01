@@ -890,6 +890,7 @@
     }
   };
   applyRemotePrices();
+  (async()=>{try{const response=await fetch(paymentWorkerUrl,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'web-commerce-catalog'})});const data=await response.json();const price=Number(data.products?.find(p=>p.product_id==='web-basica')?.effective_price);if(!response.ok||!data.ok||!Number.isFinite(price)||price<=0)throw new Error('Precio web no disponible');document.querySelectorAll('[data-web-start-price]').forEach(el=>el.textContent='Desde '+formatArs(price));}catch(error){document.querySelectorAll('[data-web-start-price]').forEach(el=>el.textContent='Consultar precio');}})();
 
   const renderService = (service) => {
     title.textContent = service.title;
