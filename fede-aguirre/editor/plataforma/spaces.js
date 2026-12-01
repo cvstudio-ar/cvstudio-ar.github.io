@@ -372,6 +372,7 @@ export async function coachScreen(host,user,coach,feedback){
       }
       if(action==='nav'){
         tab=id;
+        if(id==='notifications')model.notifications=await notificationsQuery(user);
         await draw();
         if(matchMedia('(max-width: 850px)').matches)host.querySelector('#coachSection').scrollIntoView();
         else window.scrollTo(0,0);
