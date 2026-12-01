@@ -8,6 +8,8 @@ El [flujo de las dos modalidades](modalidades.md) explica cómo entregar PDF a u
 
 La guía de [alimentación, suplementación y entrega de planes](entrega-y-seguimiento.md) documenta la edición ilustrada, los avisos y la exportación combinada.
 
+La guía de [usuarios y acceso](usuarios.md) documenta el administrador principal, las credenciales temporales y el circuito del entrenador con sus alumnos.
+
 ## Instalación
 
 1. Usá un proyecto Supabase dedicado al cliente. En esta instalación es `kcqiuakeyqqsbjmdkwkd`. Confirmá el plan y los límites del destino antes de crear otro proyecto.

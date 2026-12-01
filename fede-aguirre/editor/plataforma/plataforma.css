@@ -60,6 +60,13 @@
   width: 100%; border: 1px solid #516353; border-radius: .45rem; padding: .55rem; color: var(--ink); background: #0d170f;
 }
 .platform textarea { min-height: 4rem; resize: vertical; }
+.platform .password-field { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .45rem; margin-bottom: .65rem; }
+.platform .management-grid { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(18rem,1fr); gap: 1rem; padding: 1.5rem clamp(.85rem,2vw,2.5rem); align-items: start; }
+.platform .management-grid article { border-inline-start: 3px solid var(--lime); }
+.platform [data-permission="view"] [data-form]:not([data-form="delivery"]),
+.platform [data-permission="view"] :is([data-action="new-plan"],[data-action="new-template"],[data-action="plan-edit"],[data-action="plan-duplicate"],[data-action="plan-suspend"],[data-action="accept"],[data-action="revoke"],[data-action="event-done"],[data-action="event-cancel"],[data-action="photo-delete"],[data-action="mark"]) { display: none !important; }
+@media (max-width: 760px) { .platform .management-grid { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 590px) { .platform-header { flex-wrap: wrap; } }
 .platform fieldset { border: 1px solid var(--line); border-radius: .6rem; margin: .9rem 0; min-width: 0; }
 .platform legend { padding: 0 .35rem; color: var(--lime); }
 .platform .list { list-style: none; padding: 0; }

@@ -43,3 +43,6 @@ file_size_limit = "5MiB"
 
 [functions.fit-activate]
 verify_jwt = false
+
+[functions.fit-staff]
+verify_jwt = false

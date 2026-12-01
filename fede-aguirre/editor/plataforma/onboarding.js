@@ -1,5 +1,6 @@
 import {db,run,esc,formValues,routes} from './api.js';
 import {config} from './config.js';
+import {passwordToggle,staffAction} from './usuarios.js';
 
 const POST_AUTH='fede-fit-invitation';
 export function invitationToken() {
@@ -11,16 +12,20 @@ export function invitationToken() {
   return sessionStorage.getItem(POST_AUTH);
 }
 export function authScreen(host, space, token, feedback, refresh, recovery) {
-  const student=space!=='coach';
-  const heading=recovery?'Elegí una nueva contraseña':space==='invite'?'Ingresá para completar tu cuestionario':student?'Tu espacio de entrenamiento':'Espacio del entrenador';
+  const staff=space==='coach'||space==='admin';
+  const heading=recovery?'Elegí una nueva contraseña':space==='invite'?'Ingresá para completar tu cuestionario':
+    space==='admin'?'Administración de FEDE FIT':staff?'Espacio del entrenador':'Tu espacio de entrenamiento';
   host.innerHTML='<section class="panel narrow"><h1>'+heading+'</h1>'+
-    (!student?'<p>Gestioná alumnos, planes y controles.</p>':'')+
-    '<form id="privateLogin">'+(recovery?'':'<label><span>Correo electrónico</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>')+
-    '<label><span>'+(recovery?'Nueva contraseña':'Contraseña')+'</span><input name="password" type="password" minlength="'+(recovery?'12':'8')+'" maxlength="72" autocomplete="'+(recovery?'new-password':'current-password')+'"></label>'+
+    '<form id="privateLogin">'+(recovery?'':'<label><span>'+(staff?'Usuario o correo electrónico':'Correo electrónico')+
+      '</span><input name="email" type="'+(staff?'text':'email')+'" autocomplete="'+(staff?'username':'email')+'" required maxlength="254"></label>')+
+    '<label for="fitLoginPassword"><span>'+(recovery?'Nueva contraseña':'Contraseña')+'</span></label>'+
+    '<div class="password-field"><input id="fitLoginPassword" name="password" type="password" minlength="'+(recovery?'12':'8')+'" maxlength="72" autocomplete="'+(recovery?'new-password':'current-password')+'">'+
+    '<button type="button" data-password-toggle="fitLoginPassword" aria-controls="fitLoginPassword" aria-pressed="false">Mostrar</button></div>'+
     '<div class="actions"><button class="primary" type="submit" value="'+(recovery?'recover':'login')+'">'+(recovery?'Actualizar contraseña':'Ingresar')+'</button>'+
     (!recovery&&config.emailRecovery?'<button type="button" data-recovery>Recuperar contraseña</button>':'')+
     (space==='invite'&&token&&!recovery?'<button type="submit" value="signup">Crear cuenta</button>':'')+'</div></form>'+
-    (!recovery?'<p class="muted">Para completar una invitación, usá el correo indicado por tu entrenador.</p>':'')+'</section>';
+    (!recovery&&space==='invite'?'<p class="muted">Usá el correo indicado por tu entrenador.</p>':'')+'</section>';
+  passwordToggle(host);
   if(!recovery&&config.emailRecovery)host.querySelector('[data-recovery]').onclick=()=>{
     const email=host.querySelector('[name="email"]').value;
     recoveryScreen(host,space,email,feedback,refresh);
@@ -28,6 +33,7 @@ export function authScreen(host, space, token, feedback, refresh, recovery) {
   host.querySelector('form').addEventListener('submit',async event=>{
     event.preventDefault();
     const form=event.target,values=formValues(form),action=event.submitter.value;
+    event.submitter.disabled=true;
     try {
       if(action!=='recover' && !form.elements.email.reportValidity())return;
       if(!values.password) throw new Error('Ingresá una contraseña.');
@@ -48,9 +54,18 @@ export function authScreen(host, space, token, feedback, refresh, recovery) {
         }
         if(!data?.ok)throw new Error('No se pudo activar la cuenta.');
       }
-      await run(db.auth.signInWithPassword({email:values.email,password:values.password}));
+      const username=values.email.trim().toLowerCase();
+      if(staff&&!username.includes('@')){
+        const session=await staffAction({action:'login',username,password:values.password});
+        await run(db.auth.setSession(session));
+      }else{
+        const {error}=await db.auth.signInWithPassword({email:username,password:values.password});
+        if(error)throw new Error(error.status===429?'Demasiados intentos. Esperá un momento y volvé a intentar.':
+          error.code==='user_banned'?'El acceso está desactivado.':'Usuario o contraseña incorrectos.');
+      }
       await refresh();
     }catch(error){feedback(error.message,true);}
+    finally{event.submitter.disabled=false;}
   });
 }
 function recoveryScreen(host,space,email,feedback,refresh){
