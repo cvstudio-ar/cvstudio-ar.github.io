@@ -75,6 +75,24 @@
 .platform .training-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap: .8rem; }
 .platform .training-grid img { display: block; width: 100%; height: auto; border-radius: .5rem; }
 .platform .training-technique { white-space: pre-line; overflow-wrap: anywhere; }
+.platform .training-combination {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border: 1px solid #60794b;
+  border-inline-start: 3px solid #b7fb2e;
+  border-radius: .55rem;
+  padding: clamp(.6rem, 2vw, .95rem);
+  background: #111a13;
+}
+.platform .training-combination header { border-bottom: 1px solid #3b5033; margin-bottom: .75rem; padding-bottom: .65rem; }
+.platform .training-combination h4 { color: #b7fb2e; margin: 0; overflow-wrap: anywhere; }
+.platform .training-combination .training-grid { grid-template-columns: repeat(auto-fit,minmax(min(11rem,100%),1fr)); }
+.platform .training-combination article { min-width: 0; overflow-wrap: anywhere; }
+.platform .training-combination img { width: min(100%, 15rem); margin: 0 auto .65rem; }
+.platform .training-order { display: inline-block; color: #b7fb2e; font-weight: 800; margin-inline-end: .25rem; }
+.platform .training-parameters { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .6rem 0 0; }
+.platform .training-parameters dt { color: #a8bba5; font-size: .82rem; }
+.platform .training-parameters dd { margin: 0; overflow-wrap: anywhere; }
 .platform .nutrition-plan { --meal-ink: #edf4e7; --meal-soft: #bac9b9; --meal-accent: #b7fb2e; --meal-border: #344635; --meal-panel: #121c15; color: var(--meal-ink); }
 .platform .nutrition-professional { color: var(--meal-soft); }
 .platform .nutrition-plan-day { margin-block: 1.25rem; }

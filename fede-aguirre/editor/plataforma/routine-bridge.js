@@ -19,6 +19,7 @@
       routine={...defaultData(),...data,visualMode:"3d",
         items:data.items.map(({customImage,...item})=>item)};
       if (!routine.items.length) routine.items=[defaultItem()];
+      FitCombineEditor.clear();
       active=0;
       for (const key of ["brand","subbrand","day","group","student","date","accent"]) byId(key).value=routine[key]||"";
       selectRow(0);

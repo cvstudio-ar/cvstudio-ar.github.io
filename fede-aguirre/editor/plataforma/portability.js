@@ -56,7 +56,9 @@ async function legacyPayload(record){
     if(!Array.isArray(data?.items))throw new Error('Una rutina local tiene un formato desconocido.');
     plans.push({kind:'training',title:data.group || 'Rutina local',payload:{days:[{label:'Día '+(data.day || '1'),
       routine:{brand:data.brand || 'FEDE AGUIRRE',group:data.group,day:data.day,modelSex:record.sex,
-        pageLayout:data.pageLayout,items:data.items.map(({id,name,pose,muscle,series,reps,rest,sourceId,technique})=>({id,name,pose,muscle,series,reps,rest,technique,sourceId:sourceId || exercises.get(id) || null}))}}]}});
+        pageLayout:data.pageLayout,combinations:data.combinations,
+        items:data.items.map(({id,name,pose,muscle,series,reps,rest,sourceId,technique,blockId,load,duration,observation})=>
+          ({id,name,pose,muscle,series,reps,rest,technique,blockId,load,duration,observation,sourceId:sourceId || exercises.get(id) || null}))}}]}});
   }
   if(record.meals?.length) plans.push({kind:'nutrition',title:'Comidas importadas',payload:{professional:'',days:
     [{day:'Lunes',meals:record.meals.map(x=>({name:x.name,time:x.time,notes:x.detail,foods:[]}))}]}});

@@ -53,6 +53,31 @@
 .routine-pages span { color: #dce8d8; font-size: .9rem; font-weight: 700; }
 .fit-icon { display: inline-block; width: 1.05em; height: 1.05em; flex: none; vertical-align: -.16em; margin-inline-end: .45em; }
 .routine-pages .fit-icon { margin: 0; }
+#beginCombine { margin-bottom: .6rem; }
+.routine-row { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.routine-row input { accent-color: var(--accent); inline-size: 1rem; block-size: 1rem; flex: none; }
+.routine-row .row-button { min-width: 0; }
+.routine-row .row-button > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+#combineSelection { margin-bottom: .85rem; }
+#combineCount { align-self: center; color: var(--muted); font-size: .82rem; }
+.routine-combo-list, .combination-settings { border: 1px solid #4a5e39; border-radius: .5rem; min-inline-size: 0; margin: 0; padding: .6rem; }
+.routine-combo-list > strong, .combination-settings legend { color: var(--accent); font-size: .85rem; }
+.routine-combo-list .routine-row { margin-top: .35rem; }
+.combination-settings { margin-top: .85rem; }
+.poster-with-combos { gap: 0; }
+.poster-with-combos > .exercise-card, .poster-combo { margin-bottom: 7px; }
+.poster-combo { display: grid; border: 1px solid #819756; border-radius: 7px; overflow: hidden; background: #080d08; }
+.poster-combo > header { padding: 11px 17px; overflow: hidden; }
+.poster-combo > header strong { color: var(--accent); font-size: 20px; }
+.poster-combo p { margin: 3px 0; overflow-wrap: anywhere; font-size: 14px; }
+.poster .compact-exercise { grid-template-columns: 37% 63%; clip-path: none; }
+.poster-combo > .compact-exercise { border: 0; border-top: 1px solid #46583d; }
+.poster .compact-exercise .card-info { padding: 6px 12px; }
+.poster .compact-exercise .card-info h3 { font-size: 17px; }
+.compact-exercise h3 span { display: inline-block; background: var(--accent); color: #0a0e07; padding: 2px 6px; border-radius: 3px; }
+.compact-exercise .card-info p { margin: 3px 0; font-size: 13px; overflow-wrap: anywhere; }
+.compact-values { display: flex; flex-wrap: wrap; gap: 4px 13px; font-size: 13px; }
+.compact-values b { color: var(--accent); }
 @media print {
   .routine-pages { display: none !important; }
   .poster .card-info h3 { min-height: 0 !important; font-size: 13px !important; }

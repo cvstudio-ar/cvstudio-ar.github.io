@@ -1,5 +1,6 @@
 import {db,run,esc,dateKey,home,titleByKind} from './api.js';
 import {foodGroupOptions,mealIcon,nutritionPreview,supplementIcon,supplementsPreview} from './nutricion.js';
+import './routine-blocks.js?v=1';
 
 const weekdays=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 
@@ -78,7 +79,7 @@ export function editPlan(host, initial, students, done, feedback) {
   const form=host.querySelector('form'), editor=form.querySelector('#planFields'), preview=form.querySelector('#planPreview');
   let destination=plan.student_id || '';
   const block=()=>'<section class="training-days" aria-labelledby="routineDaysTitle"><h3 id="routineDaysTitle">Días del plan</h3>'+
-    '<div id="trainingDays"></div></section><iframe class="routine-frame" title="Editor privado de rutina" src="'+home.href+'?rutina-privada=integrada&v=hojas1"></iframe>';
+    '<div id="trainingDays"></div></section><iframe class="routine-frame" title="Editor privado de rutina" src="'+home.href+'?rutina-privada=integrada&v=combinadas1"></iframe>';
   const post=(action,data)=>frame?.contentWindow.postMessage({scope:'fit-private-routine',action,data},location.origin);
   let ready=false, snapshot, working=false;
   const loadDay=()=>{ready=false;post('load',days[activeDay].routine);};
@@ -218,20 +219,42 @@ export function editPlan(host, initial, students, done, feedback) {
   });
   return removeListener;
 }
+function trainingDay(day,index,includeImages){
+  const {blocks,labels,details,blockDetails}=globalThis.FitRoutineBlocks;
+  const model=day.routine.modelSex==='femenino'?'femenino':'masculino';
+  const parameters=rows=>rows.length?'<dl class="training-parameters">'+rows.map(([key,value])=>
+    '<div><dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>':'';
+  const exercise=({item,label},combined)=>{
+    const file=window.FIT_CATALOG_IMAGES?.[item.sourceId]?.[model]?.file;
+    const img=includeImages&&file?'<img loading="lazy" src="'+home.href+'exercise-assets/'+encodeURIComponent(file)+'" alt="'+esc(item.name)+'">':'';
+    const note=String(item.technique??'').trim();
+    const extra=combined?details(item):details(item).slice(3);
+    const params=extra.filter(([,value])=>String(value??'').trim());
+    return '<article>'+img+(combined?'<span class="training-order">'+esc(label)+'</span> ':'')+
+      '<strong>'+esc(item.name)+'</strong>'+
+      (combined?'':'<p>'+esc(item.series || '—')+' series · '+esc(item.reps || '—')+' rep. · '+esc(item.rest || '—')+' descanso</p>')+
+      parameters(params)+
+      (note?'<p class="training-technique"><b>Indicaciones técnicas</b><br>'+esc(note)+'</p>':'')+
+      (item.observation?'<p class="training-technique"><b>Observaciones individuales</b><br>'+esc(item.observation)+'</p>':'')+'</article>';
+  };
+  const cards=blocks(day.routine).map(({settings,entries,number})=>{
+    if(!settings)return exercise(entries[0],false);
+    return '<section class="training-combination"><header><h4>'+number+' · '+esc(labels[settings.kind])+
+      (settings.name?' · '+esc(settings.name):'')+'</h4>'+
+      parameters(blockDetails(settings))+
+      (settings.notes?'<p class="training-technique"><b>Observaciones generales</b><br>'+esc(settings.notes)+'</p>':'')+
+      '</header><div class="training-grid">'+entries.map(entry=>exercise(entry,true)).join('')+'</div></section>';
+  }).join('');
+  return '<section><h3>'+esc(day.label)+'</h3><div class="training-grid">'+cards+
+    '</div><button type="button" data-training-pdf="'+index+'">Descargar día en PDF A4</button></section>';
+}
 export function planPreview(plan, includeImages=false) {
   const data=plan.payload || {};
   let content='';
   if(plan.kind==='training'){
-    const model=day=>day.routine.modelSex==='femenino'?'femenino':'masculino';
     const days=data.days || [];
     content=(days.length>1?'<div class="actions"><button class="primary" type="button" data-training-pdf="all">Descargar rutina completa en PDF A4</button></div>':'')+
-      days.map((day,i)=>'<section><h3>'+esc(day.label)+'</h3><div class="training-grid">'+day.routine.items.map(item=>{
-      const file=window.FIT_CATALOG_IMAGES?.[item.sourceId]?.[model(day)]?.file;
-      const img=includeImages && file?'<img loading="lazy" src="'+home.href+'exercise-assets/'+encodeURIComponent(file)+'" alt="'+esc(item.name)+'">':'';
-      const note=String(item.technique ?? '').trim();
-      return '<article>'+img+'<strong>'+esc(item.name)+'</strong><p>'+esc(item.series || '—')+' series · '+esc(item.reps || '—')+' rep. · '+esc(item.rest || '—')+' descanso</p>'+
-        (note?'<p class="training-technique"><b>Indicaciones técnicas</b><br>'+esc(note)+'</p>':'')+'</article>';
-    }).join('')+'</div><button type="button" data-training-pdf="'+i+'">Descargar día en PDF A4</button></section>').join('');
+      days.map((day,i)=>trainingDay(day,i,includeImages)).join('');
   }else if(plan.kind==='nutrition'){
     content=nutritionPreview(data);
   }else{
@@ -280,7 +303,7 @@ function renderTrainingSheets(days){
     const frame=document.createElement('iframe');
     frame.className='pdf-frame';
     frame.title='Preparación del PDF de entrega';
-    frame.src=home.href+'?rutina-privada=pdf&v=entrega1';
+    frame.src=home.href+'?rutina-privada=pdf&v=combinadas1';
     const finish=()=>{
       clearTimeout(timeout);
       removeEventListener('message',receive);
@@ -305,7 +328,7 @@ export function printTraining(plan,key) {
   const frame=document.createElement('iframe');
   frame.className='pdf-frame';
   frame.title='Exportación de entrenamiento';
-  frame.src=home.href+'?rutina-privada=pdf&v=hojas1';
+  frame.src=home.href+'?rutina-privada=pdf&v=combinadas1';
   const post=(action,data)=>frame.contentWindow.postMessage({scope:'fit-private-routine',action,data},location.origin);
   const close=()=>{removeEventListener('message',receive);frame.remove();clearTimeout(timeout);};
   const timeout=setTimeout(close,120000);

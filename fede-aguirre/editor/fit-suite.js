@@ -116,7 +116,7 @@ function render(){
  if(tab==='inicio'&&$('fitHero')&&PHOTO_FALLBACKS.bench_db)$('fitHero').style.backgroundImage='url("'+PHOTO_FALLBACKS.bench_db+'")';
  if(tab==='biblioteca')$('fitMediaSearch')?.addEventListener('input',e=>{$('fitMediaExercise').innerHTML=exerciseOptions(e.target.value);});
 }
-function applyRoutine(data,id=null){routine={...defaultData(),...clone(data),visualMode:'3d',items:(data.items||[]).slice(0,6)};if(!routine.items.length)routine.items=[defaultItem()];active=0;routineId=id;for(const k of ['brand','subbrand','day','group','student','date','accent'])$(k).value=routine[k]||'';save();setTab('editor');}
+function applyRoutine(data,id=null){routine={...defaultData(),...clone(data),visualMode:'3d'};if(!routine.items?.length)routine.items=[defaultItem()];FitCombineEditor.clear();active=0;routineId=id;for(const k of ['brand','subbrand','day','group','student','date','accent'])$(k).value=routine[k]||'';save();setTab('editor');}
 function assign(){const s=student();if(!s)return notify('Seleccioná un alumno.');routine.student=s.name;routine.modelSex=s.sex||'neutro';$('student').value=s.name;save();FitVisual.refresh();notify('Alumno asignado a la ficha.');}
 function saveRoutine(){const s=student();if(!s)return notify('Creá o seleccioná un alumno primero.');routine.student=s.name;$('student').value=s.name;const prev=s.routines.find(x=>x.id===routineId);if(prev){prev.data=clone(routine);prev.updated=today();}else{routineId=uid();s.routines.push({id:routineId,data:clone(routine),updated:today()});}if(persist()){save();FitVisual.refresh();notify('Rutina guardada para '+s.name);}}
 function sharePlan(s){
