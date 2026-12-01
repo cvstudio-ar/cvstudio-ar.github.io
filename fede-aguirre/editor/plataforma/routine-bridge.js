@@ -14,6 +14,7 @@
     window.parent.postMessage({scope:"fit-private-routine",action,...extra},location.origin);
   }
   const pdfOnly=new URLSearchParams(location.search).get("rutina-privada")==="pdf";
+  let previewScroll;
   addEventListener("message",safeParent(({action,data})=>{
     if (action==="load" && data && Array.isArray(data.items)) {
       routine={...defaultData(),...data,visualMode:"3d",
@@ -23,6 +24,7 @@
       active=0;
       for (const key of ["brand","subbrand","day","group","student","date","accent"]) byId(key).value=routine[key]||"";
       selectRow(0);
+      if(previewScroll)previewScroll.scrollTop=0;
       send("loaded");
     }
     if (action==="read") send("snapshot",{data:currentRoutine()});
@@ -47,6 +49,15 @@
     document.body.classList.add("routine-embedded");
     const fields=editor.querySelector(".editor");
     const workspace=editor.querySelector(".workspace");
+    fields.setAttribute("aria-label","Edición de ejercicios");
+    fields.tabIndex=0;
+    editor.addEventListener("click",()=>send("focus-workbench"));
+    editor.addEventListener("keydown",event=>{
+      if(event.key==="Tab")requestAnimationFrame(()=>send("focus-workbench"));
+    });
+    const status=byId("toast");
+    status.setAttribute("role","status");
+    fields.querySelector(".edit-top").after(status);
     const names=["Portada y datos del día","Ejercicios del día","Editar ejercicio","Herramientas de la hoja"];
     [...fields.querySelectorAll(":scope > h2")].forEach((heading,i)=>{
       const group=document.createElement("details");
@@ -60,21 +71,26 @@
       while(group.nextElementSibling && group.nextElementSibling.tagName!=="H2")group.append(group.nextElementSibling);
       heading.remove();
     });
-    workspace.querySelector(".toolbar span").textContent="Vista previa · Seleccioná una ficha para editarla";
+    const toolbar=workspace.querySelector(".toolbar");
+    toolbar.querySelector("span").textContent="Vista previa A4";
+    byId("print2").textContent="PDF del día";
+    toolbar.insertAdjacentHTML("afterend",FitPreviewControls.controls);
+    const poster=byId("poster");
+    previewScroll=document.createElement("div");
+    previewScroll.className="preview-scroll";
+    previewScroll.tabIndex=0;
+    previewScroll.setAttribute("role","region");
+    previewScroll.setAttribute("aria-label","Hoja A4 de la rutina");
+    poster.before(previewScroll);
+    previewScroll.append(poster);
+    FitPreviewControls.connect(editor,previewScroll,poster,{width:900,height:parseFloat(getComputedStyle(poster).height)});
+    const indicator=byId("pageIndicator");
+    let page;
+    new MutationObserver(()=>{
+      const current=indicator.textContent.match(/\d+/)?.[0];
+      if(current!==page){page=current;previewScroll.scrollTop=0;}
+    }).observe(indicator,{childList:true,characterData:true,subtree:true});
     byId("print").hidden=true;
-    let previous=0;
-    const resize=()=>{
-      if(!workspace.clientWidth)return;
-      const style=getComputedStyle(workspace);
-      const width=workspace.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
-      workspace.style.setProperty("--fit-preview-scale",Math.min(1,width/900));
-      const height=Math.ceil(frameHost.getBoundingClientRect().height)+1;
-      if(height!==previous){previous=height;send("height",{height});}
-    };
-    const observer=new ResizeObserver(resize);
-    observer.observe(frameHost);
-    observer.observe(workspace);
-    resize();
   }
   send("ready");
 })();

@@ -1,6 +1,7 @@
 import {db,run,esc,dateKey,home,titleByKind} from './api.js';
 import {foodGroupOptions,mealIcon,nutritionPreview,supplementIcon,supplementsPreview} from './nutricion.js';
 import './routine-blocks.js?v=1';
+import './preview-controls.js?v=1';
 
 const weekdays=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 
@@ -66,6 +67,15 @@ export function editPlan(host, initial, students, done, feedback) {
   const authStudent=students.find(s=>s.id===plan.student_id);
   let days=payload.days || [], frame, activeDay=0, removeListener=()=>{};
   const training=plan.kind==='training';
+  const actions='<div class="actions plan-save">'+
+    '<button type="submit" value="draft">'+(window.fitIcon?.('save') || '')+'Guardar borrador</button><button type="submit" value="assigned" class="primary">'+(window.fitIcon?.('send') || '')+'Guardar y asignar</button>'+
+    '<button type="button" data-edit="export-preview">'+(window.fitIcon?.('download') || '')+'Descargar PDF A4</button>'+
+    '<button type="button" data-edit="cancel">Volver</button></div>';
+  const dayTools='<section class="training-days" aria-labelledby="routineDaysTitle"><h3 id="routineDaysTitle">Días del plan</h3><div id="trainingDays"></div></section>';
+  const studio=training?'<div id="planFields" class="studio-frame"></div>':
+    '<div class="plan-workbench"><div id="planFields" class="studio-scroll studio-fields" role="region" aria-label="Edición del plan" tabindex="0"></div>'+
+    '<section class="studio-preview" aria-label="Vista previa"><div class="studio-preview-title">Vista previa</div>'+globalThis.FitPreviewControls.controls+
+    '<div class="studio-scroll preview-scroll" role="region" aria-label="Documento del plan" tabindex="0"><div id="planPreview"></div></div></section></div>';
   host.innerHTML='<section class="panel plan-editor'+(training?' plan-editor-training':'')+'"><h2>'+esc(training?'Creador de rutinas':titleByKind[plan.kind])+'</h2><form id="planForm"><div class="grid plan-metadata">'+
     input('title','Título',plan.title,'required maxlength="140"')+
     input('start','Desde',plan.starts_on || dateKey(),'type="date" required')+
@@ -73,18 +83,20 @@ export function editPlan(host, initial, students, done, feedback) {
     (plan.series_id?'<p><strong>Destino</strong><br>'+esc(authStudent?.name || 'Plantilla')+'</p>':
       '<label><span>Alumno o plantilla</span><select name="student"><option value="">Plantilla</option>'+
       students.filter(s=>s.status!=='archived').map(s=>'<option value="'+esc(s.id)+'"'+(s.id===plan.student_id?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>')+
-    '</div><div id="planFields"></div><div id="planPreview"></div><div class="actions plan-save">'+(training?'':'<button type="button" data-edit="preview">Vista previa</button>')+
-    '<button type="submit" value="draft">'+(window.fitIcon?.('save') || '')+'Guardar borrador</button><button type="submit" value="assigned" class="primary">'+(window.fitIcon?.('send') || '')+'Guardar y asignar</button>'+
-    '<button type="button" data-edit="cancel">Volver</button></div></form></section>';
+    '</div>'+(training?dayTools:'')+'<div class="plan-surface">'+actions+studio+'</div></form></section>';
   const form=host.querySelector('form'), editor=form.querySelector('#planFields'), preview=form.querySelector('#planPreview');
+  const surface=form.querySelector('.plan-surface');
+  function keepSurfaceVisible(){
+    const bounds=surface.getBoundingClientRect();
+    if(bounds.height<=innerHeight && (bounds.top<0 || bounds.bottom>innerHeight))
+      surface.scrollIntoView({block:'nearest'});
+  }
   let destination=plan.student_id || '';
-  const block=()=>'<section class="training-days" aria-labelledby="routineDaysTitle"><h3 id="routineDaysTitle">Días del plan</h3>'+
-    '<div id="trainingDays"></div></section><iframe class="routine-frame" title="Editor privado de rutina" src="'+home.href+'?rutina-privada=integrada&v=combinadas1"></iframe>';
   const post=(action,data)=>frame?.contentWindow.postMessage({scope:'fit-private-routine',action,data},location.origin);
   let ready=false, snapshot, working=false;
   const loadDay=()=>{ready=false;post('load',days[activeDay].routine);};
   const dayNav=()=>{
-    editor.querySelector('#trainingDays').innerHTML='<div class="actions day-select">'+days.map((day,i)=>'<button type="button" data-edit="goto-day" data-index="'+i+'"'+(i===activeDay?' aria-current="true"':'')+'>'+esc(day.label)+'</button>').join('')+'</div>'+
+    form.querySelector('#trainingDays').innerHTML='<div class="actions day-select">'+days.map((day,i)=>'<button type="button" data-edit="goto-day" data-index="'+i+'"'+(i===activeDay?' aria-current="true"':'')+'>'+esc(day.label)+'</button>').join('')+'</div>'+
       '<div class="actions day-tools"><button type="button" data-edit="add-day">Agregar día</button><button type="button" data-edit="duplicate-day">Duplicar día</button>'+
       '<button type="button" data-edit="remove-day"'+(days.length===1?' disabled':'')+'>Quitar día</button></div>';
   };
@@ -95,14 +107,13 @@ export function editPlan(host, initial, students, done, feedback) {
   };
   if (plan.kind==='training') {
     if(!days.length) days=[newDay()];
-    editor.innerHTML=block();
+    editor.innerHTML='<iframe class="routine-frame" title="Editor privado de rutina" src="'+home.href+'?rutina-privada=integrada&v=previa1"></iframe>';
     frame=editor.querySelector('iframe');
     const receive=event=>{
       if (event.origin!==location.origin || event.source!==frame.contentWindow || event.data?.scope!=='fit-private-routine') return;
       if(event.data.action==='ready')loadDay();
       if(event.data.action==='loaded')ready=true;
-      if(event.data.action==='height' && Number.isInteger(event.data.height) && event.data.height>=200 && event.data.height<=10000)
-        frame.style.height=event.data.height+'px';
+      if(event.data.action==='focus-workbench')keepSurfaceVisible();
       if(event.data.action==='snapshot' && snapshot) {
         days[activeDay].routine=event.data.data;
         snapshot();
@@ -127,6 +138,11 @@ export function editPlan(host, initial, students, done, feedback) {
     editor.innerHTML=input('professional','Profesional o indicación registrada',payload.professional,'maxlength="160"')+
       '<div class="supplements">'+(payload.items || []).map(supplementFields).join('')+'</div><button type="button" data-edit="add-supplement">Agregar suplemento</button>';
   }
+  const contentPayload=()=>plan.kind==='nutrition'?
+    {...fields(editor,['professional','registration','instructions','hydration']),
+      days:[...editor.querySelectorAll('.nutrition-day')].map((day,i)=>({day:weekdays[i],meals:readMeals(day)}))}:
+    {...fields(editor,['professional']),
+      items:[...editor.querySelectorAll('.supplement')].map(item=>fields(item,['name','amount','unit','time','moment','frequency','duration','state','notes']))};
   const capture=async ()=>{
     if(plan.kind==='training'){
       if(!ready) throw new Error('El editor de rutinas todavía está cargando.');
@@ -137,13 +153,34 @@ export function editPlan(host, initial, students, done, feedback) {
       });
       return {days};
     }
-    if(plan.kind==='nutrition') return {...fields(editor,['professional','registration','instructions','hydration']),
-      days:[...editor.querySelectorAll('.nutrition-day')].map((day,i)=>({day:weekdays[i],meals:readMeals(day)}))};
-    return {...fields(editor,['professional']),
-      items:[...editor.querySelectorAll('.supplement')].map(item=>fields(item,['name','amount','unit','time','moment','frequency','duration','state','notes']))};
+    return contentPayload();
   };
   const draft=()=>({...plan,title:form.elements.title.value.trim(),starts_on:form.elements.start.value,
     ends_on:form.elements.end.value,student_id:form.elements.student?.value ?? plan.student_id});
+  let drawPreview=()=>{};
+  if(preview){
+    const scroll=preview.parentElement;
+    const disconnectZoom=globalThis.FitPreviewControls.connect(form.querySelector('.plan-workbench'),scroll,preview);
+    let paint;
+    drawPreview=()=>{
+      if(paint!==undefined)return;
+      paint=requestAnimationFrame(()=>{
+        paint=undefined;
+        const top=scroll.scrollTop;
+        preview.innerHTML=planPreview({...draft(),payload:contentPayload()});
+        scroll.scrollTop=top;
+      });
+    };
+    form.addEventListener('input',drawPreview);
+    form.addEventListener('change',drawPreview);
+    surface.addEventListener('click',keepSurfaceVisible);
+    surface.addEventListener('keydown',event=>{
+      if(event.key==='Tab')requestAnimationFrame(keepSurfaceVisible);
+    });
+    removeListener=()=>{disconnectZoom();if(paint!==undefined)cancelAnimationFrame(paint);};
+    drawPreview();
+  }
+  const dispose=()=>{removeListener();drawPreview=()=>{};};
   if(training && form.elements.student)form.elements.student.addEventListener('change',async event=>{
     const picker=event.target;
     if(working || !ready){picker.value=destination;return;}
@@ -173,7 +210,7 @@ export function editPlan(host, initial, students, done, feedback) {
       if (mode==='assigned' && plan.kind==='training' && !data.days.every(day=>day.routine.items.length && day.routine.items.every(item=>item.sourceId)))
         throw new Error('Seleccioná un ejercicio del catálogo para cada ficha antes de asignar la rutina.');
       await savePlan(next,data,mode);
-      removeListener();
+      dispose();
       await done(mode==='template'?'Plantilla guardada.':'Plan guardado.');
     } catch(error){feedback(error.message,true);} finally{working=false;button.disabled=false;}
   });
@@ -184,8 +221,13 @@ export function editPlan(host, initial, students, done, feedback) {
     const command=button.dataset.edit;
     const nearest=selector=>button.closest(selector);
     try{
-      if(command==='cancel'){removeListener();await done();return;}
-      if(command==='preview'){preview.innerHTML=planPreview({...draft(),payload:await capture()});return;}
+      if(command==='cancel'){dispose();await done();return;}
+      if(command==='export-preview'){
+        const exportPlan={...draft(),payload:await capture()};
+        if(training)printTraining(exportPlan,'all');
+        else printPlan(exportPlan);
+        return;
+      }
       if(command.endsWith('-day') && plan.kind==='training'){
         await capture();
         if(command==='goto-day') activeDay=Number(button.dataset.index);
@@ -215,9 +257,9 @@ export function editPlan(host, initial, students, done, feedback) {
       if(command==='remove-food') nearest('.food').remove();
       if(command==='add-supplement') editor.querySelector('.supplements').insertAdjacentHTML('beforeend',supplementFields());
       if(command==='remove-supplement') nearest('.supplement').remove();
-    }catch(error){feedback(error.message,true);}finally{working=false;}
+    }catch(error){feedback(error.message,true);}finally{working=false;drawPreview();}
   });
-  return removeListener;
+  return dispose;
 }
 function trainingDay(day,index,includeImages){
   const {blocks,labels,details,blockDetails}=globalThis.FitRoutineBlocks;

@@ -1,5 +1,5 @@
 import {db,run,esc,formValues,dateKey,when,whatsapp,routes,home,stateLabel,titleByKind} from './api.js';
-import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining,printDelivery} from './plans.js?v=combinadas1';
+import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining,printDelivery} from './plans.js?v=previa1';
 import {makeBackup,legacyPicker} from './portability.js?v=cuestionarios1';
 import {initialResponses,readAssigned,coachQuestionnaires,studentQuestionnaires,changeQuestionForm,
   assignQuestionnaire,submitQuestionnaire} from './questionnaires.js?v=1';
