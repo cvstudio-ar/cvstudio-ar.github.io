@@ -123,3 +123,6 @@
     .routine-embedded .preview-scroll { padding: .3rem; }
   }
 }
+@media print {
+  .routine-embedded .preview-zoom { display: none !important; }
+}
