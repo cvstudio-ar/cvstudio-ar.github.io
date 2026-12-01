@@ -162,7 +162,7 @@ const eventForm=()=>wrap('schedule','<div class="grid">'+field('title','Activida
   label('Recurrencia','<select name="pattern">'+[['once','Una vez'],['weekly','Semanal'],['fortnightly','Quincenal'],['monthly','Mensual']].map(([k,v])=>option(k,v)).join('')+'</select>')+
   field('count','Cantidad de fechas','number','min="1" max="24" value="1" required')+'</div>'+
   '<label><input type="checkbox" name="reminder"> Mostrar como recordatorio interno</label>'+area('notes','Observaciones'),'Agendar');
-function agendaCalendar(rows,month) {
+function agendaCalendar(rows,month,selectedDay='') {
   const first=new Date(month+'-01T12:00:00Z'),year=first.getUTCFullYear(),m=first.getUTCMonth();
   const name=new Intl.DateTimeFormat('es-AR',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
   const offset=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(year,m+1,0)).getUTCDate();
@@ -173,8 +173,34 @@ function agendaCalendar(rows,month) {
     Array.from({length:offset},()=>'<span></span>').join('')+
     Array.from({length:days},(_,i)=>{
       const id=month+'-'+String(i+1).padStart(2,'0');
-      return '<button class="fit-day" type="button" data-action="agenda-day" data-id="'+id+'" aria-label="'+id+'"><b>'+(i+1)+'</b>'+(events.has(id)?'<span>'+events.get(id)+'</span>':'')+'</button>';
+      return '<button class="fit-day" type="button" data-action="agenda-day" data-id="'+id+'" aria-label="'+id+'"'+(selectedDay===id?' aria-current="date"':'')+'><b>'+(i+1)+'</b>'+(events.has(id)?'<span>'+events.get(id)+'</span>':'')+'</button>';
     }).join('')+'</div>';
+}
+
+function studentAgenda(rows,selected,mode){
+  const pivot=new Date(selected+'T12:00:00Z');
+  const start=new Date(pivot);
+  const end=new Date(pivot);
+  if(mode==='week'){
+    start.setUTCDate(start.getUTCDate()-(start.getUTCDay()+6)%7);
+    end.setTime(start.getTime());
+    end.setUTCDate(end.getUTCDate()+6);
+  }
+  const first=start.toISOString().slice(0,10),last=end.toISOString().slice(0,10);
+  const month=selected.slice(0,7);
+  const visible=rows.filter(row=>{
+    const date=dateKey(new Date(row.scheduled_at));
+    return mode==='month'?date.startsWith(month):date>=first&&date<=last;
+  });
+  const dateLabel=new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeZone:'UTC'});
+  const period=mode==='week'?dateLabel.formatRange(start,end):dateLabel.format(pivot);
+  const modes=[['day','Día'],['week','Semana'],['month','Mes']];
+  const controls='<div class="actions" aria-label="Vista del calendario">'+modes.map(([id,label])=>
+    '<button type="button" data-action="agenda-mode" data-id="'+id+'" aria-pressed="'+(mode===id)+'">'+label+'</button>').join('')+'</div>';
+  const navigation=mode==='month'?agendaCalendar(rows,month,selected):
+    '<div class="fit-cal-head"><button type="button" data-action="agenda-move" data-id="-1" aria-label="Período anterior">‹</button>'+
+    '<h3>'+esc(period)+'</h3><button type="button" data-action="agenda-move" data-id="1" aria-label="Período siguiente">›</button></div>';
+  return controls+navigation+calendar(visible,null,false);
 }
 function planRecords(rows, mode, student){
   const upcoming=currentPlans(rows).map(row=>row.id);
@@ -448,7 +474,7 @@ export async function coachScreen(host,user,coach,feedback){
 }
 
 export async function studentScreen(host,user,feedback){
-  let tab='home',student,detail,notifications,contact,photos=[],openPlan,month=dateKey().slice(0,7),selectedDay='';
+  let tab='home',student,detail,notifications,contact,photos=[],openPlan,agendaDate=dateKey(),agendaMode='month';
   const tabs={home:'Hoy',training:'Entrenamiento',nutrition:'Alimentación',supplements:'Suplementación',calendar:'Calendario',progress:'Evolución',notifications:'Avisos'};
   async function read(){
     student=await run(db.from('fit_students').select('*').eq('user_id',user.id).maybeSingle());
@@ -474,13 +500,14 @@ export async function studentScreen(host,user,feedback){
     if(entry){body=button('Volver','back')+planView(entry,detail.plans,student,false);}
     else if(tab==='home'){
       const upcoming=detail.events.filter(row=>row.status==='pending' && new Date(row.scheduled_at)>new Date()).slice(0,4);
-      body=pane('Planes vigentes',planRecords(available,'student'))+pane('Próximas actividades',calendar(upcoming,null,false));
+      const goal=detail.questions.find(row=>row.answers?.goals?.goal)?.answers.goals.goal;
+      body=(goal?pane('Objetivo de entrenamiento','<p>'+esc(goal)+'</p>'):'')+
+        pane('Planes vigentes',planRecords(available,'student'))+pane('Próximas actividades',calendar(upcoming,null,false));
     }else if(titleByKind[tab]){
       body=pane(titleByKind[tab],'<h3>Vigentes</h3>'+planRecords(available.filter(row=>row.kind===tab),'student')+
         '<h3>Historial</h3>'+records(detail.plans.filter(row=>row.kind===tab),row=>'<article>'+esc(row.title+' · v'+row.revision)+' '+button('Abrir','plan-view',row.id)+'</article>','Sin versiones anteriores.'));
     }else if(tab==='calendar'){
-      const rows=detail.events.filter(row=>selectedDay?dateKey(new Date(row.scheduled_at))===selectedDay:dateKey(new Date(row.scheduled_at)).startsWith(month));
-      body=pane('Calendario',agendaCalendar(detail.events,month)+calendar(rows,null,false));
+      body=pane('Calendario',studentAgenda(detail.events,agendaDate,agendaMode));
     }else if(tab==='progress'){
       const enabled=student.allow_checkins && student.status==='active';
       body=pane('Controles y evolución',(enabled?checkinForm():empty('El registro de controles se habilita desde tu expediente.'))+stats(detail.checkins))+
@@ -501,7 +528,7 @@ export async function studentScreen(host,user,feedback){
         const row=detail.plans.find(plan=>plan.id===openPlan);
         printTraining(row,target.dataset.trainingPdf);return;
       }
-      if(action==='nav'){tab=id;openPlan=null;if(tab==='notifications')await read();render();return;}
+      if(action==='nav'){tab=id;openPlan=null;await read();render();return;}
       if(action==='back'){openPlan=null;render();return;}
       if(action==='plan-view'){openPlan=id;render();return;}
       if(action==='plan-print'){
@@ -511,10 +538,17 @@ export async function studentScreen(host,user,feedback){
       if(action==='mark'){
         await run(db.from('fit_notifications').update({read_at:new Date().toISOString()}).eq('id',id));await read();render();return;
       }
-      if(action==='agenda-day'){selectedDay=id;render();return;}
+      if(action==='agenda-day'){agendaDate=id;agendaMode='day';render();return;}
+      if(action==='agenda-mode'){agendaMode=id;render();return;}
+      if(action==='agenda-move'){
+        const next=new Date(agendaDate+'T12:00:00Z');
+        next.setUTCDate(next.getUTCDate()+Number(id)*(agendaMode==='week'?7:1));
+        agendaDate=next.toISOString().slice(0,10);render();return;
+      }
       if(action==='month-prev'||action==='month-next'){
-        const next=new Date(month+'-01T12:00:00Z');next.setUTCMonth(next.getUTCMonth()+(action==='month-next'?1:-1));month=next.toISOString().slice(0,7);
-        selectedDay='';render();return;
+        const next=new Date(agendaDate.slice(0,7)+'-01T12:00:00Z');
+        next.setUTCMonth(next.getUTCMonth()+(action==='month-next'?1:-1));
+        agendaDate=next.toISOString().slice(0,10);render();return;
       }
       if(action==='photo'||action==='photo-delete')if(await photoAction(student,action,id,target)){await read();render();}
     }catch(error){feedback(error.message,true);}

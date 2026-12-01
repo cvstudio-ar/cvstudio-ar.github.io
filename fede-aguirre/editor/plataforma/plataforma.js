@@ -1,13 +1,13 @@
 import {db,run,esc,routes} from './api.js';
-import {authScreen,inviteScreen,invitationToken} from './onboarding.js?v=usuarios1';
-import {coachScreen,studentScreen} from './spaces.js?v=auditoria1';
+import {authScreen,inviteScreen,invitationToken} from './onboarding.js?v=recuperacion1';
+import {coachScreen,studentScreen} from './spaces.js?v=agenda1';
 import {changeTemporary,userManagement} from './usuarios.js';
 
 const app=document.querySelector('#app'), banner=document.querySelector('#status'), logout=document.querySelector('#logout');
 const space=document.documentElement.dataset.space;
 const adminLink=document.querySelector('#staffManagement');
 if(space==='coach' && window.fitIcon)logout.insertAdjacentHTML('afterbegin',window.fitIcon('logout'));
-let clear=()=>{}, rendering=Promise.resolve(), authUser, recovery=false;
+let clear=()=>{}, rendering=Promise.resolve(), authUser;
 
 function feedback(message,error=false){
   banner.hidden=false;
@@ -24,9 +24,9 @@ async function draw(){
   logout.hidden=!session;
   if(adminLink)adminLink.hidden=true;
   app.removeAttribute('data-permission');
-  if(!session || recovery){
+  if(!session){
     authUser=null;
-    authScreen(app,space,token,feedback,refresh,recovery);
+    authScreen(app,space,token,feedback,refresh);
     return;
   }
   const {user}=await run(db.auth.getUser());
@@ -50,8 +50,7 @@ async function draw(){
   if(!coach){unauthorized();return;}
   clear=await coachScreen(app,user,coach,feedback);
 }
-function refresh(endRecovery=false){
-  if(endRecovery)recovery=false;
+function refresh(){
   rendering=rendering.then(draw).catch(error=>{
     feedback(error.message,true);
     app.innerHTML='<section class="panel narrow"><h1>No pudimos cargar el espacio</h1><button type="button" id="retry">Reintentar</button></section>';
@@ -60,11 +59,10 @@ function refresh(endRecovery=false){
   return rendering;
 }
 logout.onclick=async()=>{
-  try{await run(db.auth.signOut());banner.hidden=true;await refresh(true);}
+  try{await run(db.auth.signOut());banner.hidden=true;await refresh();}
   catch(error){feedback(error.message,true);}
 };
 db.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY'){recovery=true;setTimeout(()=>refresh(),0);}
   if(event==='SIGNED_OUT'&&authUser)setTimeout(()=>refresh(),0);
 });
 await refresh();

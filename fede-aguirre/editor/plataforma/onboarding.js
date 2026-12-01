@@ -11,39 +11,32 @@ export function invitationToken() {
   }
   return sessionStorage.getItem(POST_AUTH);
 }
-export function authScreen(host, space, token, feedback, refresh, recovery) {
+export function authScreen(host, space, token, feedback, refresh) {
   const staff=space==='coach'||space==='admin';
-  const heading=recovery?'Elegí una nueva contraseña':space==='invite'?'Ingresá para completar tu cuestionario':
+  const heading=space==='invite'?'Ingresá para completar tu cuestionario':
     space==='admin'?'Administración de FEDE FIT':staff?'Espacio del entrenador':'Tu espacio de entrenamiento';
   host.innerHTML='<section class="panel narrow"><h1>'+heading+'</h1>'+
-    '<form id="privateLogin">'+(recovery?'':'<label><span>'+(staff?'Usuario o correo electrónico':'Correo electrónico')+
-      '</span><input name="email" type="'+(staff?'text':'email')+'" autocomplete="'+(staff?'username':'email')+'" required maxlength="254"></label>')+
-    '<label for="fitLoginPassword"><span>'+(recovery?'Nueva contraseña':'Contraseña')+'</span></label>'+
-    '<div class="password-field"><input id="fitLoginPassword" name="password" type="password" minlength="'+(recovery?'12':'8')+'" maxlength="72" autocomplete="'+(recovery?'new-password':'current-password')+'">'+
+    '<form id="privateLogin"><label><span>'+(staff?'Usuario o correo electrónico':'Correo electrónico')+
+      '</span><input name="email" type="'+(staff?'text':'email')+'" autocomplete="'+(staff?'username':'email')+'" required maxlength="254"></label>'+
+    '<label for="fitLoginPassword"><span>Contraseña</span></label>'+
+    '<div class="password-field"><input id="fitLoginPassword" name="password" type="password" minlength="8" maxlength="72" autocomplete="current-password">'+
     '<button type="button" data-password-toggle="fitLoginPassword" aria-controls="fitLoginPassword" aria-pressed="false">Mostrar</button></div>'+
-    '<div class="actions"><button class="primary" type="submit" value="'+(recovery?'recover':'login')+'">'+(recovery?'Actualizar contraseña':'Ingresar')+'</button>'+
-    (!recovery&&config.emailRecovery?'<button type="button" data-recovery>Recuperar contraseña</button>':'')+
-    (space==='invite'&&token&&!recovery?'<button type="submit" value="signup">Crear cuenta</button>':'')+'</div></form>'+
-    (!recovery&&space==='invite'?'<p class="muted">Usá el correo indicado por tu entrenador.</p>':'')+'</section>';
+    '<div class="actions"><button class="primary" type="submit" value="login">Ingresar</button>'+
+    (config.emailRecovery?'<button type="button" data-recovery>Olvidé mi contraseña</button>':'')+
+    (space==='invite'&&token?'<button type="submit" value="signup">Crear cuenta</button>':'')+'</div></form>'+
+    (space==='invite'?'<p class="muted">Usá el correo indicado por tu entrenador.</p>':'')+'</section>';
   passwordToggle(host);
-  if(!recovery&&config.emailRecovery)host.querySelector('[data-recovery]').onclick=()=>{
+  if(config.emailRecovery)host.querySelector('[data-recovery]').onclick=()=>{
     const email=host.querySelector('[name="email"]').value;
-    recoveryScreen(host,space,email,feedback,refresh);
+    recoveryScreen(host,email,feedback,refresh);
   };
   host.querySelector('form').addEventListener('submit',async event=>{
     event.preventDefault();
     const form=event.target,values=formValues(form),action=event.submitter.value;
     event.submitter.disabled=true;
     try {
-      if(action!=='recover' && !form.elements.email.reportValidity())return;
+      if(!form.elements.email.reportValidity())return;
       if(!values.password) throw new Error('Ingresá una contraseña.');
-      if(action==='recover'){
-        if(Array.from(values.password).length<12 || new TextEncoder().encode(values.password).length>72)
-          throw new Error('Elegí una contraseña de al menos 12 caracteres y hasta 72 bytes.');
-        await run(db.auth.updateUser({password:values.password}));
-        await run(db.auth.signOut({scope:'global'}));
-        feedback('Contraseña actualizada. Ingresá con la nueva contraseña.');await refresh(true);return;
-      }
       if(action==='signup'){
         if(values.password.length<12)throw new Error('Elegí una contraseña de al menos 12 caracteres.');
         const {data,error}=await db.functions.invoke('fit-activate',{body:{token,email:values.email,password:values.password}});
@@ -68,34 +61,27 @@ export function authScreen(host, space, token, feedback, refresh, recovery) {
     finally{event.submitter.disabled=false;}
   });
 }
-function recoveryScreen(host,space,email,feedback,refresh){
-  const redirect=space==='coach'?routes.coach:space==='invite'?routes.invite:routes.student;
+function recoveryScreen(host,email,feedback,refresh){
   host.innerHTML='<section class="panel narrow"><h1>Recuperar contraseña</h1>'+
     '<form id="privateRecovery"><label><span>Correo electrónico</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>'+
-    '<label><span>Código de recuperación</span><input name="code" type="text" autocomplete="one-time-code" inputmode="numeric" maxlength="10" pattern="[0-9]{6,10}"></label>'+
-    '<div class="actions"><button class="primary" type="submit" value="verify">Verificar código</button>'+
-    '<button type="submit" value="request" formnovalidate>Enviar código</button><button type="button" data-back>Volver al ingreso</button></div></form></section>';
+    '<div class="actions"><button class="primary" type="submit">Enviar enlace</button>'+
+    '<button type="button" data-back>Volver al ingreso</button></div></form></section>';
   const form=host.querySelector('form');
-  form.elements.email.value=email;
+  if(email.includes('@'))form.elements.email.value=email;
   form.querySelector('[data-back]').onclick=()=>refresh();
   form.onsubmit=async event=>{
     event.preventDefault();
     if(!form.elements.email.reportValidity())return;
-    const button=event.submitter, data=formValues(form);
-    const address=data.email.trim().toLowerCase();
-    for(const control of form.querySelectorAll('button'))control.disabled=true;
+    const button=event.submitter;
+    button.disabled=true;
     try{
-      if(button.value==='request'){
-        await db.auth.resetPasswordForEmail(address,{redirectTo:redirect.href});
-        feedback('Si el correo está registrado, vas a recibir un código. Revisá también la carpeta de correo no deseado.');
-        form.elements.code.focus();
-        return;
+      const {error}=await db.auth.resetPasswordForEmail(form.elements.email.value.trim().toLowerCase(),{redirectTo:routes.recovery.href});
+      if(error?.status===0 || error?.name==='AuthRetryableFetchError'){
+        feedback('No pudimos conectar. Volvé a intentar en unos minutos.',true);return;
       }
-      if(!/^[0-9]{6,10}$/.test(data.code))throw new Error('Ingresá el código que recibiste por correo.');
-      const {data:verified,error}=await db.auth.verifyOtp({type:'recovery',email:address,token:data.code});
-      if(error || !verified.session)throw new Error('El código es inválido o venció. Pedí uno nuevo e intentá otra vez.');
-    }catch(error){feedback(error.message,true);}
-    finally{for(const control of form.querySelectorAll('button'))control.disabled=false;}
+      feedback('Si el correo está registrado, vas a recibir un enlace. Revisá también el correo no deseado.');
+    }catch{feedback('No pudimos conectar. Volvé a intentar en unos minutos.',true);}
+    finally{button.disabled=false;}
   };
 }
 const sections=[

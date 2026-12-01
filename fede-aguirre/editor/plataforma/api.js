@@ -27,7 +27,8 @@ export const home = new URL('../', import.meta.url);
 export const routes = {
   coach: new URL('entrenador/', import.meta.url),
   student: new URL('alumno/', import.meta.url),
-  invite: new URL('invitacion/', import.meta.url)
+  invite: new URL('invitacion/', import.meta.url),
+  recovery: new URL('recuperar/', import.meta.url)
 };
 export function dateKey(date = new Date()) {
   return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Argentina/Buenos_Aires'}).format(date);

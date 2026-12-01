@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Recuperar contraseña | FEDE AGUIRRE FIT</title>
+<link rel="stylesheet" href="../plataforma.css?v=usuarios1">
+<script defer src="../vendor/supabase-2.119.2.js"></script>
+<script type="module" src="recuperar.js?v=1"></script>
+</head>
+<body class="platform">
+<header class="platform-header">
+  <img src="../marca-transparente.svg" alt="" width="60" height="52">
+  <div><strong>FEDE AGUIRRE FIT</strong><span>Recuperación de acceso</span></div>
+</header>
+<div id="status" class="platform-status" role="status" aria-live="polite" hidden></div>
+<main>
+  <section class="panel narrow">
+    <h1 id="recovery-title" tabindex="-1">Elegí una nueva contraseña</h1>
+    <form id="recovery-form" hidden>
+      <p>Usá al menos 12 caracteres.</p>
+      <label for="new-password">Nueva contraseña</label>
+      <div class="password-field">
+        <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required>
+        <button type="button" data-password-toggle="new-password" aria-controls="new-password" aria-pressed="false">Mostrar</button>
+      </div>
+      <label for="confirmation">Repetí la contraseña</label>
+      <div class="password-field">
+        <input id="confirmation" name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" required>
+        <button type="button" data-password-toggle="confirmation" aria-controls="confirmation" aria-pressed="false">Mostrar</button>
+      </div>
+      <p><button type="submit" class="primary">Guardar contraseña</button></p>
+    </form>
+    <div class="actions"><a href="../../">Ingreso del entrenador</a><a href="../alumno/">Ingreso del alumno</a></div>
+  </section>
+</main>
+<noscript>Activá JavaScript para cambiar tu contraseña.</noscript>
+</body>
+</html>
