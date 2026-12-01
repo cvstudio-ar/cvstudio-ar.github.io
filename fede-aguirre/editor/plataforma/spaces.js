@@ -3,9 +3,9 @@ import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTrainin
 import {makeBackup,legacyPicker} from './portability.js?v=seguimiento1';
 import {initialResponses,readAssigned,coachQuestionnaires,studentQuestionnaires,changeQuestionForm,
   assignQuestionnaire,submitQuestionnaire} from './questionnaires.js?v=1';
-import {activityStatus,changeEvent,changePeriod,coachAgenda,controlKinds,dossierActivity,eventTypes,writeEvent} from './agenda.js?v=1';
+import {activityStatus,changeEvent,changePeriod,coachAgenda,controlKinds,dossierActivity,eventTypes,writeEvent} from './agenda.js?v=2';
 import {membershipView,paymentsView,savePayment} from './billing.js?v=1';
-import {compareControls,compressPhoto,pendingControls,progressView,reviewControl,saveControl,showControlPhoto} from './progress.js?v=1';
+import {compareControls,compressPhoto,pendingControls,progressView,reviewControl,saveControl,showControlPhoto} from './progress.js?v=2';
 import {overview,trackingRows} from './overview.js?v=1';
 
 const actionIcons={'new-plan':'add','new-template':'add','plan-duplicate':'copy','plan-view':'templates','plan-print':'download','backup':'backup'};
@@ -485,8 +485,9 @@ export async function coachScreen(host,user,coach,feedback){
       }
       if(kind==='tracking-compare'){
         const target=form.parentElement.querySelector('[data-comparison]');
-        const detail=await readStudent(student.id);
-        const dispose=await compareControls(form,student,detail.checkins,target,printTracking);
+        const [detail,privateNotes]=await Promise.all([readStudent(student.id),
+          trackingRows('fit_checkin_private','*',q=>q.in('checkin_id',[data.before,data.after]))]);
+        const dispose=await compareControls(form,student,detail.checkins,target,printTracking,privateNotes);
         if(target.isConnected){comparison();comparison=dispose;}else dispose();
         return;
       }

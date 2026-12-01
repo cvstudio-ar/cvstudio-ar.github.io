@@ -181,7 +181,7 @@ export async function showControlPhoto(student,record,position,target){
   image.src=url;
   target.closest('figure').querySelector('.photo-preview').replaceChildren(image);
 }
-export async function compareControls(form,student,records,target,print){
+export async function compareControls(form,student,records,target,print,privateNotes=[]){
   const {before,after}=Object.fromEntries(new FormData(form));
   if(before===after)throw new Error('Elegí dos controles de fechas distintas.');
   const selected=[before,after].map(id=>records.find(row=>row.id===id));
@@ -198,17 +198,18 @@ export async function compareControls(form,student,records,target,print){
       const url=URL.createObjectURL(blob);urls.push(url);assets.set(path,url);
     }
     await Promise.all(urls.map(url=>{const image=new Image();image.src=url;return image.decode();}));
-    const summary='<h2>Comparativa de evolución</h2><p>'+esc(student.name)+'</p><div class="tracking-pair">'+selected.map(row=>
+    const summary=(includePrivate=false)=>'<h2>Comparativa de evolución</h2><p>'+esc(student.name)+'</p><div class="tracking-pair">'+selected.map(row=>
       '<article><h3>'+esc(row.recorded_on)+'</h3><p>Peso '+esc(qty(row.weight,'kg'))+'</p><p>'+esc(measures(row))+'</p>'+
-      notes('Observación compartida por el entrenador',row.shared_feedback)+'</article>').join('')+'</div>';
+      notes('Observación compartida por el entrenador',row.shared_feedback)+
+      (includePrivate?notes('Observación privada del entrenador',privateNotes.find(x=>x.checkin_id===row.id)?.note):'')+'</article>').join('')+'</div>';
     const photos=Object.entries(positions).map(([key,[label]])=>'<section class="tracking-comparison-position"><h3>'+label+
       '</h3><div class="tracking-pair">'+selected.map(row=>{
         const url=assets.get(row.id+'/'+key);
         return '<figure>'+(url?'<img src="'+url+'" alt="'+label+' del '+esc(row.recorded_on)+'">':'<p>Sin foto registrada</p>')+
           '<figcaption>'+esc(row.recorded_on)+'</figcaption></figure>';
       }).join('')+'</div></section>').join('');
-    target.innerHTML='<div class="tracking-comparison">'+summary+photos+'<button type="button" data-comparison-print>Descargar comparativa en PDF A4</button></div>';
-    target.querySelector('[data-comparison-print]').onclick=()=>print('Comparativa de evolución','<div class="tracking-comparison">'+summary+photos+'</div>');
+    target.innerHTML='<div class="tracking-comparison">'+summary(true)+photos+'<button type="button" data-comparison-print>Descargar comparativa en PDF A4</button></div>';
+    target.querySelector('[data-comparison-print]').onclick=()=>print('Comparativa de evolución','<div class="tracking-comparison">'+summary()+photos+'</div>');
     return ()=>urls.forEach(url=>URL.revokeObjectURL(url));
   }catch(error){urls.forEach(url=>URL.revokeObjectURL(url));throw error;}
 }

@@ -120,7 +120,7 @@ export function coachAgenda(model,state){
     const check=checks.get(e.id);
     return '<article class="agenda-activity" data-kind="'+esc(e.kind)+'"><div><strong>'+esc(e.title)+'</strong>'+
       '<p>'+esc([student?.name,eventTypes[e.kind],e.derived?e.label:activityStatus(e,check)].filter(Boolean).join(' · '))+'</p>'+
-      (!e.derived?'<p class="muted">'+esc(when(e.scheduled_at))+(e.reminder?' · Recordatorio interno':'')+'</p>':'')+
+      '<p class="muted">'+esc(when(e.scheduled_at))+(e.reminder?' · Recordatorio interno':'')+'</p>'+
       (e.notes?'<p>'+esc(e.notes)+'</p>':'')+'</div><div class="actions">'+
       btn('Abrir expediente','student',e.student_id)+
       (check?btn('Ver control','control-open',check.id):'')+
@@ -130,11 +130,14 @@ export function coachAgenda(model,state){
   const list=[...grouped.entries()].map(([day,rows])=>'<section class="agenda-day-list"><h3>'+esc(dayFormat.format(toDate(day)))+'</h3>'+
     rows.map(card).join('')+'</section>').join('');
   const missing=events.filter(e=>!e.derived&&!checks.has(e.id)&&e.status==='pending'&&controlKinds.includes(e.kind)&&Date.parse(e.scheduled_at)<Date.now());
+  const questionnaires=events.filter(e=>e.kind==='questionnaire'&&(e.label==='Pendiente'||e.status==='pending')).sort((a,b)=>Date.parse(a.scheduled_at)-Date.parse(b.scheduled_at));
   return chooser+nav+'<div class="actions agenda-create">'+btn('Nueva actividad','agenda-create','event')+
     btn('Programar controles semanales','agenda-create','control')+'</div>'+
     (edit||state.create?eventForm(model.students,state,edit):'')+
     '<details class="agenda-overdue"><summary>Controles sin recibir ('+missing.length+')</summary>'+
     (missing.map(card).join('')||'<p class="muted">No hay controles atrasados en este filtro.</p>')+'</details>'+
+    '<details class="agenda-overdue"><summary>Cuestionarios pendientes ('+questionnaires.length+')</summary>'+
+    (questionnaires.map(card).join('')||'<p class="muted">No hay cuestionarios pendientes en este filtro.</p>')+'</details>'+
     month+(list||'<p class="muted">No hay actividades para este período.</p>');
 }
 export function writeEvent(form){
