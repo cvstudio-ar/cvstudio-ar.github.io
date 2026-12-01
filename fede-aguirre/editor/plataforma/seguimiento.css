@@ -1,0 +1,70 @@
+.platform .tracking-section { border-block-start: 1px solid #3f5541; padding-block: .85rem; margin-top: 1rem; min-width: 0; }
+.platform .tracking-section h3 { margin-top: .25rem; }
+.platform :is(.tracking-section,.agenda-overdue) details { margin-block: .7rem; }
+.platform :is(.tracking-section,.agenda-overdue) summary { cursor: pointer; font-weight: 700; color: #cce4c2; }
+.platform .tracking-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(9rem,100%),1fr));
+  gap: .65rem;
+  margin: 0 0 .9rem;
+}
+.platform .tracking-metrics > div,.platform .tracking-metric {
+  border: 1px solid #40543a; border-radius: .55rem;
+  min-width: 0; padding: .75rem; background: #131e16;
+}
+.platform .tracking-metrics > div span,.platform .tracking-metric summary span { display: block; color: #c3d5bd; font-size: .85rem; }
+.platform .tracking-metrics strong { color: #b7fb2e; overflow-wrap: anywhere; }
+.platform .tracking-metric summary { list-style-position: inside; cursor: pointer; }
+.platform .tracking-metric article { margin-top: .65rem; }
+.platform .dashboard-metrics { grid-template-columns: repeat(auto-fit,minmax(min(13rem,100%),1fr)); align-items: start; }
+.platform .tracking-record,.platform .agenda-activity { padding: .65rem .8rem; border: 1px solid #354d38; border-radius: .45rem; margin-block: .45rem; overflow-wrap: anywhere; }
+.platform .tracking-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.platform .tracking-check,.platform .agenda-pupils label { display: flex; flex-direction: row; align-items: flex-start; gap: .5rem; }
+.platform .tracking-check input,.platform .agenda-pupils input { width: auto; flex: none; accent-color: #b7fb2e; }
+.platform .agenda-pupils { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap: .4rem .8rem; }
+.platform .agenda-overdue { border: 1px solid #736044; padding: .65rem .8rem; border-radius: .45rem; margin-block: .85rem; }
+.platform .agenda-month { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .3rem; margin-block: .8rem; }
+.platform .agenda-month > span { text-align: center; color: #adc4a7; font-size: .8rem; }
+.platform .agenda-month button { min-width: 0; font-weight: 750; padding: .25rem .15rem; }
+.platform .agenda-month small { display: block; color: #b7fb2e; font-weight: 500; font-size: .69rem; overflow-wrap: anywhere; }
+.platform .agenda-activity { border-inline-start: 4px solid var(--activity-accent,#8fa695); }
+.platform [data-kind="training"] { --activity-accent: #b7fb2e; }
+.platform :is([data-kind="checkin"],[data-kind="measurement"]) { --activity-accent: #7ad7c0; }
+.platform [data-kind="questionnaire"] { --activity-accent: #b9aeff; }
+.platform :is([data-kind="plan"],[data-kind="nutrition"],[data-kind="supplements"]) { --activity-accent: #8cbeff; }
+.platform :is([data-kind="expiry"],[data-kind="renewal"]) { --activity-accent: #ffcc7b; }
+.platform [data-kind="photo"] { --activity-accent: #f4a9d0; }
+.platform .agenda-modes [aria-pressed="true"] { border-color: #b7fb2e; color: #e7ffc8; background: #263922; }
+.platform .tracking-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.platform .tracking-table :is(td,th) { padding: .5rem; border-bottom: 1px solid #354d38; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.platform .tracking-table th { color: #c4d8bd; }
+.platform .tracking-table td button { max-width: 100%; white-space: normal; padding-inline: .4rem; }
+.platform .tracking-charts,.platform .tracking-photo-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(14rem,100%),1fr)); gap: .65rem; }
+.platform .tracking-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
+.platform .tracking-photo-grid figure,.platform .tracking-pair figure { margin: 0; min-width: 0; }
+.platform .tracking-comparison img { display: block; width: 100%; max-height: 55vh; object-fit: contain; background: #0e1711; }
+.platform .tracking-comparison-position { border-top: 1px solid #435944; margin-block: .65rem; padding-block: .45rem; }
+.platform [data-permission="view"] :is([data-action="agenda-create"],[data-action="agenda-done"],[data-action="agenda-remove"],[data-action="agenda-edit-open"],
+  [data-action="control-edit"],[data-action="control-start"],[data-action="payment-edit"]) { display: none !important; }
+.platform [data-permission="view"] [data-form="tracking-compare"] { display: block !important; }
+@media (max-width: 1400px) {
+  .platform .coach-columns .tracking-table thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .platform .coach-columns .tracking-table :is(table,tbody,tr,td) { display: block; }
+  .platform .coach-columns .tracking-table tr { border-bottom: 1px solid #435944; padding: .45rem; }
+  .platform .coach-columns .tracking-table td { border: 0; padding: .25rem; }
+  .platform .coach-columns .tracking-table td[data-label]::before { content: attr(data-label) ' · '; color: #afc8a9; font-weight: 700; }
+}
+@media (max-width: 770px) {
+  .platform .tracking-table thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .platform .tracking-table :is(tbody,tr,td) { display: block; }
+  .platform .tracking-table tr { border-bottom: 1px solid #435944; padding: .45rem; }
+  .platform .tracking-table td { border: 0; padding: .25rem; }
+  .platform .tracking-table td[data-label]::before { content: attr(data-label) ' · '; color: #afc8a9; font-weight: 700; }
+  .platform .agenda-month { gap: .16rem; }
+  .platform .agenda-month small { font-size: .61rem; }
+}
+@media print {
+  .platform .tracking-comparison-position,.platform .tracking-pair { break-inside: avoid; }
+  .platform .tracking-comparison img { height: 84mm; max-height: 84mm; object-fit: contain; background: #f2f5ef; }
+  .platform .tracking-comparison h3 { break-after: avoid; border-bottom: 1px solid #95a987; }
+}

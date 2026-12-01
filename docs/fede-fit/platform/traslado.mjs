@@ -9,7 +9,7 @@ import path from 'node:path';
 const scope=[
   'auth.users','auth.identities','auth.mfa_factors','public.fit_coaches','public.fit_staff','public.fit_students',
   'fit_private.invitations','public.fit_questionnaires','public.fit_assigned_questionnaires','public.fit_notes','public.fit_plans',
-  'public.fit_events','public.fit_checkins','public.fit_notifications'
+  'public.fit_events','public.fit_checkins','public.fit_checkin_private','public.fit_payments','public.fit_notifications'
 ];
 const bucket='fede-fit-progress';
 const command=process.argv[2];
@@ -70,10 +70,11 @@ async function backup() {
       if(rows.length<100)return all;
     }
   }
-  for(const folder of await entries('')){
-    if(folder.id)throw new Error('El bucket tiene objetos sin expediente.');
-    for(const metadata of await entries(folder.name)){
-      const remote=folder.name+'/'+metadata.name;
+  async function exportObjects(prefix=''){
+    for(const metadata of await entries(prefix)){
+      const remote=prefix?prefix+'/'+metadata.name:metadata.name;
+      if(!metadata.id){await exportObjects(remote);continue;}
+      if(!prefix)throw new Error('El bucket tiene objetos sin expediente.');
       const relative='objects/'+remote, file=localFile(relative);
       await mkdir(path.dirname(file),{recursive:true});
       const response=await storage('object/authenticated/'+bucket+'/'+slash(remote));
@@ -81,6 +82,7 @@ async function backup() {
       objects.push({path:relative,sha256:await hash(file),mime:response.headers.get('content-type') || 'application/octet-stream'});
     }
   }
+  await exportObjects();
   const manifest={version:1,created:new Date().toISOString(),migrations:declared.filter(file=>file.endsWith('.sql')).sort(),
     records:await hash(dump),objects};
   await writeFile(path.join(root,'manifest.json'),JSON.stringify(manifest,null,2),{mode:0o600,flag:'wx'});

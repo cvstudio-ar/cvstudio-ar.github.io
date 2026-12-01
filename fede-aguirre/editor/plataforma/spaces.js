@@ -1,8 +1,12 @@
 import {db,run,esc,formValues,dateKey,when,whatsapp,routes,home,stateLabel,titleByKind} from './api.js';
-import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining,printDelivery} from './plans.js?v=previa1';
-import {makeBackup,legacyPicker} from './portability.js?v=cuestionarios1';
+import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining,printDelivery,printTracking} from './plans.js?v=seguimiento1';
+import {makeBackup,legacyPicker} from './portability.js?v=seguimiento1';
 import {initialResponses,readAssigned,coachQuestionnaires,studentQuestionnaires,changeQuestionForm,
   assignQuestionnaire,submitQuestionnaire} from './questionnaires.js?v=1';
+import {activityStatus,changeEvent,changePeriod,coachAgenda,controlKinds,dossierActivity,eventTypes,writeEvent} from './agenda.js?v=1';
+import {membershipView,paymentsView,savePayment} from './billing.js?v=1';
+import {compareControls,compressPhoto,pendingControls,progressView,reviewControl,saveControl,showControlPhoto} from './progress.js?v=1';
+import {overview,trackingRows} from './overview.js?v=1';
 
 const actionIcons={'new-plan':'add','new-template':'add','plan-duplicate':'copy','plan-view':'templates','plan-print':'download','backup':'backup'};
 const button=(label,action,id='',css='')=>'<button type="button" class="'+css+'" data-action="'+action+'" data-id="'+esc(id)+'">'+
@@ -17,8 +21,6 @@ const field=(name,labelText,type='text',extras='')=>label(labelText,'<input type
 const area=(name,labelText)=>label(labelText,'<textarea name="'+name+'" maxlength="2000"></textarea>');
 const submit=(text)=>'<button type="submit" class="primary">'+esc(text)+'</button>';
 const wrap=(name,body,submitText)=>'<form data-form="'+name+'">'+body+submit(submitText)+'</form>';
-const eventTypes={training:'Entrenamiento programado',checkin:'Control',measurement:'Mediciones',plan:'Actualización de plan',nutrition:'Revisión de alimentación',supplements:'Revisión de suplementación'};
-const eventStates={pending:'Pendiente',done:'Realizada',cancelled:'Cancelada'};
 const planStates={draft:'Borrador',assigned:'Asignado',suspended:'Suspendido',template:'Plantilla'};
 const notificationsQuery=(user)=>run(db.from('fit_notifications').select('*').eq('recipient',user.id).order('created_at',{ascending:false}).limit(50));
 const modelPicker=()=>label('Modelo visual','<select name="model"><option value="masculino">Masculino</option><option value="femenino">Femenino</option></select>');
@@ -38,29 +40,9 @@ function planShare(plan,student){
   return link(online?'Compartir acceso por WhatsApp':'Preparar WhatsApp para adjuntar PDF',whatsapp(student.phone,message));
 }
 
-function checkinForm(){
-  return wrap('checkin','<div class="grid">'+field('date','Fecha','date','required value="'+dateKey()+'" max="'+dateKey()+'"')+
-    field('weight','Peso (kg, opcional)','number','min="20" max="350" step=".1"')+field('waist','Cintura (cm, opcional)','number','min="30" max="300" step=".1"')+
-    field('adherence','Cumplimiento (%)','number','min="0" max="100"')+'</div>'+area('notes','Observaciones (opcional)'),'Guardar control');
-}
-async function registerCheckin(student,data) {
-  const value=key=>data[key] ? Number(data[key]) : null;
-  await run(db.from('fit_checkins').insert({
-    student_id:student.id,recorded_on:data.date,weight:value('weight'),waist:value('waist'),adherence:value('adherence'),notes:data.notes
-  }));
-}
-function stats(rows) {
-  const dataset=rows.filter(row=>row.weight!==null).slice(0,24).reverse();
-  const values=dataset.map(row=>Number(row.weight)),low=Math.min(...values), high=Math.max(...values);
-  const labels=dataset.map(row=>row.recorded_on+' '+row.weight+' kg').join(', ');
-  const coordinates=values.map((v,i)=>(24+(552*i/(Math.max(1,values.length-1))))+','+(144-113*(v-low)/Math.max(high-low,1))).join(' ');
-  const svg=values.length>1?'<svg class="chart" viewBox="0 0 600 170" role="img" aria-label="'+esc(labels)+'"><path d="M24 20v128h552" fill="none" stroke="#687e6a"/><polyline points="'+coordinates+'"/></svg>':'';
-  return (values.length?'<h3>Evolución del peso</h3>'+svg:'')+records(rows,row=>'<article><strong>'+esc(row.recorded_on)+'</strong><p>'+
-    esc([row.weight!==null?row.weight+' kg':'',row.waist!==null?row.waist+' cm':'',row.adherence!==null?row.adherence+'% cumplido':''].filter(Boolean).join(' · '))+
-    '</p>'+esc(row.notes)+'</article>','Todavía no hay controles registrados.');
-}
-function notices(rows){
+function notices(rows,coach=false){
   return records(rows,row=>'<article><strong>'+esc(row.message)+'</strong><p class="muted">'+esc(when(row.created_at))+'</p>'+
+    (coach&&row.student_id?button('Abrir expediente','student',row.student_id):'')+
     (row.read_at?'':button('Marcar como leída','mark',row.id))+'</article>','Todavía no hay notificaciones.');
 }
 function plansEnding(rows){
@@ -71,7 +53,7 @@ function plansEnding(rows){
 }
 function upcomingChecks(rows){
   const now=Date.now(), limit=now+7*86400000;
-  return rows.filter(row=>row.status==='pending' && ['checkin','measurement'].includes(row.kind) &&
+  return rows.filter(row=>row.status==='pending' && controlKinds.includes(row.kind) &&
     Date.parse(row.scheduled_at)>=now && Date.parse(row.scheduled_at)<=limit);
 }
 const endingItems=(plans,studentName=()=>null)=>records(plans,row=>'<article><strong>'+esc(row.title)+'</strong><p>'+
@@ -86,13 +68,11 @@ function deliveryForm(plans,student){
     wrap('delivery','<div class="grid">'+choices+'</div>'+area('instructions','Indicaciones generales (opcional)'),'Preparar PDF A4')+
     '<div class="actions">'+link('Preparar WhatsApp para adjuntar PDF',whatsapp(student.phone,'Hola. Te comparto tu planificación de FEDE FIT en el PDF adjunto.'))+'</div>';
 }
-function calendar(rows, student, coach) {
-  return records(rows,row=>'<article><strong>'+esc(row.title)+'</strong><p>'+
-    esc(when(row.scheduled_at)+' · '+eventTypes[row.kind]+' · '+eventStates[row.status])+(row.reminder?' · Recordatorio':'')+'</p>'+
-    (row.notes?'<p>'+esc(row.notes)+'</p>':'')+
-    (coach&&row.status==='pending'?'<div class="actions">'+button('Marcar realizada','event-done',row.id)+button('Cancelar actividad','event-cancel',row.id)+
-      (student?.phone?link('Próximo control por WhatsApp',whatsapp(student.phone,'Hola. Te recuerdo tu próxima actividad de FEDE FIT para el '+when(row.scheduled_at)+'. Consultá tu espacio privado: '+routes.student.href)):'')+'</div>':'')+
-    '</article>','Todavía no hay actividades.');
+function calendar(rows,checks=[]){
+  const byEvent=new Map(checks.filter(c=>c.event_id).map(c=>[c.event_id,c]));
+  return records(rows.filter(row=>row.status!=='cancelled'),row=>'<article class="agenda-activity" data-kind="'+esc(row.kind)+'"><strong>'+esc(row.title)+'</strong><p>'+
+    esc([when(row.scheduled_at),eventTypes[row.kind],row.derived?row.label:activityStatus(row,byEvent.get(row.id))].filter(Boolean).join(' · '))+(row.reminder?' · Recordatorio':'')+'</p>'+
+    (row.notes?'<p>'+esc(row.notes)+'</p>':'')+'</article>','Todavía no hay actividades.');
 }
 async function readStudent(id){
   const query=(table,order,ascending=false)=>run(db.from(table).select('*').eq('student_id',id).order(order,{ascending}));
@@ -130,34 +110,17 @@ async function photoAction(student,action,id,target){
   return false;
 }
 async function uploadPhoto(student,form){
-  const file=form.elements.image.files[0];
-  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file?.type];
-  if(!ext || file.size>5242880) throw new Error('Elegí un JPG, PNG o WebP de hasta 5 MB.');
-  const bitmap=await createImageBitmap(file);
-  try{
-    const scale=Math.min(1,1500/Math.max(bitmap.width,bitmap.height));
-    const canvas=document.createElement('canvas');
-    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
-    const photo=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('No se pudo procesar la foto.')),'image/jpeg',.86));
-    await run(photoBucket().upload(student.id+'/'+crypto.randomUUID()+'.jpg',photo,{contentType:'image/jpeg'}));
-  }finally{bitmap.close();}
+  await run(photoBucket().upload(student.id+'/'+crypto.randomUUID()+'.jpg',await compressPhoto(form.elements.image.files[0]),{contentType:'image/jpeg'}));
 }
 function profileForm(student){
   return wrap('profile','<div class="grid">'+field('name','Nombre','text','required maxlength="100" value="'+esc(student.name)+'"')+
     field('phone','WhatsApp','tel','maxlength="32" value="'+esc(student.phone)+'"')+
     label('Modelo visual','<select name="model">'+option('masculino','Masculino',student.model)+option('femenino','Femenino',student.model)+'</select>')+
     label('Estado','<select name="state">'+['evaluation','active','paused','archived'].map(value=>option(value,stateLabel[value],student.status)).join('')+'</select>')+'</div>'+
-    '<label><input type="checkbox" name="allow" '+(student.allow_checkins?'checked':'')+'> Permitir que el alumno registre controles</label>'+
+    '<label>Objetivo del alumno<textarea name="goal" maxlength="2000">'+esc(student.goal)+'</textarea></label>'+
+    '<label><input type="checkbox" name="allow" '+(student.allow_checkins?'checked':'')+'> Permitir que el alumno registre controles sin turno</label>'+
     '<label><input type="checkbox" name="photos" '+(student.photo_consent?'checked':'')+'> Registré el consentimiento para fotos privadas de progreso</label>','Guardar expediente');
 }
-const eventForm=()=>wrap('schedule','<div class="grid">'+field('title','Actividad','text','required maxlength="140"')+
-  label('Tipo','<select name="kind">'+Object.entries(eventTypes).map(([k,v])=>option(k,v)).join('')+'</select>')+
-  field('when','Fecha y hora de Buenos Aires','datetime-local','required')+
-  label('Recurrencia','<select name="pattern">'+[['once','Una vez'],['weekly','Semanal'],['fortnightly','Quincenal'],['monthly','Mensual']].map(([k,v])=>option(k,v)).join('')+'</select>')+
-  field('count','Cantidad de fechas','number','min="1" max="24" value="1" required')+'</div>'+
-  '<label><input type="checkbox" name="reminder"> Mostrar como recordatorio interno</label>'+area('notes','Observaciones'),'Agendar');
 function agendaCalendar(rows,month,selectedDay='') {
   const first=new Date(month+'-01T12:00:00Z'),year=first.getUTCFullYear(),m=first.getUTCMonth();
   const name=new Intl.DateTimeFormat('es-AR',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
@@ -173,7 +136,7 @@ function agendaCalendar(rows,month,selectedDay='') {
     }).join('')+'</div>';
 }
 
-function studentAgenda(rows,selected,mode){
+function studentAgenda(rows,selected,mode,checks=[]){
   const pivot=new Date(selected+'T12:00:00Z');
   const start=new Date(pivot);
   const end=new Date(pivot);
@@ -196,7 +159,7 @@ function studentAgenda(rows,selected,mode){
   const navigation=mode==='month'?agendaCalendar(rows,month,selected):
     '<div class="fit-cal-head"><button type="button" data-action="agenda-move" data-id="-1" aria-label="Período anterior">‹</button>'+
     '<h3>'+esc(period)+'</h3><button type="button" data-action="agenda-move" data-id="1" aria-label="Período siguiente">›</button></div>';
-  return controls+navigation+calendar(visible,null,false);
+  return controls+navigation+calendar(visible,checks);
 }
 function planRecords(rows, mode, student){
   const upcoming=currentPlans(rows).map(row=>row.id);
@@ -216,7 +179,10 @@ function planView(plan,rows,student,coach){
 
 export async function coachScreen(host,user,coach,feedback){
   let tab=location.hash==='#entrenamiento'?'training':'home';
-  let selected=null,month=dateKey().slice(0,7),agendaDate='',studentStatus='',cleanup=()=>{};
+  let selected=null,studentStatus='',cleanup=()=>{},comparison=()=>{},paymentId='';
+  let tracking={};
+  const agenda={date:dateKey(),mode:'month',student:'',kind:'',create:'',edit:''};
+  const resetTracking=()=>{tracking={};paymentId='';};
   let model, revision=0,lastInvitation;
   const tabs={home:'Resumen',inbox:'Solicitudes',students:'Alumnos',training:'Entrenamiento',nutrition:'Alimentación',
     supplements:'Suplementación',calendar:'Calendario',progress:'Seguimiento',templates:'Plantillas',notifications:'Notificaciones',backup:'Datos y respaldos'};
@@ -226,13 +192,21 @@ export async function coachScreen(host,user,coach,feedback){
     ['Gestión',['notifications','backup']]
   ];
   async function refresh(){
-    const [students,inbox,remotePlans,remoteEvents,notifications]=await Promise.all([
+    const [students,inbox,remotePlans,events,notifications,controls,payments,assigned,initialQuestions]=await Promise.all([
       run(db.from('fit_students').select('*').eq('coach_id',user.id).order('name')),
-      run(db.rpc('fit_invite_inbox')),run(db.from('fit_plans').select('*').eq('coach_id',user.id).order('created_at',{ascending:false})),
-      run(db.from('fit_events').select('*').order('scheduled_at').limit(200)),notificationsQuery(user)
+      run(db.rpc('fit_invite_inbox')),trackingRows('fit_plans','*',query=>query.eq('coach_id',user.id)),
+      trackingRows('fit_events','*'),notificationsQuery(user),
+      trackingRows('fit_checkins','id,student_id,event_id,reviewed_at,recorded_on,photo_positions'),
+      trackingRows('fit_payments','*'),trackingRows('fit_assigned_questionnaires','id,student_id,title,assigned_at,submitted_at,reviewed_at'),
+      trackingRows('fit_questionnaires','id,student_id,received_at,reviewed_at')
     ]);
+    const owned=new Set(students.map(s=>s.id));
+    const own=rows=>rows.filter(row=>owned.has(row.student_id));
+    remotePlans.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+    const remoteEvents=own(events).sort((a,b)=>Date.parse(a.scheduled_at)-Date.parse(b.scheduled_at));
     if(!selected || !students.some(x=>x.id===selected)) selected=students.find(x=>x.status!=='archived')?.id;
-    model={students,inbox,remotePlans,remoteEvents,notifications,student:students.find(x=>x.id===selected)};
+    model={students,inbox,remotePlans,remoteEvents,notifications,student:students.find(x=>x.id===selected),controls:own(controls),
+      payments:own(payments).sort((a,b)=>b.due_on.localeCompare(a.due_on)),assigned:own(assigned),initialQuestions:own(initialQuestions)};
   }
   const content=()=>host.querySelector('#workspace');
   const invitationResult=(studentId=null)=>{
@@ -265,17 +239,12 @@ export async function coachScreen(host,user,coach,feedback){
   }
   async function draw(){
     const drawing=++revision;
-    cleanup();cleanup=()=>{};
+    cleanup();cleanup=()=>{};comparison();comparison=()=>{};
     bindView();
     const {student,students,inbox,remotePlans,remoteEvents,notifications}=model;
     let body;
     if(tab==='home'){
-      const upcoming=remoteEvents.filter(event=>event.status==='pending'&&new Date(event.scheduled_at)>new Date());
-      body=pane('Resumen','<div class="stats">'+[[students.filter(s=>s.status==='active').length,'Alumnos activos'],[inbox.filter(s=>s.state==='received').length,'Solicitudes nuevas'],[upcoming.length,'Próximas actividades'],[currentPlans(remotePlans).length,'Planes vigentes']].map(([value,label])=>
-        '<article><strong>'+value+'</strong>'+label+'</article>').join('')+'</div>')+
-        pane('Planes próximos a vencer',endingItems(plansEnding(remotePlans),id=>students.find(row=>row.id===id)?.name))+
-        pane('Próximos controles',calendar(upcomingChecks(remoteEvents),null,false))+
-        pane('Próximas actividades',calendar(upcoming.slice(0,6),null,false));
+      body=pane('Resumen',overview(model));
     }else if(tab==='inbox'){
       body=pane('Nueva invitación','<p class="muted">Para un alumno que ya tiene expediente, generá la invitación desde Alumnos.</p>'+
         invitationForm()+'<div id="invitationResult">'+invitationResult()+'</div>')+
@@ -287,6 +256,11 @@ export async function coachScreen(host,user,coach,feedback){
         ['created','sent'].includes(row.state)?button('Revocar enlace','revoke',row.id):'')+'</div></article>','Todavía no hay invitaciones.'));
     }else if(tab==='students'){
       const [detail,assigned]=student?await Promise.all([readStudent(student.id),readAssigned(student.id)]):[];
+      const ownPayments=student?model.payments.filter(row=>row.student_id===student.id):[];
+      const goal=student&&(student.goal||detail.questions.find(row=>row.answers?.goals?.goal)?.answers.goals.goal);
+      const privateNotes=student&&tracking.selected?await trackingRows('fit_checkin_private','*',q=>q.eq('checkin_id',tracking.selected)):[];
+      const activity=student?dossierActivity(model,student.id):[];
+      const plans=student?model.remotePlans.filter(row=>row.student_id===student.id):[];
       body=pane('Nuevo expediente manual','<p>Creá un expediente para preparar y compartir planes en PDF. Podés activar el portal más adelante.</p>'+
         wrap('manual-student','<div class="grid">'+field('name','Nombre y apellido','text','required maxlength="100"')+
           field('email','Correo (opcional)','email','maxlength="254"')+field('phone','WhatsApp (opcional)','tel','maxlength="32"')+
@@ -299,7 +273,13 @@ export async function coachScreen(host,user,coach,feedback){
         button('Preparar entrega completa en PDF','delivery','','primary')+profileForm(student)+
         (!student.user_id&&student.status!=='archived'?'<section class="portal-invitation"><h3>Activar su portal privado</h3><p>Al aceptar el cuestionario se vincula la cuenta a este expediente.</p>'+
           invitationForm(student)+'<div id="invitationResult">'+invitationResult(student.id)+'</div></section>':'')+
+        (goal?'<h3>Objetivo</h3><p class="tracking-note">'+esc(goal)+'</p>':'')+
+        '<details class="tracking-section"><summary>Planificaciones del alumno</summary>'+Object.entries(titleByKind).map(([key,title])=>
+          '<h4>'+esc(title)+'</h4>'+planRecords(plans.filter(row=>row.kind===key),'coach',student)).join('')+'</details>'+
         coachQuestionnaires(student,detail.questions,assigned)+
+        progressView(student,detail,{coach:true,...tracking,privateNotes})+
+        paymentsView(student,ownPayments,ownPayments.find(row=>row.id===paymentId))+
+        '<details class="tracking-section"><summary>Historial de actividad</summary>'+calendar(activity,detail.checkins)+'</details>'+
         '<h3>Notas privadas del entrenador</h3>'+records(detail.notes,row=>'<p>'+esc(row.body)+'</p>','Sin notas.')+
         wrap('note',area('body','Nueva nota'),'Guardar nota')):'')+'</div>';
     }else if(titleByKind[tab]){
@@ -310,15 +290,17 @@ export async function coachScreen(host,user,coach,feedback){
     }else if(tab==='templates'){
       body=pane('Plantillas','<div class="actions">'+Object.entries(titleByKind).map(([key,title])=>button('Nueva plantilla · '+title,'new-template',key)).join('')+'</div>'+
         planRecords(remotePlans.filter(row=>row.status==='template'),'coach',student));
-    }else if(tab==='calendar'||tab==='progress'){
-      if(!student){body=pane(tabs[tab],empty('Seleccioná un expediente.'));}
-      else {
-        const detail=await readStudent(student.id);
-        body=tab==='calendar'?pane('Calendario',agendaCalendar(detail.events,month)+calendar(detail.events.filter(row=>agendaDate?dateKey(new Date(row.scheduled_at))===agendaDate:dateKey(new Date(row.scheduled_at)).startsWith(month)),student,true)+eventForm()):
-          pane('Seguimiento de '+student.name,checkinForm()+stats(detail.checkins))+photosSection(student,await getPhotos(student),student.status==='active');
+    }else if(tab==='calendar'){
+      body=pane('Calendario general',coachAgenda(model,agenda));
+    }else if(tab==='progress'){
+      if(!student){body=pane('Seguimiento',empty('Seleccioná un expediente.'));}
+      else{
+        const [detail,photos,privateNotes]=await Promise.all([readStudent(student.id),getPhotos(student),
+          tracking.selected?trackingRows('fit_checkin_private','*',q=>q.eq('checkin_id',tracking.selected)):[]]);
+        body=pane('Seguimiento de '+student.name,progressView(student,detail,{coach:true,...tracking,privateNotes}))+photosSection(student,photos,student.status==='active');
       }
     }else if(tab==='notifications'){
-      body=pane('Notificaciones',notices(notifications));
+      body=pane('Notificaciones',notices(notifications,true));
     }else{
       body=pane('Datos y respaldos','<p>Descargá un respaldo privado de tu espacio. Incluye expedientes, registros y fotos privadas vigentes. Guardalo en un lugar seguro.</p>'+
         button('Descargar respaldo','backup','','primary')+'<h3>Datos del editor anterior</h3><p>Elegí qué expediente importar. El original se conserva en el navegador y los planes importados quedan como borradores.</p><div id="migration"></div>'+
@@ -338,6 +320,11 @@ export async function coachScreen(host,user,coach,feedback){
   const change=event=>{
     const questionnaire=event.target.closest('form[data-form="assign-questionnaire"]');
     if(questionnaire&&event.target.name==='kind'){changeQuestionForm(questionnaire,'kind',event.target);return;}
+    if(['agendaStudent','agendaKind'].includes(event.target.id)){
+      agenda[event.target.id==='agendaStudent'?'student':'kind']=event.target.value;
+      agenda.create='';agenda.edit='';
+      draw().catch(error=>feedback(error.message,true));return;
+    }
     if(event.target.id==='studentStatus'){
       studentStatus=event.target.value;
       draw().catch(error=>feedback(error.message,true));
@@ -345,6 +332,7 @@ export async function coachScreen(host,user,coach,feedback){
     }
     if(event.target.id!=='studentPicker')return;
     selected=event.target.value;
+    resetTracking();
     model.student=model.students.find(row=>row.id===selected);
     draw().catch(error=>feedback(error.message,true));
   };
@@ -378,7 +366,7 @@ export async function coachScreen(host,user,coach,feedback){
         else window.scrollTo(0,0);
         return;
       }
-      if(action==='student'){selected=id;model.student=model.students.find(row=>row.id===id);await draw();return;}
+      if(action==='student'){resetTracking();selected=id;model.student=model.students.find(row=>row.id===id);tab='students';await draw();return;}
       if(action==='delivery' && student){
         revision++;
         cleanup();cleanup=()=>{};
@@ -405,13 +393,36 @@ export async function coachScreen(host,user,coach,feedback){
         if(lastInvitation?.token===token)lastInvitation.sent=true;
         await update('Marcaste la invitación como enviada.');return;
       }
-      if(action==='event-done'||action==='event-cancel'){
-        await run(db.from('fit_events').update({status:action==='event-done'?'done':'cancelled'}).eq('id',id));await update();return;
-      }
-      if(action.startsWith('month-')||action==='agenda-day'){
-        if(action==='agenda-day')agendaDate=id;
-        else{const next=new Date(month+'-01T12:00:00Z');next.setUTCMonth(next.getUTCMonth()+(action==='month-next'?1:-1));month=next.toISOString().slice(0,7);agendaDate='';}
+      if(action.startsWith('agenda-')){
+        if(action==='agenda-mode-overview')agenda.mode=id;
+        if(action==='agenda-period')agenda.date=changePeriod(agenda.date,agenda.mode,Number(id));
+        if(action==='agenda-day-overview'){agenda.date=id;agenda.mode='day';}
+        if(action==='agenda-today')agenda.date=dateKey();
+        if(action==='agenda-create'){agenda.create=id;agenda.edit='';}
+        if(action==='agenda-edit-open'){agenda.edit=id;agenda.create='';}
+        if(action==='agenda-close'){agenda.edit='';agenda.create='';}
+        if(action==='agenda-done'||action==='agenda-remove'){
+          if(action==='agenda-remove'&&!confirm('¿Retirar esta actividad del calendario?'))return;
+          await changeEvent(id,action==='agenda-remove'?'cancel':'done');
+          await update('Calendario actualizado.');return;
+        }
         await draw();return;
+      }
+      if(action==='control-photo'&&student){await showControlPhoto(student,id,target.dataset.position,target);return;}
+      if(['control-open','control-start','control-edit','control-close'].includes(action)){
+        const row=model.controls.find(c=>c.id===id);
+        if(row&&row.student_id!==student?.id){
+          selected=row.student_id;model.student=model.students.find(s=>s.id===selected);
+        }
+        if(tab==='calendar')tab='progress';
+        tracking=action==='control-start'?{chosen:id}:action==='control-close'?{}:{selected:id,editing:action==='control-edit'};
+        await draw();
+        content().querySelector('.tracking-section h3')?.scrollIntoView({block:'start'});
+        return;
+      }
+      if(action==='payment-edit'||action==='payment-cancel'){
+        paymentId=action==='payment-edit'?id:'';
+        await draw();content().querySelector('[data-form="membership-payment"]')?.scrollIntoView({block:'nearest'});return;
       }
       if(action.startsWith('photo')){if(await photoAction(student,action,id,target))await update('Foto eliminada.');return;}
       if(action==='new-plan'||action==='new-template'){
@@ -453,6 +464,32 @@ export async function coachScreen(host,user,coach,feedback){
         await assignQuestionnaire(form);
         await update('Cuestionario asignado en el portal.');return;
       }
+      if(kind==='agenda-add'||kind==='agenda-edit'){
+        await writeEvent(form);
+        agenda.date=data.when.slice(0,10);agenda.create='';agenda.edit='';
+        await update('Calendario actualizado.');return;
+      }
+      if(kind==='tracking-control'){
+        if(student?.id!==form.dataset.student)throw new Error('Volvé a abrir el expediente antes de guardar.');
+        const id=await saveControl(form);tracking={selected:id};
+        await update('Control guardado.');return;
+      }
+      if(kind==='tracking-review'){
+        await reviewControl(form);tracking={selected:form.dataset.id};
+        await update('Revisión guardada.');return;
+      }
+      if(kind==='membership-payment'){
+        if(student?.id!==form.dataset.student)throw new Error('Volvé a abrir el expediente antes de guardar.');
+        await savePayment(form);paymentId='';
+        await update('Pago guardado.');return;
+      }
+      if(kind==='tracking-compare'){
+        const target=form.parentElement.querySelector('[data-comparison]');
+        const detail=await readStudent(student.id);
+        const dispose=await compareControls(form,student,detail.checkins,target,printTracking);
+        if(target.isConnected){comparison();comparison=dispose;}else dispose();
+        return;
+      }
       if(kind==='delivery'){
         if(!student)throw new Error('Seleccioná un expediente.');
         const selection=Object.keys(titleByKind).map(key=>model.remotePlans.find(row=>row.id===data[key] &&
@@ -475,27 +512,25 @@ export async function coachScreen(host,user,coach,feedback){
         await update('Invitación individual generada.');
         return;
       }
-      if(kind==='profile')await run(db.from('fit_students').update({name:data.name,phone:data.phone,model:data.model,status:data.state,allow_checkins:data.allow==='on',photo_consent:data.photos==='on'}).eq('id',student.id));
+      if(kind==='profile')await run(db.from('fit_students').update({name:data.name,phone:data.phone,model:data.model,status:data.state,goal:data.goal,allow_checkins:data.allow==='on',photo_consent:data.photos==='on'}).eq('id',student.id));
       if(kind==='note')await run(db.from('fit_notes').insert({student_id:student.id,body:data.body}));
-      if(kind==='checkin')await registerCheckin(student,data);
       if(kind==='photo')await uploadPhoto(student,form);
-      if(kind==='schedule')await run(db.rpc('fit_schedule',{p_student:student.id,p_title:data.title,p_kind:data.kind,p_when:data.when,p_pattern:data.pattern,p_count:Number(data.count),p_reminder:data.reminder==='on',p_notes:data.notes}));
       await update('Cambios guardados.');
     }catch(error){feedback(error.message,true);}finally{button.disabled=false;}
   }
   await refresh();mount();await draw();
   host.addEventListener('click',click);host.addEventListener('submit',submitData);host.addEventListener('change',change);
-  return ()=>{cleanup();host.removeEventListener('click',click);host.removeEventListener('submit',submitData);host.removeEventListener('change',change);};
+  return ()=>{cleanup();comparison();host.removeEventListener('click',click);host.removeEventListener('submit',submitData);host.removeEventListener('change',change);};
 }
 
 export async function studentScreen(host,user,feedback){
-  let tab='home',student,detail,notifications,contact,photos=[],assigned=[],openPlan,agendaDate=dateKey(),agendaMode='month';
+  let tab='home',student,detail,notifications,contact,photos=[],assigned=[],openPlan,agendaDate=dateKey(),agendaMode='month',membership,tracking={};
   const tabs={home:'Hoy',training:'Entrenamiento',nutrition:'Alimentación',supplements:'Suplementación',calendar:'Calendario',progress:'Evolución',questionnaires:'Cuestionarios',notifications:'Avisos'};
   async function read(){
     student=await run(db.from('fit_students').select('*').eq('user_id',user.id).maybeSingle());
     if(!student)return;
-    [detail,notifications,contact,photos,assigned]=await Promise.all([
-      readStudent(student.id),notificationsQuery(user),run(db.rpc('fit_coach_contact')),getPhotos(student),readAssigned(student.id)
+    [detail,notifications,contact,photos,assigned,membership]=await Promise.all([
+      readStudent(student.id),notificationsQuery(user),run(db.rpc('fit_coach_contact')),getPhotos(student),readAssigned(student.id),run(db.rpc('fit_my_membership'))
     ]);
   }
   function render(){
@@ -517,23 +552,26 @@ export async function studentScreen(host,user,feedback){
     if(entry){body=button('Volver','back')+planView(entry,detail.plans,student,false);}
     else if(tab==='home'){
       const upcoming=detail.events.filter(row=>row.status==='pending' && new Date(row.scheduled_at)>new Date()).slice(0,4);
-      const goal=detail.questions.find(row=>row.answers?.goals?.goal)?.answers.goals.goal;
+      const goal=student.goal||detail.questions.find(row=>row.answers?.goals?.goal)?.answers.goals.goal;
+      const next=pendingControls(detail.events).find(e=>Date.parse(e.scheduled_at)>=Date.now());
       body=(goal?pane('Objetivo de entrenamiento','<p>'+esc(goal)+'</p>'):'')+
-        pane('Planes vigentes',planRecords(available,'student'))+pane('Próximas actividades',calendar(upcoming,null,false));
+        (membership?pane('Plan contratado',membershipView(membership)):'')+
+        (next?pane('Próximo control',calendar([next],detail.checkins)+(student.status==='active'?button('Completar control','control-start',next.id):'')):'')+
+        pane('Planes vigentes',planRecords(available,'student'))+pane('Próximas actividades',calendar(upcoming,detail.checkins));
     }else if(titleByKind[tab]){
       body=pane(titleByKind[tab],'<h3>Vigentes</h3>'+planRecords(available.filter(row=>row.kind===tab),'student')+
         '<h3>Historial</h3>'+records(detail.plans.filter(row=>row.kind===tab),row=>'<article>'+esc(row.title+' · v'+row.revision)+' '+button('Abrir','plan-view',row.id)+'</article>','Sin versiones anteriores.'));
     }else if(tab==='calendar'){
-      body=pane('Calendario',studentAgenda(detail.events,agendaDate,agendaMode));
+      body=pane('Calendario',studentAgenda(detail.events.filter(row=>row.status!=='cancelled'),agendaDate,agendaMode,detail.checkins));
     }else if(tab==='questionnaires'){
       body=pane('Cuestionarios',studentQuestionnaires(detail.questions,assigned));
     }else if(tab==='progress'){
       const enabled=student.allow_checkins && student.status==='active';
-      body=pane('Controles y evolución',(enabled?checkinForm():empty('El registro de controles se habilita desde tu expediente.'))+stats(detail.checkins))+
+      body=pane('Controles y evolución',progressView(student,detail,tracking))+
         photosSection(student,photos,enabled);
     }else{
       body=pane('Notificaciones',notices(notifications))+
-        (checks.length?pane('Próximos controles',calendar(checks,null,false)):'')+
+        (checks.length?pane('Próximos controles',calendar(checks,detail.checkins)):'')+
         (ending.length?pane('Planes próximos a vencer',endingItems(ending)):'');
     }
     host.querySelector('#studentWorkspace').innerHTML=body;
@@ -547,7 +585,12 @@ export async function studentScreen(host,user,feedback){
         const row=detail.plans.find(plan=>plan.id===openPlan);
         printTraining(row,target.dataset.trainingPdf);return;
       }
-      if(action==='nav'){tab=id;openPlan=null;await read();render();return;}
+      if(action==='nav'){tab=id;openPlan=null;tracking={};await read();render();return;}
+      if(action==='control-photo'){await showControlPhoto(student,id,target.dataset.position,target);return;}
+      if(['control-open','control-start','control-close'].includes(action)){
+        tracking=action==='control-start'?{chosen:id}:action==='control-open'?{selected:id}:{};
+        tab='progress';render();host.querySelector('[data-form="tracking-control"], .tracking-section')?.scrollIntoView({block:'start'});return;
+      }
       if(action==='back'){openPlan=null;render();return;}
       if(action==='plan-view'){openPlan=id;render();return;}
       if(action==='plan-print'){
@@ -582,7 +625,10 @@ export async function studentScreen(host,user,feedback){
         await submitQuestionnaire(event.target);
         await read();render();feedback('Cuestionario enviado.');return;
       }
-      if(kind==='checkin')await registerCheckin(student,formValues(event.target));
+      if(kind==='tracking-control'){
+        const id=await saveControl(event.target);
+        tracking={selected:id};await read();render();feedback('Control enviado.');return;
+      }
       if(kind==='photo')await uploadPhoto(student,event.target);
       await read();render();feedback('Registro guardado.');
     }catch(error){feedback(error.message,true);}finally{event.submitter.disabled=false;}

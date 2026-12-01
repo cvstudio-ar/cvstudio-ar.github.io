@@ -319,6 +319,9 @@ function printDocument(markup,urls=[]){
 export function printPlan(plan) {
   printDocument(documentHeader(titleByKind[plan.kind])+planPreview(plan));
 }
+export function printTracking(title,markup){
+  printDocument(documentHeader(title)+markup);
+}
 
 export async function printDelivery(student,selected,instructions){
   const training=selected.find(plan=>plan.kind==='training');

@@ -22,8 +22,9 @@ async function allRows(table,order='id'){
   }
 }
 export async function makeBackup(user,model){
-  const names=['fit_students','fit_questionnaires','fit_assigned_questionnaires','fit_notes','fit_plans','fit_events','fit_checkins','fit_notifications'];
-  const data=Object.fromEntries(await Promise.all(names.map(async name=>[name,await allRows(name)])));
+  const names=['fit_students','fit_questionnaires','fit_assigned_questionnaires','fit_notes','fit_plans','fit_events','fit_checkins',
+    'fit_checkin_private','fit_payments','fit_notifications'];
+  const data=Object.fromEntries(await Promise.all(names.map(async name=>[name,await allRows(name,name==='fit_checkin_private'?'checkin_id':'id')])));
   const storage=db.storage.from('fede-fit-progress'),photos=[];
   for(const student of data.fit_students.filter(s=>s.photo_consent)){
     for(let offset=0;;offset+=100){
@@ -33,6 +34,13 @@ export async function makeBackup(user,model){
         photos.push({path,type:blob.type,content:await bytesAsBase64(blob)});
       }
       if(items.length<100)break;
+    }
+  }
+  for(const row of data.fit_checkins){
+    for(const position of row.photo_positions || []){
+      const path=row.student_id+'/'+row.id+'/'+position+'.jpg';
+      const blob=await run(storage.download(path));
+      photos.push({path,type:blob.type,content:await bytesAsBase64(blob)});
     }
   }
   const coach=await run(db.from('fit_coaches').select('display_name,whatsapp').eq('user_id',user.id).single());
