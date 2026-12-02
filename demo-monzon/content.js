@@ -1,4 +1,5 @@
 const storageKey = 'cvstudio.demo-monzon.content.v1';
+export const defaultAboutImage = 'assets/taller-transparente.png';
 
 const defaults = {
   heroLead: 'Cortinas metálicas',
@@ -7,7 +8,7 @@ const defaults = {
   heroImage: 'assets/portada.webp',
   aboutTitle: 'Monzón Cortinas Metálicas',
   aboutText: 'Fabricamos, instalamos, reparamos y automatizamos cortinas metálicas. Te asesoramos para elegir una solución acorde a las dimensiones y al uso de tu espacio.',
-  aboutImage: 'assets/taller.webp',
+  aboutImage: defaultAboutImage,
   logo: 'assets/logo.webp',
   red: '#d50000',
   graphite: '#292b30',
@@ -41,7 +42,9 @@ export const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sáb
 
 export function readContent() {
   try {
-    return { ...structuredClone(defaults), ...JSON.parse(localStorage.getItem(storageKey)) };
+    const data = { ...structuredClone(defaults), ...JSON.parse(localStorage.getItem(storageKey)) };
+    if (data.aboutImage === 'assets/taller.webp') data.aboutImage = defaultAboutImage;
+    return data;
   } catch {
     return structuredClone(defaults);
   }
@@ -72,5 +75,6 @@ export function socialUrl(value) {
 }
 
 export function imageUrl(value) {
+  if (value === defaultAboutImage) return value;
   return typeof value === 'string' && /^(?:assets\/[\w-]+\.webp$|data:image\/webp;base64,[A-Za-z0-9+/]+=*$)/.test(value) ? value : '';
 }

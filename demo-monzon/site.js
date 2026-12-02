@@ -1,4 +1,4 @@
-import { days, imageUrl, readContent, socialUrl, watchContent } from './content.js';
+import { days, defaultAboutImage, imageUrl, readContent, socialUrl, watchContent } from './content.js?v=2';
 import { getCommercialHours } from './hours.js';
 
 const byId = id => document.getElementById(id);
@@ -70,7 +70,10 @@ function render() {
   document.querySelector('.hero-description').textContent = data.heroDescription;
   document.querySelector('.hero-image').src = imageUrl(data.heroImage) || 'assets/portada.webp';
   document.querySelectorAll('.brand img').forEach(image => { image.src = imageUrl(data.logo) || 'assets/logo.webp'; });
-  document.querySelector('.about img').src = imageUrl(data.aboutImage) || 'assets/taller.webp';
+  const aboutImage = document.querySelector('.about img');
+  const aboutSource = imageUrl(data.aboutImage) || defaultAboutImage;
+  aboutImage.src = aboutSource;
+  aboutImage.classList.toggle('about-cutout', aboutSource === defaultAboutImage);
   document.querySelector('.about h2').textContent = data.aboutTitle;
   byId('about-text').textContent = data.aboutText;
   byId('location').textContent = data.location;

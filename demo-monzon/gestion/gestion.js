@@ -1,4 +1,4 @@
-import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js';
+import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js?v=2';
 import { parseHours } from '../hours.js';
 
 const sessionKey = 'cvstudio.demo-monzon.session.v1';
