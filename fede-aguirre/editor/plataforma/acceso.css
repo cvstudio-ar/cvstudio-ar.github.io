@@ -17,39 +17,30 @@
 }
 
 .platform:has(#privateLogin)::before,
-.platform:has(#privateLogin)::after,
 .platform:has(#privateLogin) > :is(.access-polea-middle, .access-polea-end) {
+  --pose: url("acceso-polea-inicio.webp");
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
   pointer-events: none;
+  background: linear-gradient(90deg, #080909e8, #08090976 34%, transparent 58%, #08090935),
+    linear-gradient(0deg, #0809099c, transparent 23%),
+    var(--pose) 60% center / cover no-repeat;
 }
 
 .platform:has(#privateLogin)::before {
-  z-index: -4;
-  background: linear-gradient(90deg, #080909e8, #08090976 34%, transparent 58%, #08090935),
-    linear-gradient(0deg, #0809099c, transparent 23%),
-    url("acceso-duo.webp") 60% center / cover no-repeat;
-  transition: opacity .24s ease;
+  z-index: -3;
 }
 
 .platform :is(.access-polea-middle, .access-polea-end) {
   display: none;
 }
 
-.platform:has(#privateLogin)::after,
 .platform:has(#privateLogin) > :is(.access-polea-middle, .access-polea-end) {
-  --pose: url("acceso-polea-inicio.webp");
   opacity: 0;
   visibility: hidden;
-  background: linear-gradient(90deg, #080909 6%, #08090988 47%, transparent 76%),
-    var(--pose) 60% center / cover no-repeat;
   transition: opacity .18s ease;
-}
-
-.platform:has(#privateLogin)::after {
-  z-index: -3;
 }
 
 .platform:has(#privateLogin) > .access-polea-middle {
@@ -63,23 +54,13 @@
   display: block;
 }
 
-.platform:has(#privateLogin):has(.access-plans[open])::after {
-  visibility: visible;
-  opacity: 1;
-  transition-duration: .14s;
-}
-
-.platform:has(#privateLogin):has(.access-plans[open])::before {
-  opacity: 0;
-}
-
-.platform:has(#privateLogin):has(.access-plans[open]) > .access-polea-middle {
+.platform:has(#privateLogin)[data-access-view] > .access-polea-middle {
   visibility: visible;
   opacity: 1;
   transition-delay: .22s;
 }
 
-.platform:has(#privateLogin):has(.access-plans[open]) > .access-polea-end {
+.platform:has(#privateLogin)[data-access-view] > .access-polea-end {
   visibility: visible;
   opacity: 1;
   transition-delay: .39s;
@@ -207,7 +188,6 @@
 
 @media (min-aspect-ratio: 19/10) and (min-width: 851px) {
   .platform:has(#privateLogin)::before,
-  .platform:has(#privateLogin)::after,
   .platform:has(#privateLogin) > :is(.access-polea-middle, .access-polea-end) {
     left: auto;
     width: min(100%, 177.7svh);
@@ -227,19 +207,13 @@
   }
 
   .platform:has(#privateLogin)::before,
-  .platform:has(#privateLogin)::after,
   .platform:has(#privateLogin) > :is(.access-polea-middle, .access-polea-end) {
     bottom: auto;
     height: var(--access-art-height);
-    background: url("acceso-duo.webp") center top / auto 100% no-repeat;
+    background: var(--pose) center top / auto 100% no-repeat;
     mask-image: linear-gradient(180deg, #000 73%, #000e 82%, #0007 93%, transparent),
       linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
     mask-composite: intersect;
-  }
-
-  .platform:has(#privateLogin)::after,
-  .platform:has(#privateLogin) > :is(.access-polea-middle, .access-polea-end) {
-    background-image: var(--pose);
   }
 
   .platform:has(#privateLogin) > :is(#app, #status) {
@@ -253,11 +227,10 @@
 
 @media (max-width: 600px) {
   .platform:has(#privateLogin) {
-    --access-art-height: min(103vw, 26rem);
+    --access-art-height: min(97vw, 25.22rem);
   }
 
   .platform:has(#privateLogin)::before,
-  .platform:has(#privateLogin)::after,
   .platform:has(#privateLogin) > :is(.access-polea-middle, .access-polea-end) {
     width: min(100%, 26rem);
     margin-inline: auto;
@@ -266,15 +239,6 @@
   }
 
   .platform:has(#privateLogin)::before {
-    background-image: url("acceso-duo-vertical.webp");
-  }
-
-  .platform:has(#privateLogin)::after,
-  .platform:has(#privateLogin) > :is(.access-polea-middle, .access-polea-end) {
-    height: min(97vw, 25.22rem);
-  }
-
-  .platform:has(#privateLogin)::after {
     --pose: url("acceso-polea-inicio-vertical.webp");
   }
 
@@ -325,49 +289,44 @@
   max-width: calc(100% - 2rem);
   max-height: calc(100% - 2rem);
   margin: auto 0;
-  padding: 0;
-  border: 1px solid #b7fb2e50;
-  border-radius: 1.4rem;
-  background: #101410f2;
+  padding: .65rem .2rem;
+  border: 0;
+  background: transparent;
   color: #f4f7ee;
-  box-shadow: 0 1.5rem 4rem #000a;
 }
 
 .platform .access-plans[open] {
-  animation: access-plans-arrive .55s .49s cubic-bezier(.18,.72,.2,1) both;
+  animation: access-plans-arrive .34s cubic-bezier(.18,.72,.2,1) both;
 }
 
 .platform .access-plans::backdrop {
-  background: #05070526;
+  background: linear-gradient(90deg, #05070591, #0507054d 52%, #0507050d 74%);
 }
 
-.platform:has(.access-plans[open]) > :is(#app, #status) {
+.platform[data-access-view="pull"] > :is(#app, #status) {
   animation: access-login-pull .56s .36s cubic-bezier(.35,0,.48,1) both;
 }
 
-.platform:has(.access-plans[open]) > .access-plans-trigger {
+.platform[data-access-view="plans"] > :is(#app, #status),
+.platform[data-access-view] > .access-plans-trigger {
   visibility: hidden;
 }
 
-.access-plans-sheet {
-  padding: clamp(1.15rem, 3vw, 2.1rem);
-}
-
-.access-plans-sheet > header {
+.access-plans > header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: .7rem;
 }
 
-.access-plans-sheet h2 {
+.access-plans > header h2 {
   margin: 0;
   font-size: clamp(1.6rem, 3.2vw, 2.35rem);
   line-height: 1.1;
   letter-spacing: -.035em;
 }
 
-.platform .access-plans-sheet [aria-label] {
+.platform .access-plans > header button {
   min-width: 42px;
   padding: 0;
   font-size: 1.4rem;
@@ -410,7 +369,7 @@
     margin-right: max(0px, calc((100vw - 27rem) / 2 - var(--access-gutter)));
   }
 
-  .platform:has(.access-plans[open]) > :is(#app, #status) {
+  .platform[data-access-view="pull"] > :is(#app, #status) {
     --access-pull: max(var(--access-gutter), calc((100vw - 27rem) / 2));
   }
 
@@ -421,27 +380,24 @@
     margin: 0 auto;
   }
 
-  .access-plans-sheet > header {
+  .access-plans > header {
     position: sticky;
     z-index: 1;
     top: 0;
     padding-block: .5rem;
-    background: #101410;
+    background: linear-gradient(#080909, #080909ed 70%, transparent);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .platform #privateLogin .primary,
-  .platform:has(#privateLogin)::before,
-  .platform:has(#privateLogin)::after,
   .platform:has(#privateLogin) > :is(.access-polea-middle, .access-polea-end),
-  .platform:has(#privateLogin):has(.access-plans[open]) > :is(.access-polea-middle, .access-polea-end),
   .platform .access-plans-trigger {
     transition: none;
   }
 
   .platform .access-plans[open],
-  .platform:has(.access-plans[open]) > :is(#app, #status, .access-plans-trigger) {
+  .platform[data-access-view="pull"] > :is(#app, #status) {
     animation: none;
   }
 }

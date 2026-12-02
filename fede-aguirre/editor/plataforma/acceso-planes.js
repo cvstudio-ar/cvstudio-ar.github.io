@@ -18,26 +18,41 @@ document.body.insertAdjacentHTML('beforeend', `
     PLANES <span aria-hidden="true">↗</span>
   </button>
   <dialog class="access-plans" id="access-plans" aria-labelledby="access-plans-title">
-    <div class="access-plans-sheet">
-      <header>
-        <h2 id="access-plans-title" tabindex="-1">Planes de entrenamiento</h2>
-        <button type="button" data-close-plans aria-label="Cerrar planes">×</button>
-      </header>
-      <div class="commerce-grid access-plans-cards">
-        ${commercialCards(plans, plan => `<a class="action primary" data-select-plan href="${studentPath}#planes-${plan.months}">Seleccionar plan</a>`)}
-      </div>
-      <button class="access-plans-back" type="button" data-close-plans>Volver al ingreso</button>
+    <header>
+      <h2 id="access-plans-title" tabindex="-1">Planes de entrenamiento</h2>
+      <button type="button" data-close-plans aria-label="Cerrar planes">×</button>
+    </header>
+    <div class="commerce-grid access-plans-cards">
+      ${commercialCards(plans, plan => `<a class="action primary" data-select-plan href="${studentPath}#planes-${plan.months}">Seleccionar plan</a>`)}
     </div>
+    <button class="access-plans-back" type="button" data-close-plans>Volver al ingreso</button>
   </dialog>`);
 
+const stage = document.body;
+const login = document.querySelector('#app');
 const trigger = document.querySelector('.access-plans-trigger');
 const dialog = document.querySelector('#access-plans');
 const title = document.querySelector('#access-plans-title');
 let loginScroll = 0;
 
-trigger.addEventListener('click', () => {
+function restoreLogin() {
+  delete stage.dataset.accessView;
+  login.inert = false;
+}
+
+trigger.addEventListener('click', async () => {
+  if (stage.dataset.accessView) return;
   loginScroll = window.scrollY;
   window.scrollTo({ top: 0, behavior: 'instant' });
+  login.inert = true;
+  stage.dataset.accessView = 'pull';
+  const exit = login.getAnimations().find(animation => animation.animationName === 'access-login-pull');
+  if (exit) await exit.finished.catch(() => {});
+  if (!login.querySelector('#privateLogin')) {
+    restoreLogin();
+    return;
+  }
+  stage.dataset.accessView = 'plans';
   dialog.scrollTop = 0;
   dialog.showModal();
   title.focus({ preventScroll: true });
@@ -54,6 +69,7 @@ dialog.addEventListener('click', event => {
   if (event.target === dialog) dialog.close();
 });
 dialog.addEventListener('close', () => {
+  restoreLogin();
   if (goToLogin) {
     goToLogin = false;
     document.querySelector('#privateLogin [name="email"]')?.focus();
