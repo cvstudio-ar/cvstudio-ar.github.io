@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#101010">
   <title>Monzón | Cortinas metálicas a medida</title>
   <link rel="icon" href="assets/logo.webp">
-  <link rel="stylesheet" href="site.css?v=7">
+  <link rel="stylesheet" href="site.css?v=8">
   <link rel="stylesheet" href="about.css?v=4">
   <link rel="stylesheet" href="welcome.css">
-  <script type="module" src="site.js?v=10"></script>
+  <script type="module" src="site.js?v=11"></script>
 </head>
 <body>
   <div class="welcome" id="welcome" aria-hidden="true" hidden>
@@ -233,6 +233,18 @@
       <h2>Trabajos realizados</h2>
       <ul class="service-list work-list" id="project-list"></ul>
     </section>
+    <section class="location-section" id="ubicacion" aria-labelledby="map-title">
+      <div class="wrap">
+        <div class="location-header">
+          <div>
+            <h2 id="map-title">NUESTRA UBICACIÓN</h2>
+            <address id="map-address">Pilar 3974, Francisco Álvarez, Moreno, Buenos Aires, Argentina.</address>
+          </div>
+          <a class="button" id="map-directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=Pilar%203974%2C%20Francisco%20%C3%81lvarez%2C%20Moreno%2C%20Buenos%20Aires%2C%20Argentina" target="_blank" rel="noopener noreferrer">Cómo llegar</a>
+        </div>
+        <iframe class="location-map" id="location-map" title="Google Maps: Pilar 3974, Francisco Álvarez" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
+      </div>
+    </section>
   </main>
   <dialog class="product-dialog" id="product-dialog" aria-labelledby="product-title">
     <form method="dialog" class="product-close">
@@ -262,7 +274,7 @@
           <img src="assets/logo.webp" alt="" width="52" height="52" loading="lazy">
           <span>Monzón <small>Cortinas metálicas</small></span>
         </a>
-        <p id="location">Francisco Álvarez, Moreno, Buenos Aires</p>
+        <p id="location">Pilar 3974, Francisco Álvarez, Moreno, Buenos Aires, Argentina</p>
       </div>
       <div>
         <h2>Contacto</h2>

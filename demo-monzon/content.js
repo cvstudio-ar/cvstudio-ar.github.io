@@ -1,3 +1,5 @@
+import { defaultAddress } from './maps.js';
+
 const storageKey = 'cvstudio.demo-monzon.content.v1';
 export const defaultAboutImage = 'assets/taller-transparente.png';
 const previousAboutText = 'Fabricamos, instalamos, reparamos y automatizamos cortinas metálicas. Te asesoramos para elegir una solución acorde a las dimensiones y al uso de tu espacio.';
@@ -39,7 +41,13 @@ const defaults = {
   logo: 'assets/logo.webp',
   red: '#d50000',
   graphite: '#292b30',
-  location: 'Francisco Álvarez, Moreno, Buenos Aires',
+  location: defaultAddress,
+  mapTitle: 'NUESTRA UBICACIÓN',
+  mapQuery: '',
+  mapLink: '',
+  mapVisible: true,
+  mapHeight: 280,
+  mapMobileHeight: 220,
   phone: '+54 9 11 2823-5850',
   urgent: '+54 9 11 3689-7146',
   email: 'cortinasmonzon@gmail.com',
@@ -89,6 +97,7 @@ export const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sáb
 
 function normalizeContent(saved) {
   const data = { ...structuredClone(defaults), ...saved };
+  if (data.location === 'Francisco Álvarez, Moreno, Buenos Aires') data.location = defaultAddress;
   if (data.aboutImage === 'assets/taller.webp') data.aboutImage = defaultAboutImage;
   if (data.aboutTitle === 'Monzón Cortinas Metálicas') data.aboutTitle = defaults.aboutTitle;
   if (data.aboutText === previousAboutText || data.aboutText === previousExpandedAboutText) data.aboutText = aboutText;

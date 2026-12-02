@@ -9,7 +9,7 @@
   <link rel="icon" href="../assets/logo.webp">
   <link rel="stylesheet" href="../site.css?v=6">
   <link rel="stylesheet" href="gestion.css?v=3">
-  <script type="module" src="gestion.js?v=9"></script>
+  <script type="module" src="gestion.js?v=10"></script>
 </head>
 <body class="management">
   <header class="top admin-header">
@@ -115,6 +115,12 @@
           </section>
           <section class="admin-card" id="contacto" data-module hidden aria-labelledby="module-title">
             <h2>Canales de contacto</h2><div class="fields" id="contact-fields"></div>
+            <div class="settings-group">
+              <h2>Mapa y dirección comercial</h2>
+              <p id="map-query-help">Si no indicás otra ubicación, el marcador usa la dirección comercial.</p>
+              <p id="map-link-help">Dejá el enlace vacío para generar las indicaciones automáticamente. Para personalizarlo, usá un enlace de indicaciones de Google Maps con destino.</p>
+              <div class="fields" id="map-fields"></div>
+            </div>
           </section>
           <section class="admin-card" id="horarios" data-module hidden aria-labelledby="module-title">
             <h2>Horarios comerciales</h2>

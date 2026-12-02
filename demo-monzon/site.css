@@ -104,6 +104,11 @@ h3 { font-size: 1.3rem; }
 .service-list p { margin: .5rem 0 0; color: var(--steel); }
 .service-list img { width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; margin-bottom: .75rem; }
 .work-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.location-section { padding-block: clamp(1.6rem, 3vw, 2.7rem); border-top: 1px solid var(--line); background: linear-gradient(140deg, #22242a, #151618 77%); }
+.location-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .8rem 1.5rem; margin-bottom: 1rem; }
+.location-header h2 { color: var(--red); font-size: clamp(1.75rem, 4vw, 3rem); text-transform: uppercase; }
+.location-header address { margin-top: .45rem; color: var(--steel); font-style: normal; overflow-wrap: break-word; }
+.location-map { display: block; width: 100%; height: var(--map-height, 280px); background: #24262c; border: 1px solid #ffffff2b; border-radius: .55rem; box-shadow: 0 .65rem 1.4rem #0005; }
 footer { border-top: 1px solid var(--line); background: #17181a; }
 .footer-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.4rem; padding-block: 2rem; }
 .footer-content h2 { font-size: .9rem; letter-spacing: 0; margin-bottom: .7rem; }
@@ -150,6 +155,7 @@ footer { border-top: 1px solid var(--line); background: #17181a; }
   .about-grid { grid-template-columns: 1fr; }
   .product-detail { grid-template-columns: 1fr; padding: 3.75rem 1rem 1rem; }
   .product-copy { padding: 0; }
+  .location-map { height: var(--map-mobile-height, 220px); }
   .footer-bar { padding-bottom: max(4.6rem, calc(env(safe-area-inset-bottom) + 4rem)); }
   .whatsapp.mobile-overlap:not(:focus) { visibility: hidden; }
 }

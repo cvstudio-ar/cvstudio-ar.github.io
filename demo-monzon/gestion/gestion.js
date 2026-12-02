@@ -1,6 +1,7 @@
-import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js?v=7';
-import { differentialIcons } from '../about.js?v=4';
+import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js?v=8';
+import { differentialIcons } from '../about.js?v=5';
 import { parseHours } from '../hours.js';
+import { customDirections } from '../maps.js';
 
 const sessionKey = 'cvstudio.demo-monzon.session.v1';
 const byId = id => document.getElementById(id);
@@ -80,7 +81,7 @@ function field(parent, data, key, label, type = 'text', options = {}) {
     data[key] = options.preserveLines ? input.value : trimmed;
     let message = '';
     if (input.required && !trimmed) message = 'Completá este campo.';
-    if (type === 'url' && !socialUrl(data[key])) message = 'Ingresá un enlace válido que empiece con https://.';
+    if (type === 'url' && trimmed && !socialUrl(data[key])) message = 'Ingresá un enlace válido que empiece con https://.';
     if (type === 'tel' && !/^([1-9][0-9]{7,14})$/.test(data[key].replace(/\D/g, ''))) {
       message = 'Ingresá el número completo con código de país, por ejemplo +54 9 11 2823-5850.';
     }
@@ -297,8 +298,9 @@ function renderEditor() {
   const shutter = byId('shutter-fields');
   const welder = byId('welder-fields');
   const contact = byId('contact-fields');
+  const map = byId('map-fields');
   const hours = byId('hours-fields');
-  for (const section of [identity, hero, heroBenefits, about, shutter, welder, contact, hours]) section.replaceChildren();
+  for (const section of [identity, hero, heroBenefits, about, shutter, welder, contact, map, hours]) section.replaceChildren();
   field(hero, draft, 'heroLead', 'Título de portada', 'text', { maxLength: 90 });
   field(hero, draft, 'heroHighlight', 'Texto destacado de portada', 'text', { maxLength: 65 });
   field(hero, draft, 'heroDescription', 'Descripción de portada', 'textarea', { preserveLines: true });
@@ -330,7 +332,18 @@ function renderEditor() {
   field(contact, draft, 'urgent', 'WhatsApp de urgencias', 'tel');
   field(contact, draft, 'email', 'Correo principal', 'email');
   field(contact, draft, 'otherEmail', 'Correo secundario', 'email', { required: false });
-  field(contact, draft, 'location', 'Ubicación');
+  field(map, draft, 'location', 'Dirección comercial');
+  field(map, draft, 'mapQuery', 'Ubicación del marcador', 'text', {
+    required: false, descriptionId: 'map-query-help'
+  });
+  field(map, draft, 'mapLink', 'Enlace de Google Maps', 'url', {
+    required: false, maxLength: 2048, descriptionId: 'map-link-help',
+    validate: value => !value || customDirections(value) ? '' : 'Ingresá un enlace de indicaciones de Google Maps que incluya un destino.'
+  });
+  field(map, draft, 'mapTitle', 'Título de la sección', 'text', { maxLength: 80 });
+  field(map, draft, 'mapHeight', 'Altura en escritorio (px)', 'number', { min: 200, max: 600, step: 1 });
+  field(map, draft, 'mapMobileHeight', 'Altura en celular (px)', 'number', { min: 200, max: 600, step: 1 });
+  checkField(map, draft, 'mapVisible', 'Mostrar la sección del mapa');
   field(contact, draft, 'facebook', 'Facebook', 'url');
   field(contact, draft, 'instagram', 'Instagram', 'url');
   field(contact, draft, 'message', 'Mensaje inicial de WhatsApp', 'textarea');

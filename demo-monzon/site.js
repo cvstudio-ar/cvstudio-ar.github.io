@@ -1,6 +1,7 @@
-import { days, imageUrl, readContent, socialUrl, watchContent } from './content.js?v=7';
-import { createAbout } from './about.js?v=4';
+import { days, imageUrl, readContent, socialUrl, watchContent } from './content.js?v=8';
+import { createAbout } from './about.js?v=5';
 import { getCommercialHours } from './hours.js';
+import { mapDirections, mapEmbed, mapHeight } from './maps.js';
 import { showWelcome } from './welcome.js';
 
 const byId = id => document.getElementById(id);
@@ -142,6 +143,27 @@ function updateFloatingContact() {
   });
 }
 
+function renderMap(data) {
+  const section = byId('ubicacion');
+  const frame = byId('location-map');
+  section.hidden = !data.mapVisible;
+  if (section.hidden) {
+    frame.hidden = true;
+    frame.removeAttribute('src');
+    return;
+  }
+  const location = data.mapQuery.trim() || data.location;
+  byId('map-title').textContent = data.mapTitle;
+  byId('map-address').textContent = data.location;
+  byId('map-directions').href = mapDirections(location, data.mapLink);
+  section.style.setProperty('--map-height', mapHeight(data.mapHeight, 280) + 'px');
+  section.style.setProperty('--map-mobile-height', mapHeight(data.mapMobileHeight, 220) + 'px');
+  const source = mapEmbed(location);
+  frame.title = 'Google Maps: ' + location;
+  if (frame.getAttribute('src') !== source) frame.src = source;
+  frame.hidden = false;
+}
+
 function render() {
   const data = readContent();
   const root = document.documentElement;
@@ -157,6 +179,7 @@ function render() {
   document.querySelectorAll('.brand img').forEach(image => { image.src = imageUrl(data.logo) || 'assets/logo.webp'; });
   renderAbout(data);
   byId('location').textContent = data.location;
+  renderMap(data);
   for (const id of ['facebook', 'instagram']) {
     const link = socialUrl(data[id]);
     if (link) byId(id).href = link;

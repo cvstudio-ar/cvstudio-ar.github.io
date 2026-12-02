@@ -1,4 +1,4 @@
-import { defaultAboutImage, imageUrl } from './content.js?v=7';
+import { defaultAboutImage, imageUrl } from './content.js?v=8';
 
 export const differentialIcons = {
   measure: { label: 'Medición', path: 'M4 15 15 4l5 5L9 20zM12 7l2 2m-5 1 2 2m-5 1 2 2' },
