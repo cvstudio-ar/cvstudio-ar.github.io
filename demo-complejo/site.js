@@ -41,7 +41,9 @@ function render(){
   '<nav id="top-nav" data-entrance="menu" aria-label="Navegación principal">'+links.map(([id,label])=>'<a href="#'+id+'">'+label+'</a>').join('')+
   internal('Disponibilidad','disponibilidad','small outline')+'</nav>';
  const lines=site.heroTitle.split('\n').filter(Boolean);
- const headline=lines.length>1?lines.slice(0,-1).map(esc).join('<br>')+'<br><em>'+esc(lines.at(-1))+'</em>':esc(lines[0]||site.name);
+ const originalTitle=lines.join(' ')==='Los mejores momentos merecen un lugar especial.';
+ const headline=originalTitle?'Los mejores momentos<br class="hero-line-break"> merecen un lugar <span class="hero-accent">especial.</span>':
+  lines.length>1?lines.slice(0,-1).map(esc).join('<br>')+'<br><span class="hero-accent">'+esc(lines.at(-1))+'</span>':esc(lines[0]||site.name);
  const gallery=visible(site.gallery),events=visible(site.events),specs=['Hasta '+site.capacity+' personas',...site.features];
  const rates=site.pricing.rows.filter(rate=>!rate.to||rate.to>=dateKey());
  const mapUrl=external(site.contact.maps)||(site.contact.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(site.contact.address):'');
