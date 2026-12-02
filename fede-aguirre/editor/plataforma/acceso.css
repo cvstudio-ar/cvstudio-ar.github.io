@@ -207,7 +207,7 @@
     --access-art-height: min(56vw, 34rem);
     justify-content: flex-start;
     align-items: center;
-    padding-top: calc(var(--access-art-height) - 1.35rem);
+    padding-top: calc(var(--access-art-height) + 2.85rem);
     padding-bottom: 1.5rem;
   }
 
@@ -238,7 +238,7 @@
 
 @media (max-width: 600px) {
   .platform:has(#privateLogin) {
-    --access-art-height: min(114vw, 28rem);
+    --access-art-height: min(103vw, 26rem);
   }
 
   .platform:has(#privateLogin)::before,
@@ -396,6 +396,11 @@
 }
 
 @media (max-width: 850px), (max-aspect-ratio: 7/5) {
+  .platform:has(#privateLogin) .access-plans-trigger {
+    top: calc(var(--access-art-height) - .4rem);
+    right: max(var(--access-gutter), calc((100vw - 27rem) / 2));
+  }
+
   .platform:has(.access-plans[open]) > :is(#app, #status) {
     --access-pull: max(var(--access-gutter), calc((100vw - 27rem) / 2));
   }
