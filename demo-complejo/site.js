@@ -72,8 +72,8 @@ function render(){
    (p.deposit?' · Seña '+esc(money(p.deposit)):'')+'<br><small>'+esc([rateLabels[p.kind],p.kind==='weekday'?p.weekday:'',p.from?'Desde '+niceDate(p.from):'',
    p.to?'Hasta '+niceDate(p.to):'',p.detail].filter(Boolean).join(' · '))+'</small></li>').join('')+'</ul>':'')+
   '</div><div id="calendar" class="reveal"></div></div></section>'+
-  '<section id="ubicacion" class="scenic location"><div class="scenic-media">'+image(site.location,'','', '100vw')+'</div><div class="wrap location-layout"><div class="reveal">'+
-  sectionTitle('Ubicación',site.locationTitle)+'</div><aside class="location-info reveal"><h3>Encontranos</h3><p>'+esc(site.contact.address||'Dirección pendiente de confirmación.')+'</p>'+
+  '<section id="ubicacion" class="scenic location" aria-labelledby="location-contact-title"><div class="scenic-media">'+image(site.location,'','', '100vw')+
+  '</div><div class="wrap location-layout"><aside class="location-info reveal"><h2 id="location-contact-title">Encontranos</h2><p>'+esc(site.contact.address||'Dirección pendiente de confirmación.')+'</p>'+
   (site.contact.hours?'<p>'+text(site.contact.hours)+'</p>':'')+
   (site.contact.address?'<details><summary>Ver en Google Maps</summary><iframe loading="lazy" title="Ubicación en Google Maps" src="https://www.google.com/maps?q='+esc(encodeURIComponent(site.contact.address))+'&amp;output=embed" referrerpolicy="no-referrer"></iframe></details>':'')+
   '<div class="actions">'+externalLink('Cómo llegar',mapUrl,'gold')+externalLink('WhatsApp',ws,'outline')+'</div>'+
