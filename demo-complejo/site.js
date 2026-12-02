@@ -4,6 +4,8 @@ import {asset,availability,calendarMonth,change,dateKey,esc,external,money,month
 
 const $=s=>document.querySelector(s),main=$('main'),nav=$('#site-header'),footer=$('#site-footer'),viewer=$('#viewer'),booking=$('#booking');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), pointer=matchMedia('(hover: hover) and (pointer: fine)');
+const documentRoot=document.documentElement,heroMedia=$('.hero-media');
+let cover='quincho';
 let state=read(),month=dateKey(),spaceIndex=0,photoIndex=0,observer,down=0;
 const prev='‹',next='›';
 const status={free:'Disponible',confirmed:'Reservada',blocked:'No disponible',past:'Fecha pasada'};
@@ -19,8 +21,8 @@ function image(id,alt='',priority=false,sizes='(max-width: 700px) 100vw, 50vw'){
 const internal=(label,id,kind='')=>'<a class="action '+kind+'" href="#'+id+'">'+esc(label)+'</a>';
 const externalLink=(label,link,kind='')=>link?'<a class="action '+kind+'" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'';
 const text=v=>esc(v).replace(/\n/g,'<br>');
-function brand(site){
- return '<a class="brand" href="#contenido" aria-label="'+esc(site.name)+' · Inicio">'+
+function brand(site,entrance=false){
+ return '<a class="brand"'+(entrance?' data-entrance="brand"':'')+' href="#contenido" aria-label="'+esc(site.name)+' · Inicio">'+
   (site.logo&&asset(site.logo,state)?'<img alt="" src="'+esc(asset(site.logo,state))+'">':'<span class="brand-mark" aria-hidden="true"><i></i></span>')+
   '<span><strong>'+esc(site.name)+'</strong><small>'+esc(site.tagline)+'</small></span></a>';
 }
@@ -35,8 +37,8 @@ function contactLinks(site){
 function render(){
  const {site}=state;
  theme(site);document.title=site.name+' — '+site.tagline;
- nav.innerHTML=brand(site)+'<button class="menu-toggle" type="button" aria-controls="top-nav" aria-expanded="false">Menú</button>'+
-  '<nav id="top-nav" aria-label="Navegación principal">'+links.map(([id,label])=>'<a href="#'+id+'">'+label+'</a>').join('')+
+ nav.innerHTML=brand(site,true)+'<button class="menu-toggle" data-entrance="menu" type="button" aria-controls="top-nav" aria-expanded="false">Menú</button>'+
+  '<nav id="top-nav" data-entrance="menu" aria-label="Navegación principal">'+links.map(([id,label])=>'<a href="#'+id+'">'+label+'</a>').join('')+
   internal('Disponibilidad','disponibilidad','small outline')+'</nav>';
  const lines=site.heroTitle.split('\n').filter(Boolean);
  const headline=lines.length>1?lines.slice(0,-1).map(esc).join('<br>')+'<br><em>'+esc(lines.at(-1))+'</em>':esc(lines[0]||site.name);
@@ -44,10 +46,15 @@ function render(){
  const rates=site.pricing.rows.filter(rate=>!rate.to||rate.to>=dateKey());
  const mapUrl=external(site.contact.maps)||(site.contact.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(site.contact.address):'');
  const ws=whatsapp(site,'Hola, quisiera consultar disponibilidad en '+site.name+'.');
- main.innerHTML='<section class="hero" aria-labelledby="principal"><div class="hero-media">'+image(site.hero,'',true,'100vw')+'</div>'+
-  '<div class="hero-copy wrap"><div class="hero-intro"><p class="eyebrow"><span></span> '+esc(site.tagline)+'</p><h1 id="principal">'+headline+
-  '</h1><p class="hero-text">'+esc(site.heroText)+'</p><div class="actions">'+internal(site.explore,'espacio','gold')+
-  internal(site.reserve,'disponibilidad','outline')+'</div></div><a class="hero-down" href="#espacio"><span aria-hidden="true">↓</span> Explorá el complejo</a></div></section>'+
+ if(cover!==site.hero){
+  heroMedia.innerHTML=image(site.hero,'',true,'100vw');
+  cover=site.hero;
+ }
+ $('.hero-copy').innerHTML='<div class="hero-intro"><p class="eyebrow" data-entrance="eyebrow"><span></span> '+esc(site.tagline)+
+  '</p><h1 id="principal" data-entrance="title">'+headline+'</h1><p class="hero-text" data-entrance="description">'+
+  esc(site.heroText)+'</p><div class="actions" data-entrance="actions">'+internal(site.explore,'espacio','gold')+
+  internal(site.reserve,'disponibilidad','outline')+'</div></div><a class="hero-down" data-entrance="indicator" href="#espacio"><span aria-hidden="true">↓</span> Explorá el complejo</a>';
+ $('#home-sections').innerHTML=
   '<section id="espacio" class="intro section-light"><div class="wrap editorial"><div class="editorial-photo reveal">'+image(site.intro,'','', '(max-width: 800px) 100vw, 55vw')+
   '<div class="photo-note">El complejo al atardecer <span>Imagen conceptual</span></div></div><div class="intro-copy reveal">'+sectionTitle('El complejo',site.introTitle)+
   '<p>'+esc(site.introText)+'</p><ul class="features">'+specs.map((s,i)=>'<li><span aria-hidden="true">'+(i===0?'◎':'◇')+'</span>'+esc(s)+'</li>').join('')+'</ul></div></div></section>'+
@@ -195,4 +202,32 @@ addEventListener('scroll',()=>{
 },{passive:true});
 watch(()=>{state=read();render();});
 addEventListener('pageshow',e=>{if(e.persisted){state=read();render();}});
+function revealOpening(){
+ if(reduced.matches||location.hash){
+  delete documentRoot.dataset.opening;
+  return;
+ }
+ let seen=false;
+ try{
+  const key='cvstudio.el-quincho.opening-seen';
+  seen=sessionStorage.getItem(key)==='1';
+  sessionStorage.setItem(key,'1');
+ }catch{}
+ if(seen){
+  documentRoot.dataset.opening='quick';
+  setTimeout(()=>{delete documentRoot.dataset.opening;},360);
+  return;
+ }
+ const image=heroMedia.querySelector('img');
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const finish=()=>{
+  if(documentRoot.dataset.opening!=='waiting')return;
+  documentRoot.dataset.opening='reveal';
+  setTimeout(()=>{delete documentRoot.dataset.opening;},940);
+ };
+ if(!image){finish();return;}
+ Promise.race([image.decode().catch(()=>{}).then(()=>wait(200)),wait(660)]).then(finish);
+}
+$('.skip').addEventListener('click',()=>{delete documentRoot.dataset.opening;});
 render();
+revealOpening();

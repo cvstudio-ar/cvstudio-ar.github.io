@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-AR">
+<html lang="es-AR" data-opening="waiting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,13 +13,23 @@
 <meta property="og:image" content="https://cvstudio.com.ar/demo-complejo/assets/quincho.webp">
 <meta name="twitter:card" content="summary_large_image">
 <title>El Quincho — Eventos &amp; Encuentros</title>
-<link rel="stylesheet" href="site.css?v=1">
-<script type="module" src="site.js?v=1"></script>
+<link rel="stylesheet" href="site.css?v=2">
+<script type="module" src="site.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header id="site-header" class="top"></header>
-<main id="contenido"></main>
+<main id="contenido">
+  <section class="hero" aria-labelledby="principal">
+    <div class="hero-media">
+      <img src="assets/quincho.webp" srcset="assets/quincho-small.webp 850w, assets/quincho.webp 1671w" sizes="100vw"
+        width="1671" height="941" alt="Quincho iluminado con mesa preparada y vista a la piscina" fetchpriority="high">
+    </div>
+    <div class="opening-signal" aria-hidden="true"></div>
+    <div class="hero-copy wrap"></div>
+  </section>
+  <div id="home-sections"></div>
+</main>
 <footer id="site-footer"></footer>
 <dialog id="viewer" aria-label="Galería de fotografías"></dialog>
 <dialog id="booking" aria-labelledby="booking-title"></dialog>
