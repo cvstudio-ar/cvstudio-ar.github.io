@@ -1,6 +1,6 @@
-import {photos} from './content.js?v=1';
+import {photos} from './content.js?v=2';
 import {asset,availability,calendarMonth,change,dateKey,esc,external,money,monthName,moveMonth,niceDate,offset,
-  phoneDigits,read,saveBooking,theme,visible,watch,whatsapp} from './store.js?v=1';
+  phoneDigits,read,saveBooking,theme,visible,watch,whatsapp} from './store.js?v=2';
 
 const $=s=>document.querySelector(s),main=$('main'),nav=$('#site-header'),footer=$('#site-footer'),viewer=$('#viewer'),booking=$('#booking');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), pointer=matchMedia('(hover: hover) and (pointer: fine)');

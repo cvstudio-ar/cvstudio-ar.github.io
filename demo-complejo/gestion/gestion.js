@@ -1,6 +1,6 @@
-import {palette,photos} from '../content.js?v=1';
+import {palette,photos} from '../content.js?v=2';
 import {asset,availability,bookingLabels,calendarMonth,change,clean,compress,dateKey,esc,external,money,monthName,moveMonth,
-  niceDate,offset,read,saveBooking,setDay,theme,watch} from '../store.js?v=1';
+  niceDate,offset,read,saveBooking,setDay,theme,watch} from '../store.js?v=2';
 
 const panel=document.querySelector('#panel'),dialog=document.querySelector('#record');
 const session='cvstudio.el-quincho.gestion.v1';
@@ -12,7 +12,7 @@ const heroFields={heroTitle:'Título principal',heroText:'Descripción de portad
  introTitle:'Título de presentación',introText:'Descripción de presentación',spacesTitle:'Título de instalaciones',galleryTitle:'Título de galería',
  eventsTitle:'Título de eventos',bookingTitle:'Título de disponibilidad',locationTitle:'Título de ubicación',faqTitle:'Título de preguntas frecuentes',
  closingTitle:'Título de cierre'};
-const colorLabels={ink:'Negro carbón',olive:'Oliva oscuro',leaf:'Oliva suave',sand:'Beige cálido',gold:'Dorado champagne',white:'Blanco cálido'};
+const colorLabels={ink:'Negro carbón',graphite:'Grafito oscuro',gold:'Dorado champagne',sand:'Beige cálido',white:'Blanco marfil'};
 const priceTypes={general:'Tarifa general',weekday:'Día de la semana',season:'Temporada',special:'Precio especial'};
 const days=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 let tab='home',state=read(),month=dateKey(),day=dateKey(),filters={date:'',name:'',state:''};
@@ -129,7 +129,8 @@ function contentView(){
   imageField('logo','Logo',s.logo,true)+imageField('hero','Foto de portada',s.hero)+imageField('intro','Foto de presentación',s.intro)+
   imageField('location','Foto de ubicación',s.location)+imageField('closing','Foto de cierre',s.closing))+
   area('features','Características del complejo, una por línea',s.features.join('\n'),'maxlength="500"')+
-  '<div class="color-grid">'+Object.entries(colorLabels).map(([k,v])=>input(k,v,s.colors[k]||palette[k],'type="color"')).join('')+'</div>'+
+  '<div class="color-grid">'+Object.entries(s.colors.detail?{...colorLabels,detail:'Acento secundario'}:colorLabels)
+   .map(([k,v])=>input(k,v,s.colors[k]||palette[k],'type="color"')).join('')+'</div>'+
   '<p class="subtle">Para subir un logo o una foto personalizada, usá la biblioteca de Galería. Podés elegirlos acá después.</p>'))+
   group('Títulos, textos y botones',form('copy',grid(Object.entries(heroFields).map(([k,v])=>
    k.endsWith('Text')||k==='heroTitle'?area(k,v,s[k],'required maxlength="500"'):input(k,v,s[k],'required maxlength="120"')).join(''))));
@@ -232,7 +233,7 @@ async function submitForm(event){
     for(const k of images)checkAsset(s,data[k],k==='logo');
     Object.assign(s.site,Object.fromEntries(images.map(k=>[k,data[k]])),{name,tagline,capacity,
      features:data.features.split(/\r?\n/).map(clean).filter(Boolean).slice(0,10),
-     colors:Object.fromEntries(Object.keys(palette).map(k=>[k,data[k]]))});
+     colors:Object.fromEntries([...Object.keys(palette),...(data.detail?['detail']:[])].map(k=>[k,data[k]]))});
    }
    if(kind==='copy')for(const k of Object.keys(heroFields)){if(!clean(data[k]))throw new Error('Completá todos los textos.');s.site[k]=clean(data[k]);}
    if(kind==='settings'){

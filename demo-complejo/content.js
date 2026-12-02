@@ -1,4 +1,4 @@
-export const palette={ink:'#151714',olive:'#30382B',leaf:'#747D61',sand:'#E8DFD0',gold:'#C5A36D',white:'#F8F5EF'};
+export const palette={ink:'#141414',graphite:'#242321',gold:'#C5A36D',sand:'#E8DFD0',white:'#F8F5EF'};
 export const photos={
  quincho:'Quincho iluminado con mesa preparada y vista a la piscina', parque:'Vista aérea del complejo y el parque al atardecer',
  piscina:'Piscina climatizada junto al quincho', parrilla:'Parrilla encendida y mesa de madera bajo techo',

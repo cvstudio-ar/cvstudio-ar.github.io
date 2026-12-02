@@ -1,4 +1,4 @@
-import {content,photos} from './content.js?v=1';
+import {content,palette,photos} from './content.js?v=2';
 const key='cvstudio.el-quincho.demo.v1';
 export const bookingLabels={pending:'Pendiente',confirmed:'Confirmada',cancelled:'Cancelada'};
 export const dateKey=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Argentina/Buenos_Aires'}).format(value||new Date());
@@ -32,8 +32,26 @@ function makeDemo(){
    {...demo(7,'Consulta de ejemplo','Aniversarios','pending'),phone:'00000000',email:'consulta@example.com'}]};
 }
 export function read(){
- try{const current=JSON.parse(localStorage.getItem(key));if(current?.site&&Array.isArray(current.bookings))return current;}catch{}
+ try{
+  const current=JSON.parse(localStorage.getItem(key));
+  if(current?.site&&Array.isArray(current.bookings)){
+   current.site.colors=normalizeColors(current.site.colors);
+   return current;
+  }
+ }catch{}
  return makeDemo();
+}
+const isColor=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
+function normalizeColors(saved={}){
+ const colors={...palette};
+ for(const key of Object.keys(colors))if(isColor(saved?.[key]))colors[key]=saved[key];
+ if(!isColor(saved?.graphite)){
+  if(colors.ink.toLowerCase()==='#151714')colors.ink=palette.ink;
+  if(isColor(saved?.olive)&&saved.olive.toLowerCase()!=='#30382b')colors.graphite=saved.olive;
+ }
+ const detail=saved?.detail??saved?.leaf;
+ if(isColor(detail)&&(isColor(saved?.detail)||detail.toLowerCase()!=='#747d61'))colors.detail=detail;
+ return colors;
 }
 export async function change(operation){
  const apply=()=>{
@@ -101,8 +119,9 @@ export function moveMonth(day,n){
 }
 export function theme(site){
  for(const [name,value] of Object.entries(site.colors)){
-  if(/^#[0-9a-f]{6}$/i.test(value))document.documentElement.style.setProperty('--'+name,value);
+  if(isColor(value))document.documentElement.style.setProperty('--'+name,value);
  }
+ if(!site.colors.detail)document.documentElement.style.removeProperty('--detail');
 }
 export async function compress(file){
  if(!/^image\/(webp|png|jpeg)$/.test(file.type)||file.size>15*1024*1024)throw new Error('Elegí una foto WebP, JPG o PNG de hasta 15 MB.');
