@@ -1,5 +1,6 @@
 import { days, defaultAboutImage, imageUrl, readContent, socialUrl, watchContent } from './content.js?v=2';
 import { getCommercialHours } from './hours.js';
+import { showWelcome } from './welcome.js';
 
 const byId = id => document.getElementById(id);
 let schedule;
@@ -103,6 +104,7 @@ function render() {
 }
 
 render();
+showWelcome(byId('welcome'), document.querySelector('.hero-image').src, document.querySelector('.brand img').src);
 tickHours();
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) renderHours();

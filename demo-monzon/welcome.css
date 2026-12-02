@@ -1,0 +1,95 @@
+.welcome {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background: #101010;
+  color: white;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 260ms ease-out;
+}
+.welcome-background, .welcome::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.welcome-background {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 58% center;
+  filter: blur(12px);
+  transform: scale(1.075);
+}
+.welcome::before {
+  content: "";
+  z-index: -1;
+  background: radial-gradient(ellipse at center, #10101060, #101010e8 80%);
+}
+.welcome-body { width: min(23rem, calc(100% - 4rem)); text-align: center; }
+.welcome-logo {
+  width: clamp(4rem, 16vw, 6.5rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  margin: 0 auto .9rem;
+}
+.welcome-title { margin: 0 0 1.2rem; font-weight: 800; letter-spacing: .18em; font-size: clamp(1.15rem, 5vw, 1.65rem); }
+.welcome-track { position: relative; height: .22rem; background: #bfc5cc48; }
+.welcome-weld {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--weld-progress, 0));
+  transform-origin: left;
+  background: linear-gradient(90deg, #8c0000, var(--red) 56%, #fff0e9);
+  box-shadow: 0 0 .45rem #e9000070;
+}
+.welcome-electrode {
+  position: absolute;
+  left: calc(var(--weld-progress, 0) * 100%);
+  top: 50%;
+  width: .36rem;
+  height: .36rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 .38rem .12rem #ff8f63, 0 0 .9rem .12rem #d50000;
+}
+.welcome-electrode::before {
+  content: "";
+  position: absolute;
+  bottom: 55%;
+  left: 60%;
+  width: 2.75rem;
+  height: .19rem;
+  transform: rotate(-37deg);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #fff2e8, #c8cbd0 27%, #555961 65%, transparent 100%);
+}
+.welcome-electrode i {
+  position: absolute;
+  inset: 30%;
+  width: .14rem;
+  height: .14rem;
+  border-radius: 50%;
+  background: #ffe4bc;
+  animation: weld-spark .45s ease-out infinite;
+}
+.welcome-electrode i:nth-child(1) { --spark-x: -.95rem; --spark-y: -.64rem; }
+.welcome-electrode i:nth-child(2) { --spark-x: .75rem; --spark-y: -.82rem; animation-delay: -.15s; }
+.welcome-electrode i:nth-child(3) { --spark-x: -.55rem; --spark-y: .6rem; animation-delay: -.3s; }
+@keyframes weld-spark {
+  from { opacity: .85; transform: translate(0, 0) scale(1); }
+  to { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(.25); }
+}
+.welcome-percent { margin: .8rem 0 0; color: #e2e4e8; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.welcome-finished .welcome-electrode i { animation: none; opacity: 0; }
+.welcome-leaving { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .welcome { display: none; }
+  .welcome-electrode i { animation: none; }
+}
