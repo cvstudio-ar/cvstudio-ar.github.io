@@ -7,7 +7,7 @@
 }
 .about .about-grid {
   width: min(100% - clamp(2rem, 4.4vw, 6rem), 107rem);
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, .61fr) minmax(0, 1fr);
   gap: clamp(1.25rem, 4.5vw, 5.25rem);
   padding-block: clamp(3rem, 6vw, 6.5rem);
   align-items: center;
@@ -20,7 +20,7 @@
   object-fit: contain;
 }
 .about .about-photo.about-cutout { width: min(100%, 58rem); }
-.welder { display: block; width: 100%; height: auto; overflow: visible; }
+.welder { display: block; width: 100%; height: auto; aspect-ratio: 860 / 680; overflow: visible; }
 .about-copy { min-width: 0; max-width: 49rem; }
 .about-copy h2 { max-width: 17ch; font-size: clamp(2.35rem, 4.4vw, 5rem); }
 .about .about-copy #about-text p {
@@ -169,6 +169,7 @@
 @media (max-width: 860px) {
   .about .about-grid { grid-template-columns: minmax(0, 1fr); gap: .4rem; padding-top: 1.4rem; }
   .about-visual { max-width: min(100%, 39rem); justify-self: center; width: 100%; }
+  .welder { width: 70%; }
   .about-copy { max-width: none; }
 }
 @media (max-width: 360px) {

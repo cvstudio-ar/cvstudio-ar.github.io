@@ -1,11 +1,15 @@
 const storageKey = 'cvstudio.demo-monzon.content.v1';
 export const defaultAboutImage = 'assets/taller-transparente.png';
 const previousAboutText = 'Fabricamos, instalamos, reparamos y automatizamos cortinas metálicas. Te asesoramos para elegir una solución acorde a las dimensiones y al uso de tu espacio.';
-const aboutText = [
+const previousExpandedAboutText = [
   'Nos especializamos en la fabricación e instalación de cortinas metálicas a medida, ofreciendo soluciones de seguridad para comercios, industrias, depósitos y propiedades particulares.',
   'Brindamos un servicio integral que abarca desde el asesoramiento inicial y la fabricación hasta la instalación, automatización, reparación y mantenimiento de cortinas y motores.',
   'Nuestro compromiso es ofrecer soluciones resistentes, funcionales y adaptadas a las necesidades de cada cliente, priorizando la calidad, la seguridad y la confianza en cada trabajo.',
   'Contamos con atención personalizada, presupuestos sin cargo, servicio de urgencias las 24 horas y envíos a nivel nacional.'
+].join('\n\n');
+const aboutText = [
+  'Fabricamos e instalamos cortinas metálicas a medida para comercios, industrias, depósitos y viviendas. Te asesoramos para elegir un cierre seguro y adecuado al uso de cada espacio.',
+  'También automatizamos, reparamos y mantenemos cortinas y motores. Ofrecemos presupuestos sin cargo, atención de urgencias las 24 horas y envíos a todo el país.'
 ].join('\n\n');
 
 const defaults = {
@@ -85,7 +89,7 @@ export const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sáb
 function normalizeContent(saved) {
   const data = { ...structuredClone(defaults), ...saved };
   if (data.aboutImage === 'assets/taller.webp') data.aboutImage = defaultAboutImage;
-  if (data.aboutText === previousAboutText) data.aboutText = aboutText;
+  if (data.aboutText === previousAboutText || data.aboutText === previousExpandedAboutText) data.aboutText = aboutText;
   if (saved && !Object.hasOwn(saved, 'aboutUsePhoto') && Object.hasOwn(saved, 'aboutImage')) {
     data.aboutUsePhoto = data.aboutImage !== defaultAboutImage;
   }
