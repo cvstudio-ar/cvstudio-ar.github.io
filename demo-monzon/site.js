@@ -1,9 +1,11 @@
-import { days, defaultAboutImage, imageUrl, readContent, socialUrl, watchContent } from './content.js?v=3';
+import { days, imageUrl, readContent, socialUrl, watchContent } from './content.js?v=4';
+import { createAbout } from './about.js';
 import { getCommercialHours } from './hours.js';
 import { showWelcome } from './welcome.js';
 
 const byId = id => document.getElementById(id);
 const dialog = byId('product-dialog');
+const renderAbout = createAbout(byId('nosotros'));
 let schedule;
 let lastHoursView;
 let productTrigger;
@@ -127,12 +129,7 @@ function render() {
   document.querySelector('.hero-description').textContent = data.heroDescription;
   document.querySelector('.hero-image').src = imageUrl(data.heroImage) || 'assets/portada.webp';
   document.querySelectorAll('.brand img').forEach(image => { image.src = imageUrl(data.logo) || 'assets/logo.webp'; });
-  const aboutImage = document.querySelector('.about img');
-  const aboutSource = imageUrl(data.aboutImage) || defaultAboutImage;
-  aboutImage.src = aboutSource;
-  aboutImage.classList.toggle('about-cutout', aboutSource === defaultAboutImage);
-  document.querySelector('.about h2').textContent = data.aboutTitle;
-  byId('about-text').textContent = data.aboutText;
+  renderAbout(data);
   byId('location').textContent = data.location;
   for (const id of ['facebook', 'instagram']) {
     const link = socialUrl(data[id]);

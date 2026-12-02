@@ -9,8 +9,9 @@
   <title>Monzón | Cortinas metálicas a medida</title>
   <link rel="icon" href="assets/logo.webp">
   <link rel="stylesheet" href="site.css?v=6">
+  <link rel="stylesheet" href="about.css">
   <link rel="stylesheet" href="welcome.css">
-  <script type="module" src="site.js?v=6"></script>
+  <script type="module" src="site.js?v=7"></script>
 </head>
 <body>
   <div class="welcome" id="welcome" aria-hidden="true" hidden>
@@ -72,13 +73,126 @@
     </section>
     <section class="about" id="nosotros">
       <div class="wrap section about-grid">
-        <img class="about-cutout" src="assets/taller-transparente.png" alt="Soldadura de una pieza metálica en un taller de Monzón" width="720" height="720" loading="lazy">
-        <div>
+        <div class="about-visual">
+          <img class="about-photo about-cutout" src="assets/taller-transparente.png" alt="Soldadura de una pieza metálica en un taller de Monzón" width="720" height="720" loading="lazy" hidden>
+          <svg class="welder" id="about-illustration" viewBox="0 0 860 680" role="img" aria-labelledby="welder-title">
+            <title id="welder-title">Operario soldando una chapa de acero</title>
+            <defs>
+              <linearGradient id="suit" x2=".92" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#3d4650"/><stop offset=".32" stop-color="#242b33"/><stop offset=".72" stop-color="#101317"/><stop offset="1" stop-color="#080a0d"/>
+              </linearGradient>
+              <linearGradient id="sleeve" x1="0%" y1="3%" x2="85%" y2="92%">
+                <stop stop-color="#59616a"/><stop offset=".29" stop-color="#2d353e"/><stop offset=".67" stop-color="#151a20"/><stop offset="1" stop-color="#0b0d11"/>
+              </linearGradient>
+              <linearGradient id="helmet" x1="5%" y1="5%" x2="79%" y2="95%">
+                <stop stop-color="#5d6874"/><stop offset=".22" stop-color="#333c47"/><stop offset=".56" stop-color="#1b222b"/><stop offset="1" stop-color="#080c12"/>
+              </linearGradient>
+              <linearGradient id="visor" x1="0%" y1="0%" x2="91%" y2="100%">
+                <stop stop-color="#8bbcd6"/><stop offset=".3" stop-color="#406b8c"/><stop offset=".66" stop-color="#203e58"/><stop offset="1" stop-color="#172938"/>
+              </linearGradient>
+              <linearGradient id="glove" x1="8%" y1="0%" x2="95%" y2="90%">
+                <stop stop-color="#ae8266"/><stop offset=".48" stop-color="#775540"/><stop offset="1" stop-color="#392d26"/>
+              </linearGradient>
+              <linearGradient id="bench" x1="10%" y1="7%" x2="90%" y2="91%">
+                <stop stop-color="#63727e"/><stop offset=".17" stop-color="#ced7df"/><stop offset=".38" stop-color="#788996"/><stop offset=".63" stop-color="#aab9c4"/><stop offset="1" stop-color="#455360"/>
+              </linearGradient>
+              <linearGradient id="bench-edge" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop stop-color="#778c9d"/><stop offset=".4" stop-color="#3b4957"/><stop offset="1" stop-color="#1b242e"/>
+              </linearGradient>
+              <radialGradient id="weld-light">
+                <stop stop-color="#fff"/><stop offset=".12" stop-color="#e1f8ff" stop-opacity=".98"/><stop offset=".34" stop-color="#6fc7ff" stop-opacity=".72"/><stop offset=".7" stop-color="#3b9edf" stop-opacity=".23"/><stop offset="1" stop-color="#3b9edf" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="weld-bounce">
+                <stop stop-color="#a7dfff" stop-opacity=".7"/><stop offset="1" stop-color="#4fbbff" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="hood-fade" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset=".78" stop-color="white"/><stop offset="1" stop-color="black"/>
+              </linearGradient>
+              <mask id="welder-fade"><rect width="860" height="680" fill="url(#hood-fade)"/></mask>
+              <clipPath id="bench-surface"><path d="M29 559L648 375 848 461 236 663Z"/></clipPath>
+            </defs>
+            <g mask="url(#welder-fade)">
+              <path d="M103 609c15-25 14-71 16-113l18-146c9-63 33-112 77-141 31-20 65-24 104-18l84 44c43 42 56 94 53 151l-12 118 49 84-202 56-185 2z" fill="url(#suit)" stroke="#555f69" stroke-width="2"/>
+              <path d="M124 427c23-27 61-46 82-105 16-46 25-76 73-105M172 581c10-39 13-72 5-91m37 107c50-20 82-44 96-88m-63-137c-3 36 8 70 31 93m-112-14c23 19 48 25 72 25" fill="none" stroke="#69747e" stroke-opacity=".44" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M286 205c17 10 40 23 61 30l39-35-29-43-67 8z" fill="url(#glove)"/>
+              <path d="M273 204c14-12 20-18 30-17 19 6 37 22 56 37l-12 20c-25-14-47-29-74-40z" fill="#741921"/>
+              <path d="M294 175c-5-19 4-44 24-64 27-31 69-36 112-17l51 24-42 88-114-3z" fill="#10151a" stroke="#3f4a53" stroke-width="3"/>
+              <path d="M303 156c25-38 60-48 106-36l56 23-12 20-74-27c-29-6-56 3-76 20z" fill="url(#sleeve)" stroke="#68717a" stroke-width="1.5"/>
+              <path d="M380 127l76 10 111 55-16 105-86 54-100-34-27-84z" fill="url(#helmet)" stroke="#87939f" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M381 128l-31 101 26 75 89 35 77-47 15-86-95-54z" fill="none" stroke="#d0dce5" opacity=".21" stroke-width="2"/>
+              <path d="M453 161l108 52-13 62-107-43z" fill="#0a1018" stroke="#73889c" stroke-width="2"/>
+              <path d="M459 171l94 45-10 48-95-39z" fill="url(#visor)" stroke="#58768f" stroke-width="1.5"/>
+              <path d="M465 178l79 38-2 9-80-37z" fill="#d7f2ff" opacity=".24"/>
+              <path class="weld-visor-light" d="M454 202l95 36-6 26-95-39z" fill="#92d8ff"/>
+              <path d="M467 280l63 13-66 39-51-16z" fill="#333c47" stroke="#65717d" stroke-width="1.5"/>
+              <path d="M475 290l30 7-42 23-23-7z" fill="#4b5862"/>
+              <circle cx="373" cy="204" r="15" fill="#192229" stroke="#697680" stroke-width="2"/>
+              <circle cx="373" cy="204" r="6" fill="#7995a4"/>
+              <path d="M29 559L648 375 848 461 236 663Z" fill="url(#bench)" stroke="#c1cbd2" stroke-width="3" stroke-linejoin="round"/>
+              <g clip-path="url(#bench-surface)" fill="none">
+                <path d="M0 574l695-204M27 592l704-210M51 610l716-216M73 627l733-221M96 646l747-228M121 665l758-237M148 681l766-241M177 698l772-243M211 713l781-247" stroke="#283640" stroke-width="5" opacity=".56"/>
+                <path d="M2 570l695-204M29 588l704-210M53 606l716-216M75 623l733-221M98 642l747-228M123 661l758-237M150 677l766-241M179 694l772-243M213 709l781-247" stroke="#e0eaf0" stroke-width="2" opacity=".66"/>
+                <ellipse class="weld-bounce" cx="637" cy="485" rx="182" ry="50" transform="rotate(-15 637 485)" fill="url(#weld-bounce)"/>
+              </g>
+              <path d="M29 559l207 104 612-202-2 23-608 200-210-106z" fill="url(#bench-edge)" stroke="#8999a5" stroke-width="1"/>
+              <path d="M236 665l608-201M34 562l200 101" fill="none" stroke="#d6e1e8" opacity=".7" stroke-width="2"/>
+              <path d="M396 306c24 16 42 45 41 81l-26 54 50 7 39 38-13 26-44-9-46-19-28-36 10-73z" fill="url(#sleeve)" stroke="#59636e" stroke-width="2"/>
+              <path d="M447 456l21 1 36 12 13 22-8 8-25-8-10 7-27-13z" fill="url(#glove)" stroke="#b09381" stroke-width="1.6"/>
+              <path d="M473 485l14-7m-3 5 19 6m-21-14 23 8" fill="none" stroke="#503d34" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M203 209c-37 8-71 41-82 80l12 89c28 18 71 9 87-15l26-105c-1-26-18-49-43-49z" fill="url(#sleeve)" stroke="#616c75" stroke-width="2"/>
+              <path d="M132 294c14-31 39-56 63-59m-67 84c17-19 26-26 49-34m-22 85c16-9 40-17 55-37" fill="none" stroke="#7d8790" stroke-opacity=".36" stroke-width="2.3" stroke-linecap="round"/>
+              <g class="weld-arm">
+                <path d="M134 345c18-26 46-36 72-26l65 52 115 28-8 53-110-10-61-18c-29-9-65-25-77-49z" fill="url(#sleeve)" stroke="#626d76" stroke-width="2.5"/>
+                <path d="M153 366c37 33 111 49 172 58m-106-66c27 30 51 32 88 46m-82 12-56-24" fill="none" stroke="#768491" stroke-opacity=".5" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M367 398l23 2-3 50-23-1z" fill="#242b32" stroke="#6a747d" stroke-width="1.6"/>
+                <path d="M388 402l29-7 36 10 21 10 10 18-9 9-22-5-13 14-25 5-36-13z" fill="url(#glove)" stroke="#be9a82" stroke-width="1.8"/>
+                <path d="M409 407l29 5 18 7m-26 5 25 6m-30 5 19 6m-36-1 12 6" stroke="#583d31" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path d="M432 420l69-1 28 18-12 13-77-12z" fill="#1b2630" stroke="#9aaab7" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M476 421l29 8 16 9" fill="none" stroke="#cbd9de" stroke-width="2"/>
+                <path d="M520 440l109 40" fill="none" stroke="#b0a393" stroke-width="4" stroke-linecap="round"/>
+                <path d="M521 439l109 39" fill="none" stroke="#e4dfd7" stroke-width="1.35" stroke-linecap="round"/>
+                <path d="M434 434c-62 21-69 52-103 63-39 12-61 13-49 68" fill="none" stroke="#15191d" stroke-width="8" stroke-linecap="round"/>
+                <path d="M434 432c-62 21-69 52-103 63-39 12-61 13-49 68" fill="none" stroke="#59636b" stroke-width="2.25" stroke-linecap="round"/>
+                <ellipse class="weld-bounce" cx="427" cy="424" rx="68" ry="35" fill="url(#weld-bounce)" opacity=".56"/>
+              </g>
+              <ellipse class="weld-bounce" cx="345" cy="426" rx="91" ry="31" fill="url(#weld-bounce)" opacity=".4"/>
+              <circle class="weld-arc" cx="630" cy="480" r="55" fill="url(#weld-light)"/>
+              <path class="weld-core" d="M630 462l2 15 11-4-10 7 5 11-8-8-8 10 4-11-13-4 13-1z" fill="#f1fcff"/>
+              <g class="weld-sparks" fill="none" stroke-linecap="round">
+                <path d="M638 474l16-17m-13 22 22-5m-16 12 11 6" stroke="#ffe29a" stroke-width="2.4"/>
+                <path d="M633 469l7-15m-6 33 5 14" stroke="#f8f9ea" stroke-width="2"/>
+                <path d="M645 475l22-12m-17 22 14 5m-25-6 12 15" stroke="#ff9b40" stroke-width="1.8"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="about-copy">
           <p class="eyebrow">Nosotros</p>
           <h2>Monzón Cortinas Metálicas</h2>
-          <p id="about-text">Fabricamos, instalamos, reparamos y automatizamos cortinas metálicas. Te asesoramos para elegir una solución acorde a las dimensiones y al uso de tu espacio.</p>
+          <div id="about-text">
+            <p>Nos especializamos en la fabricación e instalación de cortinas metálicas a medida, ofreciendo soluciones de seguridad para comercios, industrias, depósitos y propiedades particulares.</p>
+            <p>Brindamos un servicio integral que abarca desde el asesoramiento inicial y la fabricación hasta la instalación, automatización, reparación y mantenimiento de cortinas y motores.</p>
+            <p>Nuestro compromiso es ofrecer soluciones resistentes, funcionales y adaptadas a las necesidades de cada cliente, priorizando la calidad, la seguridad y la confianza en cada trabajo.</p>
+            <p>Contamos con atención personalizada, presupuestos sin cargo, servicio de urgencias las 24 horas y envíos a nivel nacional.</p>
+          </div>
+          <ul class="about-differences" id="about-differences" aria-label="Diferenciales de Monzón">
+            <li>Fabricación a medida</li><li>Trabajos garantizados</li><li>Atención personalizada</li><li>Asistencia técnica</li>
+          </ul>
           <a class="button secondary" href="https://wa.me/5491128235850">Consultar por WhatsApp</a>
         </div>
+      </div>
+      <div class="about-shutter" id="about-shutter" aria-hidden="true" hidden>
+        <div class="shutter-rails"></div>
+        <div class="shutter-sheet">
+          <div class="shutter-mark">
+            <svg id="shutter-default-mark" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M13 20 50 47 87 20v18L50 66 13 38z" fill="#f2f3f5"/>
+              <path d="M13 43 50 72 87 43v43L71 97V74L50 89 29 74v23L13 86z" fill="#d50000"/>
+            </svg>
+            <img id="shutter-custom-mark" alt="" hidden>
+          </div>
+        </div>
+        <div class="shutter-head"></div>
       </div>
     </section>
     <section class="wrap section" id="servicios">

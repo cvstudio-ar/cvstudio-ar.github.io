@@ -12,7 +12,7 @@
 .login form { display: grid; gap: 1rem; }
 .login button { justify-self: start; }
 .management label { display: grid; align-content: start; gap: .4rem; min-width: 0; font-size: .93rem; font-weight: 600; }
-.management input:not([type="checkbox"]), .management textarea { width: 100%; min-height: 2.75rem; padding: .6rem .7rem; border: 1px solid #ffffff42; border-radius: .32rem; background: #111214; color: white; font: inherit; font-weight: 400; }
+.management input:not([type="checkbox"]), .management textarea, .management select { width: 100%; min-height: 2.75rem; padding: .6rem .7rem; border: 1px solid #ffffff42; border-radius: .32rem; background: #111214; color: white; font: inherit; font-weight: 400; }
 .management input::file-selector-button { margin-right: .55rem; padding: .3rem .55rem; border: 1px solid var(--line); border-radius: .25rem; color: white; background: #2a2c32; cursor: pointer; }
 .management input[type="color"] { padding: .2rem; cursor: pointer; }
 .management textarea { min-height: 5rem; resize: vertical; }
@@ -53,6 +53,8 @@
 .add { margin-top: 1rem; }
 .reset-panel { border-top: 1px solid var(--line); margin-top: 1.65rem; padding-top: 1.3rem; }
 .reset-panel p { color: var(--steel); }
+.settings-group { margin-top: 1.6rem; padding-top: 1.3rem; border-top: 1px solid var(--line); }
+.settings-group > p { margin: -.25rem 0 1rem; color: var(--steel); }
 #login-status { min-height: 1.6em; margin: 0; }
 @media (max-width: 760px) {
   .management { --admin-top: 4.25rem; }

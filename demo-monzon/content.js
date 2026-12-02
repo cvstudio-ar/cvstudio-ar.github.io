@@ -1,5 +1,12 @@
 const storageKey = 'cvstudio.demo-monzon.content.v1';
 export const defaultAboutImage = 'assets/taller-transparente.png';
+const previousAboutText = 'Fabricamos, instalamos, reparamos y automatizamos cortinas metálicas. Te asesoramos para elegir una solución acorde a las dimensiones y al uso de tu espacio.';
+const aboutText = [
+  'Nos especializamos en la fabricación e instalación de cortinas metálicas a medida, ofreciendo soluciones de seguridad para comercios, industrias, depósitos y propiedades particulares.',
+  'Brindamos un servicio integral que abarca desde el asesoramiento inicial y la fabricación hasta la instalación, automatización, reparación y mantenimiento de cortinas y motores.',
+  'Nuestro compromiso es ofrecer soluciones resistentes, funcionales y adaptadas a las necesidades de cada cliente, priorizando la calidad, la seguridad y la confianza en cada trabajo.',
+  'Contamos con atención personalizada, presupuestos sin cargo, servicio de urgencias las 24 horas y envíos a nivel nacional.'
+].join('\n\n');
 
 const defaults = {
   heroLead: 'Cortinas metálicas',
@@ -7,8 +14,23 @@ const defaults = {
   heroDescription: 'Seguridad y resistencia para comercios, industrias y hogares. Fabricamos, instalamos y automatizamos cortinas según las necesidades de cada espacio.',
   heroImage: 'assets/portada.webp',
   aboutTitle: 'Monzón Cortinas Metálicas',
-  aboutText: 'Fabricamos, instalamos, reparamos y automatizamos cortinas metálicas. Te asesoramos para elegir una solución acorde a las dimensiones y al uso de tu espacio.',
+  aboutText,
   aboutImage: defaultAboutImage,
+  aboutUsePhoto: false,
+  illustrationAnimated: true,
+  weldSparks: true,
+  weldIntensity: 70,
+  weldReflections: true,
+  shutterEnabled: true,
+  shutterDuration: 1.8,
+  shutterSymbol: '',
+  shutterColor: '#d50000',
+  differentials: [
+    { title: 'Fabricación a medida', icon: 'measure', visible: true },
+    { title: 'Trabajos garantizados', icon: 'shield', visible: true },
+    { title: 'Atención personalizada', icon: 'contact', visible: true },
+    { title: 'Asistencia técnica', icon: 'tool', visible: true }
+  ],
   logo: 'assets/logo.webp',
   red: '#d50000',
   graphite: '#292b30',
@@ -63,11 +85,16 @@ export const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sáb
 function normalizeContent(saved) {
   const data = { ...structuredClone(defaults), ...saved };
   if (data.aboutImage === 'assets/taller.webp') data.aboutImage = defaultAboutImage;
+  if (data.aboutText === previousAboutText) data.aboutText = aboutText;
+  if (saved && !Object.hasOwn(saved, 'aboutUsePhoto') && Object.hasOwn(saved, 'aboutImage')) {
+    data.aboutUsePhoto = data.aboutImage !== defaultAboutImage;
+  }
   data.products = (Array.isArray(data.products) ? data.products : defaults.products).map(item => ({
     category: '', details: '', features: '', ...productDetails[item.image], ...item,
     images: Array.isArray(item.images) ? item.images : []
   }));
   if (!Array.isArray(data.projects)) data.projects = [];
+  if (!Array.isArray(data.differentials)) data.differentials = structuredClone(defaults.differentials);
   return data;
 }
 

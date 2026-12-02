@@ -1,4 +1,5 @@
-import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js?v=3';
+import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js?v=4';
+import { differentialIcons } from '../about.js';
 import { parseHours } from '../hours.js';
 
 const sessionKey = 'cvstudio.demo-monzon.session.v1';
@@ -18,12 +19,13 @@ let dirty = false;
 const sections = {
   products: { target: 'product-fields', label: 'Producto', count: 'product-count' },
   services: { target: 'service-fields', label: 'Servicio', count: 'service-count' },
-  projects: { target: 'project-fields', label: 'Trabajo', count: 'project-count' }
+  projects: { target: 'project-fields', label: 'Trabajo', count: 'project-count' },
+  differentials: { target: 'difference-fields', label: 'Diferencial' }
 };
 
 function updateCounts() {
   for (const [key, section] of Object.entries(sections)) {
-    byId(section.count).textContent = draft[key].filter(item => item.visible).length;
+    if (section.count) byId(section.count).textContent = draft[key].filter(item => item.visible).length;
   }
 }
 
@@ -65,6 +67,11 @@ function field(parent, data, key, label, type = 'text', options = {}) {
   input.value = data[key] ?? '';
   input.required = options.required !== false;
   input.maxLength = options.maxLength ?? (type === 'textarea' ? 700 : 240);
+  if (type === 'number') {
+    input.min = options.min;
+    input.max = options.max;
+    input.step = options.step;
+  }
   if (options.descriptionId) input.setAttribute('aria-describedby', options.descriptionId);
   if (type === 'tel') input.pattern = '[+0-9 .\\(\\)\\-]{8,24}';
   if (type === 'textarea') wrapper.className = 'full';
@@ -86,6 +93,28 @@ function field(parent, data, key, label, type = 'text', options = {}) {
   return input;
 }
 
+function checkField(parent, data, key, label) {
+  const wrapper = document.createElement('label');
+  wrapper.className = 'check-row';
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.checked = Boolean(data[key]);
+  input.addEventListener('change', () => { data[key] = input.checked; });
+  wrapper.append(input, label);
+  parent.append(wrapper);
+  return input;
+}
+
+function iconField(parent, item) {
+  const wrapper = document.createElement('label');
+  const select = document.createElement('select');
+  for (const [key, icon] of Object.entries(differentialIcons)) select.add(new Option(icon.label, key));
+  select.value = Object.hasOwn(differentialIcons, item.icon) ? item.icon : 'shield';
+  select.addEventListener('change', () => { item.icon = select.value; });
+  wrapper.append('Icono', select);
+  parent.append(wrapper);
+}
+
 function imageField(parent, data, key, label, { onImage, removable = false } = {}) {
   const field = document.createElement('div');
   field.className = 'image-field';
@@ -102,8 +131,8 @@ function imageField(parent, data, key, label, { onImage, removable = false } = {
     if (source) preview.src = source.startsWith('assets/') ? '../' + source : source;
     if (remove) remove.hidden = !source;
   }
-  const remove = removable ? button('Quitar imagen principal', () => {
-    if (!window.confirm('¿Quitar la imagen principal? El cambio se aplicará al guardar.')) return;
+  const remove = removable ? button(removable, () => {
+    if (!window.confirm('¿Quitar la imagen actual? El cambio se aplicará al guardar.')) return;
     data[key] = '';
     refresh();
     markDirty();
@@ -122,7 +151,7 @@ function imageField(parent, data, key, label, { onImage, removable = false } = {
       if (file.size > 15 * 1024 * 1024) throw new Error('El archivo supera los 15 MB.');
       const bitmap = await createImageBitmap(file);
       const canvas = document.createElement('canvas');
-      const maximum = key === 'logo' ? 420 : key === 'heroImage' ? 1600 : 1000;
+      const maximum = key === 'logo' || key === 'shutterSymbol' ? 420 : key === 'heroImage' ? 1600 : 1000;
       const scale = Math.min(1, maximum / Math.max(bitmap.width, bitmap.height));
       canvas.width = Math.max(1, Math.round(bitmap.width * scale));
       canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -131,10 +160,8 @@ function imageField(parent, data, key, label, { onImage, removable = false } = {
       const source = canvas.toDataURL('image/webp', .79);
       if (!imageUrl(source)) throw new Error('El navegador no pudo convertir la imagen a WebP.');
       if (onImage) onImage(source);
-      else {
-        data[key] = source;
-        refresh();
-      }
+      else data[key] = source;
+      refresh();
       markDirty();
       status.textContent = 'Imagen preparada. Guardá los cambios para publicarla en este navegador.';
     } catch (error) {
@@ -217,8 +244,10 @@ function renderCollection(key, focusIndex) {
       field(fields, item, 'description', 'Descripción corta', 'textarea');
       field(fields, item, 'details', 'Descripción ampliada', 'textarea', { required: false, maxLength: 2000 });
       field(fields, item, 'features', 'Características (una por línea)', 'textarea', { required: false, maxLength: 1200 });
-      imageField(fields, item, 'image', 'Imagen principal', { removable: true });
+      imageField(fields, item, 'image', 'Imagen principal', { removable: 'Quitar imagen principal' });
       galleryField(fields, item);
+    } else if (key === 'differentials') {
+      iconField(fields, item);
     } else {
       field(fields, item, 'description', 'Descripción', 'textarea');
       imageField(fields, item, 'image', 'Imagen');
@@ -263,17 +292,33 @@ function renderEditor() {
   const identity = byId('identity-fields');
   const hero = byId('hero-fields');
   const about = byId('about-fields');
+  const shutter = byId('shutter-fields');
+  const welder = byId('welder-fields');
   const contact = byId('contact-fields');
   const hours = byId('hours-fields');
-  for (const section of [identity, hero, about, contact, hours]) section.replaceChildren();
+  for (const section of [identity, hero, about, shutter, welder, contact, hours]) section.replaceChildren();
   field(hero, draft, 'heroLead', 'Título de portada', 'text', { maxLength: 90 });
   field(hero, draft, 'heroHighlight', 'Texto destacado de portada', 'text', { maxLength: 65 });
   field(hero, draft, 'heroDescription', 'Descripción de portada', 'textarea');
   imageField(hero, draft, 'heroImage', 'Imagen de portada');
   imageField(identity, draft, 'logo', 'Logotipo');
   field(about, draft, 'aboutTitle', 'Título de Nosotros');
-  field(about, draft, 'aboutText', 'Texto de Nosotros', 'textarea');
-  imageField(about, draft, 'aboutImage', 'Imagen de Nosotros');
+  field(about, draft, 'aboutText', 'Texto de Nosotros', 'textarea', { maxLength: 2600 });
+  checkField(shutter, draft, 'shutterEnabled', 'Activar la apertura de la cortina');
+  field(shutter, draft, 'shutterDuration', 'Duración de apertura en segundos', 'number', { min: .6, max: 4, step: .1 });
+  field(shutter, draft, 'shutterColor', 'Color del círculo', 'color');
+  imageField(shutter, draft, 'shutterSymbol', 'Cambiar el símbolo central', { removable: 'Restaurar símbolo de Monzón' });
+  const photoMode = checkField(welder, draft, 'aboutUsePhoto', 'Mostrar la fotografía en lugar del SVG');
+  checkField(welder, draft, 'illustrationAnimated', 'Animar la ilustración');
+  checkField(welder, draft, 'weldSparks', 'Mostrar chispas');
+  checkField(welder, draft, 'weldReflections', 'Activar reflejos del visor');
+  field(welder, draft, 'weldIntensity', 'Intensidad de los destellos (%)', 'number', { min: 0, max: 100, step: 1 });
+  imageField(welder, draft, 'aboutImage', 'Subir fotografía del operario', {
+    onImage: source => {
+      draft.aboutImage = source;
+      photoMode.checked = draft.aboutUsePhoto = true;
+    }
+  });
   field(identity, draft, 'red', 'Color principal', 'color');
   field(identity, draft, 'graphite', 'Color secundario', 'color');
   field(contact, draft, 'phone', 'WhatsApp comercial', 'tel');
@@ -341,7 +386,8 @@ byId('logout').addEventListener('click', () => {
 for (const add of document.querySelectorAll('[data-add]')) {
   add.addEventListener('click', () => {
     const key = add.dataset.add;
-    const item = { title: '', description: '', image: '', visible: true };
+    const item = key === 'differentials' ? { title: '', icon: 'shield', visible: true }
+      : { title: '', description: '', image: '', visible: true };
     if (key === 'products') Object.assign(item, { category: '', details: '', features: '', images: [] });
     draft[key].push(item);
     renderCollection(key, draft[key].length - 1);

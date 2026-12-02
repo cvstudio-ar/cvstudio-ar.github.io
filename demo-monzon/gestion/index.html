@@ -8,8 +8,8 @@
   <title>Administración | Monzón</title>
   <link rel="icon" href="../assets/logo.webp">
   <link rel="stylesheet" href="../site.css?v=6">
-  <link rel="stylesheet" href="gestion.css?v=2">
-  <script type="module" src="gestion.js?v=5"></script>
+  <link rel="stylesheet" href="gestion.css?v=3">
+  <script type="module" src="gestion.js?v=6"></script>
 </head>
 <body class="management">
   <header class="top admin-header">
@@ -75,7 +75,22 @@
             <h2>Imagen y mensaje principal</h2><div class="fields" id="hero-fields"></div>
           </section>
           <section class="admin-card" id="nosotros" data-module hidden aria-labelledby="module-title">
-            <h2>Presentación de la empresa</h2><div class="fields" id="about-fields"></div>
+            <h2>Presentación de la empresa</h2>
+            <p>Separá los párrafos con una línea en blanco.</p>
+            <div class="fields" id="about-fields"></div>
+            <div class="settings-group">
+              <h2>Cortina metálica</h2><p>La apertura se activa cuando «Nosotros» entra en pantalla.</p>
+              <div class="fields" id="shutter-fields"></div>
+            </div>
+            <div class="settings-group">
+              <h2>Ilustración del operario</h2><p>Configurá la soldadura o elegí mostrar una foto.</p>
+              <div class="fields" id="welder-fields"></div>
+            </div>
+            <div class="settings-group">
+              <h2>Diferenciales comerciales</h2>
+              <div class="collection" id="difference-fields"></div>
+              <button class="button secondary add" type="button" data-add="differentials">Agregar diferencial</button>
+            </div>
           </section>
           <section class="admin-card" id="productos" data-module hidden aria-labelledby="module-title">
             <h2>Fichas del catálogo</h2>
