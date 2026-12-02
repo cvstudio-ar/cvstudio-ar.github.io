@@ -1,0 +1,184 @@
+.platform:has(#privateLogin) {
+  --access-gutter: clamp(1.25rem, 5vw, 7.5rem);
+  --access-width: clamp(20rem, 33vw, 28rem);
+  --access-lime: #b7fb2e;
+  color-scheme: dark;
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(1.25rem, 4vh, 3rem) var(--access-gutter);
+  background: linear-gradient(90deg, #080909d9 0%, #08090976 32%, transparent 60%),
+    url("acceso-duo.webp") 60% center / cover no-repeat, #080909;
+}
+
+.platform:has(#privateLogin) > .platform-header {
+  display: none;
+}
+
+.platform:has(#privateLogin) > :is(#app, #status) {
+  width: min(100%, var(--access-width));
+  max-width: none;
+  margin: 0;
+}
+
+.platform:has(#privateLogin) > #app {
+  padding: 0;
+}
+
+.platform:has(#privateLogin) > #status {
+  margin-bottom: .75rem;
+  border-radius: .6rem;
+  overflow-wrap: anywhere;
+}
+
+.platform #app > .panel:has(> #privateLogin) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: clamp(1.4rem, 3vw, 2.5rem);
+  border: 1px solid #e3ebdc2b;
+  border-radius: 1.35rem;
+  background: linear-gradient(150deg, #202420a8, #101110e8 70%);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1.5rem 4rem #0006;
+}
+
+.platform #app > .panel:has(> #privateLogin)::before {
+  content: "";
+  display: block;
+  width: clamp(7.2rem, 10vw, 8.8rem);
+  aspect-ratio: 470 / 378;
+  margin-bottom: 1.45rem;
+  background: url("marca-transparente.svg") left center / contain no-repeat;
+}
+
+.platform #app > .panel:has(> #privateLogin) h1 {
+  margin: 0 0 1.55rem;
+  color: #fafcf6;
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.platform #privateLogin label {
+  margin: 0;
+  font-size: .875rem;
+}
+
+.platform #privateLogin label > span {
+  margin-bottom: .42rem;
+}
+
+.platform #privateLogin label:has(input) {
+  margin-bottom: 1rem;
+}
+
+.platform #privateLogin input:not([type="checkbox"]),
+.platform #privateLogin [data-password-toggle] {
+  min-height: 3rem;
+  border: 1px solid #ffffff36;
+  border-radius: .65rem;
+  background: #050705b3;
+}
+
+.platform #privateLogin input:not([type="checkbox"]) {
+  padding: .65rem .8rem;
+}
+
+.platform #privateLogin input:not([type="checkbox"]):focus,
+.platform #privateLogin [data-password-toggle]:hover {
+  border-color: #b7fb2e9e;
+}
+
+.platform #privateLogin .password-field {
+  gap: .5rem;
+  margin-bottom: .25rem;
+}
+
+.platform #privateLogin [data-password-toggle],
+.platform #privateLogin .recovery-link {
+  font-size: .84rem;
+}
+
+.platform #privateLogin [data-password-toggle] {
+  padding-inline: .65rem;
+}
+
+.platform #privateLogin .recovery-link {
+  color: var(--access-lime);
+  text-decoration-color: #b7fb2e8c;
+}
+
+.platform #privateLogin .actions {
+  margin: .45rem 0 0;
+}
+
+.platform #privateLogin .primary {
+  width: 100%;
+  min-height: 3.1rem;
+  border-radius: .7rem;
+  border-color: var(--access-lime);
+  background: var(--access-lime);
+  color: #101509;
+  font-weight: 800;
+  transition: background-color .18s ease, box-shadow .18s ease;
+}
+
+.platform #privateLogin .primary:hover {
+  background: #ceff6b;
+  box-shadow: 0 .3rem 1.2rem #b7fb2e26;
+}
+
+@media (min-aspect-ratio: 19/10) and (min-width: 851px) {
+  .platform:has(#privateLogin) {
+    background-position: left center, right center;
+    background-size: 100% 100%, auto 100%;
+    background-image: linear-gradient(90deg, #080909 5%, #080909d9 22%, #08090940 46%, transparent 65%),
+      url("acceso-duo.webp");
+  }
+}
+
+@media (max-width: 850px), (max-aspect-ratio: 7/5) {
+  .platform:has(#privateLogin) {
+    --access-gutter: clamp(1rem, 4vw, 2rem);
+    --access-art-height: min(56vw, 34rem);
+    justify-content: flex-start;
+    align-items: center;
+    padding-top: calc(var(--access-art-height) - .55rem);
+    padding-bottom: 1.5rem;
+    background: linear-gradient(180deg, transparent 82%, #080909 100%) top / 100% var(--access-art-height) no-repeat,
+      url("acceso-duo.webp") center top / auto var(--access-art-height) no-repeat, #080909;
+  }
+
+  .platform:has(#privateLogin) > :is(#app, #status) {
+    width: min(100%, 27rem);
+  }
+
+  .platform #app > .panel:has(> #privateLogin) h1 {
+    text-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .platform:has(#privateLogin) {
+    --access-art-height: min(108.82vw, 27rem);
+    background-image: linear-gradient(180deg, transparent 88%, #080909 100%),
+      url("acceso-duo-vertical.webp");
+  }
+
+  .platform #app > .panel:has(> #privateLogin)::before {
+    width: 6.5rem;
+    margin-bottom: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platform #privateLogin .primary {
+    transition: none;
+  }
+}
