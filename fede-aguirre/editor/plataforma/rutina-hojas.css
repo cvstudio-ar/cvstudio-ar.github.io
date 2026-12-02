@@ -70,13 +70,13 @@
 .poster-combo > header { padding: 11px 17px; overflow: hidden; }
 .poster-combo > header strong { color: var(--accent); font-size: 20px; }
 .poster-combo p { margin: 3px 0; overflow-wrap: anywhere; font-size: 14px; }
-.poster .compact-exercise { grid-template-columns: 37% 63%; clip-path: none; }
+.poster .compact-exercise { grid-template-columns: 39% 42% 19%; clip-path: none; }
 .poster-combo > .compact-exercise { border: 0; border-top: 1px solid #46583d; }
 .poster .compact-exercise .card-info { padding: 6px 12px; }
 .poster .compact-exercise .card-info h3 { font-size: 17px; }
-.compact-exercise h3 span { display: inline-block; background: var(--accent); color: #0a0e07; padding: 2px 6px; border-radius: 3px; }
 .compact-exercise .card-info p { margin: 3px 0; font-size: 13px; overflow-wrap: anywhere; }
 .compact-values { display: flex; flex-wrap: wrap; gap: 4px 13px; font-size: 13px; }
+.compact-values span { min-width: 0; overflow-wrap: anywhere; }
 .compact-values b { color: var(--accent); }
 @media print {
   .routine-pages { display: none !important; }

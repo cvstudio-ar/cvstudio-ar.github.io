@@ -121,10 +121,10 @@ export function assignOffer(student,offers){
     '</select></label>'+text('discount','Descuento individual en ARS (opcional)','','type="number" min="0" step=".01"')+
     '</div><p class="muted">Podés confirmar el pago y ajustar el vencimiento desde el historial.</p><button class="primary" type="submit">Asignar plan</button></form></details>';
 }
-export function commercialRecord(row){
+export function commercialRecord(row,administration=''){
   const quote=row.offer_snapshot;
   const scheduled=row.starts_on>dateKey();
-  const status=row.cancelled_at?'Cancelado':scheduled?'Renovación confirmada':serviceStatus({...row,paid:!!row.paid_on,commercial:true});
+  const status=row.cancelled_at?(row.paid_on?'Anulado':'Retirado'):scheduled?'Renovación confirmada':serviceStatus({...row,paid:!!row.paid_on,commercial:true});
   const date=row.paid_on?'<p>Inicio '+esc(calendarDate(row.starts_on))+' · Vence '+esc(calendarDate(row.due_on))+
     ' · Pago '+esc(calendarDate(row.paid_on))+(row.method?' · '+esc(row.method):'')+'</p>':'';
   return '<article class="tracking-record"><strong>'+esc(row.plan)+'</strong> <span class="commerce-status">'+status+'</span>'+
@@ -134,12 +134,13 @@ export function commercialRecord(row){
     '<details><summary>Condiciones pactadas</summary>'+(quote.description?note(quote.description):'')+list(quote.services)+'</details>'+
     (row.cancelled_at?'':'<details><summary>'+(row.paid_on?'Editar pago o vencimiento':'Confirmar pago')+'</summary>'+
       '<form data-form="commerce-payment" data-id="'+esc(row.id)+'" data-mode="'+(row.paid_on?'edit':'confirm')+'"><div class="grid">'+
+      text('amount','Importe registrado (ARS)',row.amount,'type="number" step=".01" min="0" max="999999999999.99" required')+
       text('paid_on','Fecha de pago',row.paid_on||dateKey(),'type="date" required max="'+dateKey()+'"')+
       day('due_on','Vencimiento'+(row.paid_on?'':' (opcional, se calcula al confirmar)'),row.paid_on?row.due_on:'')+
       text('method','Medio de pago',row.method,'maxlength="80"')+'</div>'+
       area('notes','Observaciones administrativas',row.notes,'maxlength="2000"')+
       '<div class="actions"><button type="submit" class="primary">'+(row.paid_on?'Guardar cambios':'Confirmar pago')+'</button>'+
-      (row.paid_on?'':btn('Cancelar solicitud','commerce-cancel',row.id))+'</div></form></details>')+'</article>';
+      '</div></form></details>')+(administration?'<div class="actions">'+administration+'</div>':'')+'</article>';
 }
 export function selectOffer(form,token=null){
   const data=formValues(form),student=form.dataset.student||null;
@@ -148,8 +149,10 @@ export function selectOffer(form,token=null){
 }
 export function manageCommercial(id,action,form){
   const data=form?formValues(form):{};
-  return run(db.rpc('fit_commerce_manage',{p_id:id,p_action:action,p_paid:data.paid_on||null,p_due:data.due_on||null,
-    p_method:data.method?.trim()||'',p_notes:data.notes?.trim()||''}));
+  const params={p_id:id,p_action:action,p_paid:data.paid_on||null,p_due:data.due_on||null,
+    p_method:data.method?.trim()||'',p_notes:data.notes?.trim()||''};
+  return run(action==='cancel'?db.rpc('fit_commerce_manage',params):
+    db.rpc('fit_correct_commercial_payment',{...params,p_amount:Number(data.amount)}));
 }
 export async function saveCommercialOffer(form){
   const data=formValues(form);

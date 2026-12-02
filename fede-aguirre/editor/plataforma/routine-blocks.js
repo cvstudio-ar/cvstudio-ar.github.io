@@ -53,7 +53,7 @@
     };
     const packed=pack(height);
     let pages=packed;
-    if(day.pageLayout==='balanced'&&packed.length>1){
+    if(day.pageLayout!=='packed'&&packed.length>1){
       if(figures.every(block=>!block.settings)){
         let offset=0;
         pages=packed.map((_,i)=>{

@@ -119,7 +119,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 </style>
 <link rel="stylesheet" href="./fit-suite.css?v=cef63624f44f">
 <link rel="stylesheet" href="./plataforma/rutina-integrada.css?v=previa2">
-<link rel="stylesheet" href="./plataforma/rutina-hojas.css?v=combinadas1">
+<link rel="stylesheet" href="./plataforma/rutina-hojas.css?v=estabilidad1">
 </head>
 <body>
 <div class="app">
@@ -167,10 +167,11 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
   </div>
  </fieldset>
  <h2>03 · Editá la ficha seleccionada</h2>
- <label class="field"><span>Buscar en los 415 ejercicios</span><input id="search" placeholder="Ej.: sentadilla, remo, press..." /></label>
+ <label class="field"><span>Buscar en los 415 ejercicios</span><input id="search" type="search" aria-describedby="exerciseResults" placeholder="Ej.: sentadilla, squat, cuádriceps..." /></label>
  <label class="field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fitReadyOnly" style="width:auto;accent-color:#adff19"><span style="margin:0">Solo ejercicios con fotografía FIT</span></label>
  <label class="field"><span>Grupo del catálogo</span><select id="category"></select></label>
  <label class="field"><span>Ejercicio / ilustración</span><select id="exerciseSelect"></select></label>
+ <p class="minihint" id="exerciseResults" role="status"></p>
  
  <div class="formgrid">
  <label class="field"><span>Series</span><input id="series" maxlength="12" /></label>
@@ -215,7 +216,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 <script src="./plataforma/fit-icons.js"></script>
 <script src="./fit-photos-a.js"></script>
 <script src="./fit-photos-b.js"></script>
-<script src="./plataforma/routine-blocks.js?v=1"></script>
+<script src="./plataforma/routine-blocks.js?v=estabilidad1"></script>
 <script src="./plataforma/routine-combine-editor.js?v=2"></script>
 <script>
 /* Existing 415-exercise editor and local PDF exporter. */
@@ -264,14 +265,31 @@ function safe(s){return String(s??'').replaceAll('&','&amp;').replaceAll('<','&l
 const routineSheets=FitRoutineBlocks.sheets;
 function exerciseTechnique(item){return String(item.technique ?? '').trim().replace(/\s+/g,' ').slice(0,120);}
 function hasExtraDetails(item){return !!(item.load||item.duration||item.observation);}
+const searchNormalize=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const exerciseTerms={
+ squat:'sentadilla',row:'remo',deadlift:'peso muerto',lunge:'estocada zancada',pushup:'flexion lagartija',
+ pullup:'dominada',chinup:'dominada supina',pushdown:'extension polea triceps',leg:'pierna',
+ hamstring:'isquiotibiales femorales',calves:'pantorrillas gemelos',core:'abdomen abdominales',
+ shoulder:'hombros deltoides',chest:'pecho pectorales',back:'espalda dorsales',
+ adduction:'aduccion aductores',abduction:'abduccion abductores',glutes:'gluteo gluteos',
+ quads:'cuadriceps',forearms:'antebrazo antebrazos'
+};
+function exerciseSearchText(exercise){
+ const base=searchNormalize([exercise.name,exercise.englishName,exercise.category,exercise.muscle,
+  MUSCLE_LABELS[exercise.muscle],exercise.equipment,exercise.sourceId,...(exercise.aliases||[])].join(' '));
+ const source=base.replace(/\b(push|pull|chin) up\b/g,'$1up').split(' ');
+ const equivalents=source.map(word=>exerciseTerms[word]||exerciseTerms[word.replace(/s$/,'')]||'');
+ return base+' '+equivalents.join(' ');
+}
+const exerciseSearchIndex=new Map(EXERCISES.map(exercise=>[exercise.id,exerciseSearchText(exercise)]));
 function posterExercise({item:it,index:i,label},combined){
  const note=exerciseTechnique(it);
  if(combined||hasExtraDetails(it)){
   const params=FitRoutineBlocks.details(it).filter(([,value])=>String(value??'').trim()).map(([key,value])=>'<span><b>'+safe(key)+'</b> '+safe(value)+'</span>').join('');
   return `<article class="exercise-card compact-exercise ${active===i?'active':''}" data-index="${i}">
-   <div class="img-col"><div class="scene">${scene(it)}</div></div>
-   <div class="card-info"><h3><span>${label}</span> ${safe(it.name||'Ejercicio')}</h3><div class="compact-values">${params}</div>
-   ${note?'<p><b>Técnica:</b> '+safe(note)+'</p>':''}${it.observation?'<p><b>Observaciones:</b> '+safe(it.observation)+'</p>':''}</div></article>`;
+   <div class="img-col"><div class="num">${label}</div><div class="scene">${scene(it)}</div></div>
+   <div class="card-info"><h3>${safe(it.name||'Ejercicio')}</h3><div class="compact-values">${params}</div>
+   ${note?'<p><b>Técnica:</b> '+safe(note)+'</p>':''}${it.observation?'<p><b>Observaciones:</b> '+safe(it.observation)+'</p>':''}</div><div class="target">${targetSVG(it.muscle)}</div></article>`;
  }
  const title=note?'<h3>Indicaciones técnicas</h3><p class="technique-note">'+safe(note)+'</p>':
    window.FitVisual?.media(it).kind==='published'?'':'<h3>'+safe(it.name||'Ejercicio')+'</h3>';
@@ -293,7 +311,7 @@ function updatePoster(){
  byId('pPage').textContent=pageText;
  byId('pageIndicator').textContent=pageText;
  byId('routineCount').textContent=`${routine.items.length} ejercicios · ${sheets.length} ${sheets.length===1?'hoja':'hojas'} A4`;
- byId('pageLayout').value=routine.pageLayout==='balanced'?'balanced':'packed';
+ byId('pageLayout').value=routine.pageLayout==='packed'?'packed':'balanced';
  byId('pageBack').disabled=page===0;
  byId('pageNext').disabled=page===sheets.length-1;
  byId('pageBack').onclick=()=>selectRow(sheets[page-1].offset);
@@ -315,15 +333,23 @@ function updatePoster(){
 function refreshEditors(){const o=routine.items[active];if(!o)return;
  for(const key of ['series','reps','rest','load','duration','technique','observation'])byId(key).value=o[key]||'';
  const matched=EXERCISES.find(e=>e.id===o.id)||EXERCISES.find(e=>e.pose===o.pose&&e.name.toUpperCase()===String(o.name).toUpperCase());
- byId('category').value=matched?.category || 'TODAS';
  fillExerciseSelect(matched?.id||'');
 }
 function selectRow(i){active=Math.max(0,Math.min(i,routine.items.length-1));updatePoster();refreshEditors()}
 function fillExerciseSelect(selected=''){
- const query=byId('search').value.trim().toLocaleLowerCase('es');const cat=byId('category').value;
- const filtered=EXERCISES.filter(e=>(!byId('fitReadyOnly')?.checked||window.FitVisual?.isReady(e.sourceId,routine.modelSex==='femenino'?'femenino':'masculino'))&&(cat==='TODAS'||e.category===cat)&&(!query||`${e.name} ${e.englishName||''} ${e.category} ${e.equipment} ${(e.aliases||[]).join(' ')}`.toLocaleLowerCase('es').includes(query)));
- byId('exerciseSelect').innerHTML='<option value="">— Seleccioná un ejercicio —</option>'+filtered.map(e=>`<option value="${e.id}">${safe(e.name)} · ${safe(e.equipment)}</option>`).join('');
- byId('exerciseSelect').value=selected;
+ const tokens=searchNormalize(byId('search').value).split(' ').filter(Boolean);
+ const category=byId('category').value, onlyFit=byId('fitReadyOnly').checked;
+ const model=routine.modelSex==='femenino'?'femenino':'masculino';
+ const filtered=EXERCISES.filter(exercise=>
+   (category==='TODAS'||exercise.category===category)&&
+   (!onlyFit||window.FitVisual?.isReady(exercise.sourceId,model))&&
+   tokens.every(token=>exerciseSearchIndex.get(exercise.id).includes(token)));
+ const options=byId('exerciseSelect');
+ options.replaceChildren(new Option(filtered.length?'— Seleccioná un ejercicio —':'Sin coincidencias',''),
+   ...filtered.map(exercise=>new Option(exercise.name+' · '+exercise.equipment,exercise.id)));
+ options.value=filtered.some(exercise=>exercise.id===selected)?selected:'';
+ const count=filtered.length;
+ byId('exerciseResults').textContent=count===0?'Ningún ejercicio coincide con esta búsqueda y filtros.':count===1?'1 ejercicio encontrado':count+' ejercicios encontrados';
 }
 function toast(msg){const el=byId('toast');el.textContent=msg;el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.display='none',2600)}
 for(const key of ['brand','subbrand','day','group','student','date','accent']){
@@ -334,7 +360,7 @@ byId('visualMode').addEventListener('change',()=>{routine.visualMode='3d';save()
 byId('category').innerHTML='<option value="TODAS">Todas las categorías</option>'+CATEGORIES.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');
 byId('category').addEventListener('change',()=>fillExerciseSelect());
 byId('fitReadyOnly').addEventListener('change',()=>fillExerciseSelect());
-byId('search').addEventListener('input',()=>{byId('category').value='TODAS';fillExerciseSelect()});
+byId('search').addEventListener('input',()=>fillExerciseSelect());
 byId('exerciseSelect').addEventListener('change',e=>{
  const ex=EXERCISES.find(x=>x.id===e.target.value);if(!ex)return;
  Object.assign(routine.items[active],{name:ex.name.toUpperCase(),pose:ex.pose,muscle:ex.muscle,id:ex.id,sourceId:ex.sourceId,customImage:null});
@@ -518,8 +544,14 @@ async function pdfExportA4(days=[structuredClone(routine)],renderOnly=false){
         g.save();g.translate(imageX+13,y+16);g.transform(1,0,-0.10,1,0,0);g.fillStyle=accent;g.fillRect(0,0,100,60);g.restore();
         pdfText(g,label,imageX+20,y+64,48,'#0a0e07',titleFont,80);
         const note=exerciseTechnique(it);
+        const bx=x+w-246,bw=226,bh=Math.min(170,h-32),by=y+(h-bh)/2;
+        pdfRoundRect(g,bx,by,bw,bh,11,'#111b13','#70882b',2);
+        g.fillStyle=accent;g.beginPath();g.arc(bx+bw/2,by+bh*.23,9,0,Math.PI*2);g.fill();
+        const muscle=MUSCLE_LABELS[it.muscle]||String(it.muscle||'GENERAL').toUpperCase();
+        pdfText(g,muscle,bx+12,by+bh*.57,33,accent,titleFont,bw-24);
+        pdfText(g,'MÚSCULO OBJETIVO',bx+21,by+bh*.77,17,muted,font,bw-30);
         if(compact){
-          const textWidth=x+w-infoX-28;
+          const textWidth=bx-infoX-20;
           const details=FitRoutineBlocks.details(it).filter(([,value])=>String(value??'').trim());
           pdfText(g,it.name||'EJERCICIO',infoX,y+42,35,white,titleFont,textWidth);
           const cell=textWidth/3;
@@ -550,12 +582,6 @@ async function pdfExportA4(days=[structuredClone(routine)],renderOnly=false){
         dataLine('SERIES:',it.series||'—',detailsY);
         dataLine('REPETICIONES:',it.reps||'—',detailsY+40);
         dataLine('DESCANSO:',it.rest||'—',detailsY+80);
-        const bx=x+w-246,bw=226,by=y+65,bh=h-125;
-        pdfRoundRect(g,bx,by,bw,bh,11,'#111b13','#70882b',2);
-        g.fillStyle=accent;g.beginPath();g.arc(bx+bw/2,by+38,9,0,Math.PI*2);g.fill();
-        const muscle=(MUSCLE_LABELS[it.muscle]||String(it.muscle||'GENERAL').toUpperCase());
-        pdfText(g,muscle,bx+12,by+95,33,accent,titleFont,bw-24);
-        pdfText(g,'MÚSCULO OBJETIVO',bx+21,by+125,17,muted,'Arial, sans-serif',bw-30);
       }
       g.fillStyle='#8d9a8c';g.fillRect(29,2205,W-58,1);
       pdfText(g,'FEDE AGUIRRE FITNESS',40,2243,20,white,'Arial, sans-serif',340);

@@ -1,8 +1,9 @@
 import {dateKey,db,esc,run,when} from './api.js';
+import {newest} from './plans.js?v=estabilidad1';
 
 export const eventTypes={training:'Entrenamiento',checkin:'Control',measurement:'Mediciones',questionnaire:'Cuestionario',
   plan:'Actualización de plan',nutrition:'Alimentación',supplements:'Suplementación',photo:'Seguimiento fotográfico',
-  other:'Otra actividad',expiry:'Vencimiento',renewal:'Renovación'};
+  other:'Otra actividad',expiry:'Vencimiento de planificación',membership:'Vencimiento comercial',renewal:'Renovación'};
 export const controlKinds=['checkin','measurement','photo'];
 const modes={day:'Día',week:'Semana',month:'Mes'};
 const iso=date=>date.toISOString().slice(0,10);
@@ -43,22 +44,29 @@ function period(date,mode){
 const daysBetween=(start,end)=>Array.from({length:Math.round((end-start)/86400000)+1},(_,i)=>iso(add(start,i)));
 function additions(model,history=false){
   const at=(day)=>day+'T12:00:00-03:00';
-  const virtual=(student_id,title,kind,scheduled_at,status='')=>({student_id,title,kind,scheduled_at,derived:true,label:status});
+  const virtual=(student_id,title,kind,scheduled_at,label,status='pending',dateOnly=false)=>({student_id,title,kind,scheduled_at,derived:true,label,status,dateOnly});
+  const today=dateKey();
+  const revisions=model.remotePlans.filter(row=>row.student_id&&['assigned','suspended'].includes(row.status));
+  const latest=newest(revisions.filter(row=>row.starts_on<=today));
+  const outlook=newest(revisions).filter(row=>row.starts_on>today);
+  const publications=(history?revisions:[...new Set([...latest,...outlook])]);
+  const deadlines=latest.concat(outlook).filter(row=>row.status==='assigned'&&row.ends_on>=today&&!outlook.some(next=>
+    next.series_id===row.series_id&&next.revision>row.revision&&next.starts_on<=row.ends_on));
+  const payments=model.payments.filter(p=>!p.cancelled_at&&(p.paid_on||!p.offer_snapshot));
   return [
-    ...model.remotePlans.filter(row=>row.status==='assigned'&&row.student_id).flatMap(row=>[
-      virtual(row.student_id,row.title,'plan',row.created_at,'Publicado'),
-      ...(row.ends_on?[virtual(row.student_id,row.title,'expiry',at(row.ends_on))]:[])
-    ]),
+    ...publications.map(row=>virtual(row.student_id,row.title,row.kind==='training'?'plan':row.kind,row.created_at,
+      row.status==='suspended'?'Suspendida':'Publicada','done')),
+    ...deadlines.map(row=>virtual(row.student_id,row.title,'expiry',at(row.ends_on),'Finaliza','pending',true)),
     ...model.assigned.filter(q=>history||!q.submitted_at).map(q=>virtual(q.student_id,q.title,'questionnaire',
-      history&&q.submitted_at?q.submitted_at:q.assigned_at,q.reviewed_at?'Revisado':q.submitted_at?'Completado':'Pendiente')),
+      history&&q.submitted_at?q.submitted_at:q.assigned_at,q.reviewed_at?'Revisado':q.submitted_at?'Completado':'Pendiente',q.submitted_at?'done':'pending')),
     ...(history?model.initialQuestions.map(q=>virtual(q.student_id,'Cuestionario inicial del registro','questionnaire',
-      q.received_at,q.reviewed_at?'Revisado':'Completado')):[]),
-    ...model.payments.filter(p=>!p.offer_snapshot||p.paid_on).flatMap(p=>[
-      virtual(p.student_id,p.plan,'expiry',at(p.due_on)),
-      ...(p.paid_on?[virtual(p.student_id,p.plan,'renewal',at(p.paid_on),'Pago registrado')]:[])
+      q.received_at,q.reviewed_at?'Revisado':'Completado','done')):[]),
+    ...payments.flatMap(p=>[
+      ...(p.due_on>=today||history?[virtual(p.student_id,p.plan,'membership',at(p.due_on),p.paid_on?'Vence':'Pago pendiente','pending',true)]:[]),
+      ...(p.paid_on?[virtual(p.student_id,p.plan,'renewal',at(p.paid_on),'Pago registrado','done',true)]:[])
     ]),
     ...model.controls.filter(c=>!c.event_id&&c.photo_positions?.length)
-      .map(c=>virtual(c.student_id,'Registro de '+c.photo_positions.length+' fotos','photo',at(c.recorded_on),c.reviewed_at?'Revisado':'Recibido'))
+      .map(c=>virtual(c.student_id,'Registro de '+c.photo_positions.length+' fotos','photo',at(c.recorded_on),c.reviewed_at?'Revisado':'Recibido','done',true))
   ];
 }
 export function dossierActivity(model,studentId){
@@ -73,7 +81,7 @@ function eventForm(students,state,edit){
     (!edit?'<fieldset class="agenda-pupils"><legend>Alumnos</legend>'+eligible.map(s=>'<label><input type="checkbox" name="students" value="'+
       esc(s.id)+'"'+(state.student===s.id?' checked':'')+'> '+esc(s.name)+'</label>').join('')+'</fieldset>':'')+
     '<div class="grid"><label>Título<input name="title" required maxlength="140" value="'+esc(edit?.title||(control?'Control semanal':''))+'"></label>'+
-    '<label>Tipo<select name="kind">'+Object.entries(eventTypes).filter(([key])=>!['expiry','renewal'].includes(key)).map(([key,value])=>
+    '<label>Tipo<select name="kind">'+Object.entries(eventTypes).filter(([key])=>!['expiry','membership','renewal'].includes(key)).map(([key,value])=>
       option(key,value,edit?.kind||(control?'checkin':'training'))).join('')+'</select></label>'+
     '<label>Fecha y hora (Buenos Aires)<input type="datetime-local" name="when" required value="'+esc(edit?dateTimeLocal(edit.scheduled_at):firstDate)+'"></label>'+
     (!edit?'<label>Frecuencia<select name="pattern">'+[['once','Una vez'],['weekly','Semanal'],['fortnightly','Quincenal'],['monthly','Mensual']].map(([k,v])=>
@@ -90,8 +98,9 @@ export function coachAgenda(model,state){
   const pupils=new Map(model.students.map(s=>[s.id,s]));
   const checks=new Map(model.controls.filter(c=>c.event_id).map(c=>[c.event_id,c]));
   const edit=model.remoteEvents.find(e=>e.id===state.edit&&e.status==='pending');
-  const events=model.remoteEvents.filter(e=>e.status!=='cancelled').concat(additions(model))
-    .filter(e=>(!state.student||e.student_id===state.student)&&(!state.kind||e.kind===state.kind))
+  const events=model.remoteEvents.concat(additions(model))
+    .filter(e=>(!state.student||e.student_id===state.student)&&(!state.kind||e.kind===state.kind)&&
+      (state.status?e.status===state.status:e.status!=='cancelled'))
     .map(event=>({...event,date:dateKey(new Date(event.scheduled_at))}));
   const dayFormat=new Intl.DateTimeFormat('es-AR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
   const periodFormat=new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeZone:'UTC'});
@@ -103,7 +112,9 @@ export function coachAgenda(model,state){
   const chooser='<div class="grid agenda-filters"><label>Alumno<select id="agendaStudent">'+option('','Todos los alumnos',state.student)+
     model.students.map(s=>option(s.id,s.name,state.student)).join('')+'</select></label>'+
     '<label>Tipo de actividad<select id="agendaKind">'+option('','Todas las actividades',state.kind)+
-    Object.entries(eventTypes).map(([key,value])=>option(key,value,state.kind)).join('')+'</select></label></div>';
+    Object.entries(eventTypes).map(([key,value])=>option(key,value,state.kind)).join('')+'</select></label>'+
+    '<label>Estado<select id="agendaStatus">'+option('','Todos los estados vigentes',state.status)+
+    Object.entries(calendarStatus).map(([key,value])=>option(key,value,state.status)).join('')+'</select></label></div>';
   const nav='<div class="actions agenda-modes" aria-label="Vista del calendario">'+Object.entries(modes).map(([key,value])=>
     '<button type="button" data-action="agenda-mode-overview" data-id="'+key+'" aria-pressed="'+(key===state.mode)+'">'+value+'</button>').join('')+
     btn('Hoy','agenda-today')+'</div><div class="fit-cal-head">'+btn('Anterior','agenda-period','-1')+
@@ -120,7 +131,7 @@ export function coachAgenda(model,state){
     const check=checks.get(e.id);
     return '<article class="agenda-activity" data-kind="'+esc(e.kind)+'"><div><strong>'+esc(e.title)+'</strong>'+
       '<p>'+esc([student?.name,eventTypes[e.kind],e.derived?e.label:activityStatus(e,check)].filter(Boolean).join(' · '))+'</p>'+
-      '<p class="muted">'+esc(when(e.scheduled_at))+(e.reminder?' · Recordatorio interno':'')+'</p>'+
+      '<p class="muted">'+esc(e.dateOnly?periodFormat.format(toDate(e.date)):when(e.scheduled_at))+(e.reminder?' · Recordatorio interno':'')+'</p>'+
       (e.notes?'<p>'+esc(e.notes)+'</p>':'')+'</div><div class="actions">'+
       btn('Abrir expediente','student',e.student_id)+
       (check?btn('Ver control','control-open',check.id):'')+

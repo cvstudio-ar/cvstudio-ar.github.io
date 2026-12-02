@@ -74,6 +74,11 @@
 .platform .compact { font-size: .9rem; }
 .platform .training-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap: .8rem; }
 .platform .training-grid img { display: block; width: 100%; height: auto; border-radius: .5rem; }
+.platform .assigned-routine { display: grid; gap: .8rem; margin-block: 1rem; }
+.platform .assigned-routine label { max-width: 30rem; }
+.platform [data-training-status]:empty { display: none; }
+.platform [data-training-sheets] { display: grid; gap: 1rem; justify-items: center; }
+.platform [data-training-sheets] img { width: min(100%, 900px); height: auto; display: block; }
 .platform .training-technique { white-space: pre-line; overflow-wrap: anywhere; }
 .platform .training-combination {
   grid-column: 1 / -1;

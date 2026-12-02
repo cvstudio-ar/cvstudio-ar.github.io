@@ -1,14 +1,14 @@
 import {db,run,esc,formValues,dateKey,when,whatsapp,routes,home,stateLabel,titleByKind} from './api.js';
-import {editPlan,newest,currentPlans,planPreview,savePlan,printPlan,printTraining,printDelivery,printTracking} from './plans.js?v=seguimiento1';
+import {editPlan,newest,currentPlans,planPreview,mountTrainingPreview,savePlan,printPlan,printTraining,printDelivery,printTracking} from './plans.js?v=estabilidad1';
 import {makeBackup,legacyPicker} from './portability.js?v=comercial1';
 import {initialResponses,readAssigned,coachQuestionnaires,studentQuestionnaires,changeQuestionForm,
   assignQuestionnaire,submitQuestionnaire} from './questionnaires.js?v=1';
-import {activityStatus,changeEvent,changePeriod,coachAgenda,controlKinds,dossierActivity,eventTypes,writeEvent} from './agenda.js?v=comercial1';
-import {paymentsView,savePayment} from './billing.js?v=comercial2';
+import {activityStatus,changeEvent,changePeriod,coachAgenda,controlKinds,dossierActivity,eventTypes,writeEvent} from './agenda.js?v=estabilidad1';
+import {paymentsView,savePayment,voidPayment} from './billing.js?v=estabilidad1';
 import {ars,assignOffer,coachCommerce,manageCommercial,readCommerce,renewalNotice,saveCollection,saveCommercialOffer,
-  selectOffer,studentCommerce} from './commerce.js?v=2';
+  selectOffer,studentCommerce} from './commerce.js?v=estabilidad1';
 import {compareControls,compressPhoto,pendingControls,progressView,reviewControl,saveControl,showControlPhoto} from './progress.js?v=2';
-import {overview,trackingRows} from './overview.js?v=comercial2';
+import {overview,trackingRows} from './overview.js?v=estabilidad1';
 
 const actionIcons={'new-plan':'add','new-template':'add','plan-duplicate':'copy','plan-view':'templates','plan-print':'download','backup':'backup'};
 const button=(label,action,id='',css='')=>'<button type="button" class="'+css+'" data-action="'+action+'" data-id="'+esc(id)+'">'+
@@ -32,7 +32,7 @@ function invitationForm(student){
     field('email','Correo que usará el alumno','email','required maxlength="254"'+
       (student?.email?' readonly value="'+esc(student.email)+'"':''))+
     (student?'':field('phone','WhatsApp con código de país','tel','maxlength="32"'))+
-    field('days','Validez en días','number','min="1" max="14" value="7" required')+'</div>','Generar invitación');
+    field('days','Validez de la invitación en días','number','min="1" step="1" value="7" required')+'</div>','Generar invitación');
 }
 function planShare(plan,student){
   if(!student || plan.status==='suspended')return '';
@@ -119,7 +119,6 @@ function profileForm(student){
     field('phone','WhatsApp','tel','maxlength="32" value="'+esc(student.phone)+'"')+
     label('Modelo visual','<select name="model">'+option('masculino','Masculino',student.model)+option('femenino','Femenino',student.model)+'</select>')+
     label('Estado','<select name="state">'+['evaluation','active','paused','archived'].map(value=>option(value,stateLabel[value],student.status)).join('')+'</select>')+'</div>'+
-    '<label>Objetivo del alumno<textarea name="goal" maxlength="2000">'+esc(student.goal)+'</textarea></label>'+
     '<label><input type="checkbox" name="allow" '+(student.allow_checkins?'checked':'')+'> Permitir que el alumno registre controles sin turno</label>'+
     '<label><input type="checkbox" name="photos" '+(student.photo_consent?'checked':'')+'> Registré el consentimiento para fotos privadas de progreso</label>','Guardar expediente');
 }
@@ -183,7 +182,7 @@ export async function coachScreen(host,user,coach,feedback){
   let tab=location.hash==='#entrenamiento'?'training':'home';
   let selected=null,studentStatus='',cleanup=()=>{},comparison=()=>{},paymentId='';
   let tracking={};
-  const agenda={date:dateKey(),mode:'month',student:'',kind:'',create:'',edit:''};
+  const agenda={date:dateKey(),mode:'month',student:'',kind:'',status:'',create:'',edit:''};
   const resetTracking=()=>{tracking={};paymentId='';};
   let model, revision=0,lastInvitation;
   const tabs={home:'Resumen',inbox:'Solicitudes',students:'Alumnos',training:'Entrenamiento',nutrition:'Alimentación',
@@ -255,7 +254,11 @@ export async function coachScreen(host,user,coach,feedback){
       body=pane('Nueva invitación','<p class="muted">Para un alumno que ya tiene expediente, generá la invitación desde Alumnos.</p>'+
         invitationForm()+'<div id="invitationResult">'+invitationResult()+'</div>')+
         pane('Solicitudes',records(inbox,row=>'<article><h3>'+esc(row.email)+'</h3><p>'+esc(stateLabel[row.state] || 'Invitación preparada')+
-        ' · '+esc(when(row.expires_at))+'</p>'+(row.student_name?'<p>Expediente de '+esc(row.student_name)+'</p>':'')+
+        '</p><p class="muted">'+[
+          ['Creada',row.created_at],['Compartida',row.shared_at],['Cuestionario recibido',row.received_at],
+          ['Admitida',row.accepted_at],['Revocada',row.revoked_at],['Vencimiento del enlace',row.expires_at]
+        ].filter(([,date])=>date).map(([name,date])=>esc(name+' · '+when(date))).join('<br>')+'</p>'+
+        (row.student_name?'<p>Expediente de '+esc(row.student_name)+'</p>':'')+
         (row.commercial_quote?'<p>Plan solicitado · '+esc(row.commercial_quote.name)+' · '+esc(ars(row.commercial_quote.total))+' · Pendiente de pago</p>':'')+
         (row.answers?'<details><summary>Ver cuestionario</summary>'+initialResponses(row.answers)+'</details>':'')+
         '<div class="actions">'+(row.state==='received'?button(row.student_id?'Aceptar y activar portal':'Aceptar y crear expediente','accept',row.id,'primary')+
@@ -264,7 +267,7 @@ export async function coachScreen(host,user,coach,feedback){
     }else if(tab==='students'){
       const [detail,assigned]=student?await Promise.all([readStudent(student.id),readAssigned(student.id)]):[];
       const ownPayments=student?model.payments.filter(row=>row.student_id===student.id):[];
-      const goal=student&&(student.goal||detail.questions.find(row=>row.answers?.goals?.goal)?.answers.goals.goal);
+      const goal=student&&(detail.questions.find(row=>row.answers?.goals?.goal)?.answers.goals.goal||student.goal);
       const privateNotes=student&&tracking.selected?await trackingRows('fit_checkin_private','*',q=>q.eq('checkin_id',tracking.selected)):[];
       const activity=student?dossierActivity(model,student.id):[];
       const plans=student?model.remotePlans.filter(row=>row.student_id===student.id):[];
@@ -329,8 +332,9 @@ export async function coachScreen(host,user,coach,feedback){
   const change=event=>{
     const questionnaire=event.target.closest('form[data-form="assign-questionnaire"]');
     if(questionnaire&&event.target.name==='kind'){changeQuestionForm(questionnaire,'kind',event.target);return;}
-    if(['agendaStudent','agendaKind'].includes(event.target.id)){
-      agenda[event.target.id==='agendaStudent'?'student':'kind']=event.target.value;
+    const agendaFilter={agendaStudent:'student',agendaKind:'kind',agendaStatus:'status'}[event.target.id];
+    if(agendaFilter){
+      agenda[agendaFilter]=event.target.value;
       agenda.create='';agenda.edit='';
       draw().catch(error=>feedback(error.message,true));return;
     }
@@ -356,6 +360,14 @@ export async function coachScreen(host,user,coach,feedback){
         if(plan)printTraining(plan,target.dataset.trainingPdf);return;
       }
       if(!action)return;
+      if(action==='payment-void'||action==='payment-remove'){
+        const paid=action==='payment-void';
+        if(!confirm(paid?'¿Anular este pago interno? No se realizará una devolución.':'¿Retirar este registro pendiente del plan y los indicadores?'))return;
+        target.disabled=true;
+        try{await voidPayment(id,paid);paymentId='';await update(paid?'Pago anulado.':'Registro pendiente retirado.');}
+        finally{target.disabled=false;}
+        return;
+      }
       if(action==='commerce-cancel'){
         if(!confirm('¿Cancelar esta solicitud pendiente?'))return;
         target.disabled=true;
@@ -453,7 +465,7 @@ export async function coachScreen(host,user,coach,feedback){
       }
       const plan=remotePlans.find(row=>row.id===id);
       if(!plan)return;
-      if(action==='plan-view'){revision++;cleanup();content().dataset.plan=id;content().innerHTML=planView(plan,remotePlans,model.students.find(row=>row.id===plan.student_id),true);return;}
+      if(action==='plan-view'){revision++;cleanup();content().dataset.plan=id;content().innerHTML=planView(plan,remotePlans,model.students.find(row=>row.id===plan.student_id),true);mountTrainingPreview(content(),plan);return;}
       if(action==='plan-print'){if(plan.kind==='training')printTraining(plan,'all');else printPlan(plan);return;}
       if(action==='plan-suspend'){
         if(!confirm('¿Suspender este plan a partir de hoy?'))return;
@@ -548,7 +560,7 @@ export async function coachScreen(host,user,coach,feedback){
         await update('Invitación individual generada.');
         return;
       }
-      if(kind==='profile')await run(db.from('fit_students').update({name:data.name,phone:data.phone,model:data.model,status:data.state,goal:data.goal,allow_checkins:data.allow==='on',photo_consent:data.photos==='on'}).eq('id',student.id));
+      if(kind==='profile')await run(db.from('fit_students').update({name:data.name,phone:data.phone,model:data.model,status:data.state,allow_checkins:data.allow==='on',photo_consent:data.photos==='on'}).eq('id',student.id));
       if(kind==='note')await run(db.from('fit_notes').insert({student_id:student.id,body:data.body}));
       if(kind==='photo')await uploadPhoto(student,form);
       await update('Cambios guardados.');
@@ -590,7 +602,7 @@ export async function studentScreen(host,user,feedback){
     if(entry){body=button('Volver','back')+planView(entry,detail.plans,student,false);}
     else if(tab==='home'){
       const upcoming=detail.events.filter(row=>row.status==='pending' && new Date(row.scheduled_at)>new Date()).slice(0,4);
-      const goal=student.goal||detail.questions.find(row=>row.answers?.goals?.goal)?.answers.goals.goal;
+      const goal=detail.questions.find(row=>row.answers?.goals?.goal)?.answers.goals.goal||student.goal;
       const next=pendingControls(detail.events).find(e=>Date.parse(e.scheduled_at)>=Date.now());
       body=(goal?pane('Objetivo de entrenamiento','<p>'+esc(goal)+'</p>'):'')+
         studentCommerce(commerce,{overview:true})+
@@ -616,6 +628,7 @@ export async function studentScreen(host,user,feedback){
         (ending.length?pane('Planes próximos a vencer',endingItems(ending)):'');
     }
     host.querySelector('#studentWorkspace').innerHTML=body;
+    if(entry)mountTrainingPreview(host.querySelector('#studentWorkspace'),entry);
   }
   async function click(event){
     const target=event.target.closest('button');

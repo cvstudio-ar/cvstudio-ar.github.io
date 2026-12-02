@@ -1,7 +1,7 @@
 import {dateKey,db,esc,run,when} from './api.js';
-import {controlKinds} from './agenda.js';
-import {money,paymentStatus} from './billing.js?v=comercial2';
-import {commercialPending,dueSoon} from './commerce.js?v=2';
+import {controlKinds} from './agenda.js?v=estabilidad1';
+import {money,paymentStatus} from './billing.js?v=estabilidad1';
+import {commercialPending,dueSoon} from './commerce.js?v=estabilidad1';
 
 export async function trackingRows(table,columns,filter=query=>query){
   const all=[];
@@ -34,9 +34,10 @@ export function overview(model){
     .concat(model.initialQuestions.filter(q=>!q.reviewed_at).map(q=>({...q,title:'Cuestionario inicial del registro',submitted_at:q.received_at})))
     .sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at));
   const plans=upcomingPlans(model.remotePlans);
-  const pending=model.payments.filter(p=>p.offer_snapshot?commercialPending(p):!p.paid_on);
-  const expiry=model.payments.filter(p=>(!p.starts_on||p.starts_on<=today)&&dueSoon({...p,paid:!!p.paid_on,commercial:!!p.offer_snapshot},today));
-  const income=model.payments.filter(p=>p.paid_on?.startsWith(month));
+  const payments=model.payments.filter(p=>!p.cancelled_at);
+  const pending=payments.filter(p=>p.offer_snapshot?commercialPending(p):!p.paid_on);
+  const expiry=payments.filter(p=>(!p.starts_on||p.starts_on<=today)&&dueSoon({...p,paid:!!p.paid_on,commercial:!!p.offer_snapshot},today));
+  const income=payments.filter(p=>p.paid_on?.startsWith(month));
   const totals=new Map();
   for(const row of income)totals.set(row.currency,(totals.get(row.currency)||0)+Math.round(Number(row.amount)*100));
   const labels=[...totals].map(([currency,cents])=>money(cents/100,currency));

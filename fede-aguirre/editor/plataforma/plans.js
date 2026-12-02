@@ -1,6 +1,6 @@
 import {db,run,esc,dateKey,home,titleByKind} from './api.js';
 import {foodGroupOptions,mealIcon,nutritionPreview,supplementIcon,supplementsPreview} from './nutricion.js';
-import './routine-blocks.js?v=1';
+import './routine-blocks.js?v=estabilidad1';
 import './preview-controls.js?v=1';
 
 const weekdays=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
@@ -12,7 +12,7 @@ export function newest(rows) {
 }
 export function currentPlans(rows) {
   const today=dateKey();
-  return newest(rows.filter(row=>row.starts_on<=today))
+  return newest(rows.filter(row=>row.starts_on<=today&&row.status!=='draft'))
     .filter(row=>row.status==='assigned' && (!row.ends_on || row.ends_on>=today));
 }
 export async function savePlan(plan, payload, mode, newSeries=false) {
@@ -107,7 +107,7 @@ export function editPlan(host, initial, students, done, feedback) {
   };
   if (plan.kind==='training') {
     if(!days.length) days=[newDay()];
-    editor.innerHTML='<iframe class="routine-frame" title="Editor privado de rutina" src="'+home.href+'?rutina-privada=integrada&v=previa1"></iframe>';
+    editor.innerHTML='<iframe class="routine-frame" title="Editor privado de rutina" src="'+home.href+'?rutina-privada=integrada&v=estabilidad1"></iframe>';
     frame=editor.querySelector('iframe');
     const receive=event=>{
       if (event.origin!==location.origin || event.source!==frame.contentWindow || event.data?.scope!=='fit-private-routine') return;
@@ -296,13 +296,53 @@ export function planPreview(plan, includeImages=false) {
   if(plan.kind==='training'){
     const days=data.days || [];
     content=(days.length>1?'<div class="actions"><button class="primary" type="button" data-training-pdf="all">Descargar rutina completa en PDF A4</button></div>':'')+
-      days.map((day,i)=>trainingDay(day,i,includeImages)).join('');
+      (includeImages&&days.length?
+        '<section class="assigned-routine"><label><span>Día de entrenamiento</span><select data-training-day>'+
+        days.map((day,i)=>'<option value="'+i+'">'+esc(day.label||'Día '+(i+1))+'</option>').join('')+
+        '</select></label><p data-training-status class="muted" role="status"></p><div data-training-sheets></div>'+
+        '<div class="actions"><button type="button" data-training-pdf="0">Descargar día en PDF A4</button></div></section>'+
+        '<details><summary>Consultar ficha de ejercicios en texto</summary>'+days.map((day,i)=>trainingDay(day,i,false)).join('')+'</details>':
+        days.map((day,i)=>trainingDay(day,i,includeImages)).join(''));
   }else if(plan.kind==='nutrition'){
     content=nutritionPreview(data);
   }else{
     content=supplementsPreview(data);
   }
   return '<h2>'+esc(plan.title)+'</h2><p>'+esc(plan.starts_on)+' '+(plan.ends_on?'a '+esc(plan.ends_on):'')+'</p>'+content;
+}
+export function mountTrainingPreview(host,plan){
+  const preview=host.querySelector('.assigned-routine');
+  if(!preview)return;
+  const day=preview.querySelector('[data-training-day]');
+  const status=preview.querySelector('[data-training-status]');
+  const sheets=preview.querySelector('[data-training-sheets]');
+  let revision=0;
+  async function draw(){
+    const version=++revision;
+    const routine=plan.payload?.days?.[Number(day.value)]?.routine;
+    preview.querySelector('[data-training-pdf]').dataset.trainingPdf=day.value;
+    sheets.replaceChildren();
+    if(!routine)return;
+    status.textContent='Preparando la vista A4…';
+    try{
+      const {pages,failed}=await renderTrainingSheets([routine]);
+      if(version!==revision||!preview.isConnected)return;
+      const images=pages.map((bytes,index)=>{
+        const image=new Image();
+        image.alt=day.options[day.selectedIndex].text+' · Hoja A4 '+(index+1)+' de '+pages.length;
+        const url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));
+        image.src=url;
+        image.decode().catch(()=>{}).finally(()=>URL.revokeObjectURL(url));
+        return image;
+      });
+      sheets.replaceChildren(...images);
+      status.textContent=failed?'Algunas fotografías no están disponibles.':'';
+    }catch{
+      if(version===revision&&preview.isConnected)status.textContent='No se pudo preparar la vista A4. Podés consultar los ejercicios en texto.';
+    }
+  }
+  day.addEventListener('change',draw);
+  draw();
 }
 const documentHeader=title=>'<header><img src="'+home.href+'brand.svg" alt=""> FEDE AGUIRRE FIT · '+esc(title)+'</header>';
 
@@ -348,7 +388,7 @@ function renderTrainingSheets(days){
     const frame=document.createElement('iframe');
     frame.className='pdf-frame';
     frame.title='Preparación del PDF de entrega';
-    frame.src=home.href+'?rutina-privada=pdf&v=combinadas1';
+    frame.src=home.href+'?rutina-privada=pdf&v=estabilidad1';
     const finish=()=>{
       clearTimeout(timeout);
       removeEventListener('message',receive);
@@ -373,7 +413,7 @@ export function printTraining(plan,key) {
   const frame=document.createElement('iframe');
   frame.className='pdf-frame';
   frame.title='Exportación de entrenamiento';
-  frame.src=home.href+'?rutina-privada=pdf&v=combinadas1';
+  frame.src=home.href+'?rutina-privada=pdf&v=estabilidad1';
   const post=(action,data)=>frame.contentWindow.postMessage({scope:'fit-private-routine',action,data},location.origin);
   const close=()=>{removeEventListener('message',receive);frame.remove();clearTimeout(timeout);};
   const timeout=setTimeout(close,120000);

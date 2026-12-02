@@ -32,7 +32,9 @@
 .platform :is([data-kind="checkin"],[data-kind="measurement"]) { --activity-accent: #7ad7c0; }
 .platform [data-kind="questionnaire"] { --activity-accent: #b9aeff; }
 .platform :is([data-kind="plan"],[data-kind="nutrition"],[data-kind="supplements"]) { --activity-accent: #8cbeff; }
-.platform :is([data-kind="expiry"],[data-kind="renewal"]) { --activity-accent: #ffcc7b; }
+.platform [data-kind="expiry"] { --activity-accent: #ffcc7b; }
+.platform [data-kind="membership"] { --activity-accent: #f1a984; }
+.platform [data-kind="renewal"] { --activity-accent: #b0e9a0; }
 .platform [data-kind="photo"] { --activity-accent: #f4a9d0; }
 .platform .agenda-modes [aria-pressed="true"] { border-color: #b7fb2e; color: #e7ffc8; background: #263922; }
 .platform .tracking-table { width: 100%; border-collapse: collapse; table-layout: fixed; }

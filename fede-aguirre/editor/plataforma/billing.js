@@ -1,11 +1,14 @@
 import {dateKey,db,esc,run} from './api.js';
-import {commercialRecord} from './commerce.js?v=2';
+import {commercialRecord} from './commerce.js?v=estabilidad1';
 
 const terms={monthly:'Mensual',quarterly:'Trimestral',semiannual:'Semestral',custom:'Personalizada'};
-export const paymentStatus=row=>row.paid_on||row.paid?'Pagado':row.due_on<dateKey()?'Vencido':'Pendiente';
+export const paymentStatus=row=>row.cancelled_at?'Anulado':row.paid_on||row.paid?'Pagado':row.due_on<dateKey()?'Vencido':'Pendiente';
 export const money=(amount,currency)=>new Intl.NumberFormat('es-AR',{style:'currency',currency,currencyDisplay:'code'}).format(amount);
 const field=(key,label,row,attributes='')=>'<label>'+label+'<input name="'+key+'" value="'+esc(row?.[key]??'')+'" '+attributes+'></label>';
 const btn=(label,id)=>'<button type="button" data-action="payment-edit" data-id="'+esc(id)+'">'+label+'</button>';
+export const voidPayment=(id,paid)=>run(db.rpc('fit_void_payment',{p_id:id,p_paid:paid}));
+const voidButton=row=>row.cancelled_at?'':'<button type="button" data-action="'+(row.paid_on?'payment-void':'payment-remove')+
+  '" data-id="'+esc(row.id)+'">'+(row.paid_on?'Anular pago':'Retirar registro pendiente')+'</button>';
 
 export function paymentsView(student,rows,editing,assignment=''){
   return '<section class="tracking-section" id="dossier-payments"><h3>Pagos y vencimientos</h3>'+assignment+
@@ -21,10 +24,11 @@ export function paymentsView(student,rows,editing,assignment=''){
     '</div><label>Observaciones administrativas<textarea name="notes" maxlength="2000">'+esc(editing?.notes)+'</textarea></label>'+
     '<div class="actions"><button type="submit" class="primary">Guardar pago</button>'+
     (editing?'<button type="button" data-action="payment-cancel">Volver al historial</button>':'')+'</div></form></details>'+
-    '<h4>Historial de pagos y renovaciones</h4>'+ (rows.length?rows.map(row=>row.offer_snapshot?commercialRecord(row):'<article class="tracking-record"><strong>'+esc(row.plan)+'</strong><p>'+
+    '<h4>Historial de pagos y renovaciones</h4>'+ (rows.length?rows.map(row=>row.offer_snapshot?commercialRecord(row,voidButton(row)):'<article class="tracking-record"><strong>'+esc(row.plan)+'</strong><p>'+
       esc([terms[row.term],money(row.amount,row.currency),paymentStatus(row)].join(' · '))+'</p><p>'+
       esc('Vence '+row.due_on+(row.paid_on?' · Pago '+row.paid_on:'')+(row.method?' · '+row.method:''))+'</p>'+
-      (row.notes?'<p class="tracking-note">'+esc(row.notes)+'</p>':'')+btn('Editar pago',row.id)+'</article>').join(''):
+      (row.notes?'<p class="tracking-note">'+esc(row.notes)+'</p>':'')+
+      (row.cancelled_at?'':'<div class="actions">'+btn('Editar pago',row.id)+voidButton(row)+'</div>')+'</article>').join(''):
       '<p class="muted">Todavía no hay pagos ni renovaciones registrados.</p>')+'</section>';
 }
 export async function savePayment(form){
