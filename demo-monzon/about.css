@@ -1,7 +1,7 @@
 .about {
   position: relative;
   isolation: isolate;
-  overflow: clip;
+  scroll-margin-top: clamp(.85rem, 1.5vw, 1.45rem);
   background: radial-gradient(ellipse at 22% 56%, #3e4956 0%, #2b323b 28%, transparent 64%),
     linear-gradient(124deg, #25282e, #1b1e23 60%, #17191d);
 }
@@ -105,7 +105,6 @@
   background:
     linear-gradient(106deg, #171c25aa, #fff0 27%, #f0f4fa62 46%, #fff0 65%, #1217219d 94%),
     repeating-linear-gradient(0deg, #323944 0 2px, #5e6976 3px, #b5bfc8 8px, #d9e1e9 13px, #929eaa 20px, #707d8a 24px, #48505b 29px);
-  border-bottom: .7rem solid #485563;
   box-shadow: 0 .8rem 1.3rem #080b10af;
 }
 .shutter-sheet::after {
@@ -115,29 +114,45 @@
   background: repeating-linear-gradient(92deg, #edfbff0a 0 1px, transparent 1px 4px),
     repeating-linear-gradient(17deg, #dbedf609 0 1px, transparent 1px 7px);
 }
-.shutter-rails {
+.shutter-mechanism {
+  --motor-width: clamp(5.5rem, 12vw, 10rem);
+  --mechanism-height: clamp(1.65rem, 3vw, 2.9rem);
   position: absolute;
-  z-index: 2;
-  inset: 0;
-}
-.shutter-rails::before, .shutter-rails::after {
-  position: absolute;
-  content: "";
-  inset-block: 0;
-  width: clamp(.6rem, 1.9vw, 1.65rem);
-  background: linear-gradient(90deg, #252c35, #979fa8 34%, #515c68 52%, #292e35);
-  box-shadow: 0 0 .8rem #141920a6;
-}
-.shutter-rails::before { inset-inline-start: 0; }
-.shutter-rails::after { inset-inline-end: 0; transform: scaleX(-1); }
-.shutter-head {
-  position: absolute;
-  z-index: 2;
+  z-index: 3;
   inset: 0 0 auto;
-  height: clamp(.8rem, 2vw, 1.9rem);
-  background: linear-gradient(#8996a2, #505c68 38%, #252c35 76%, #afb9c4 93%, #454f5a);
-  box-shadow: 0 .28rem .6rem #090b10a6;
+  block-size: var(--mechanism-height);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
+.shutter-roll, .shutter-axle {
+  position: absolute;
+  inset-inline: 0 calc(var(--motor-width) * .68);
+  border-radius: 999px;
+}
+.shutter-roll {
+  inset-block-start: 43%;
+  block-size: 39%;
+  transform-origin: top;
+  background-image: linear-gradient(#101621b0, #d9e4f07d 42%, #1b2531aa),
+    repeating-linear-gradient(#4b5866 0 2px, #acb9c5 3px 5px, #45525f 6px);
+  background-position: 0 0, 0 -18px;
+  box-shadow: 0 .19rem .5rem #0506099c;
+}
+.shutter-axle {
+  inset-block-start: 50%;
+  block-size: 25%;
+  transform: translateY(-50%);
+  background: linear-gradient(#373f49, #c5d1dc 31%, #748390 52%, #414c58 78%, #232b35);
+  box-shadow: 0 .1rem .23rem #030609ba, inset 0 0 0 1px #ffffff22;
+}
+.shutter-motor {
+  position: absolute;
+  inline-size: var(--motor-width);
+  block-size: 100%;
+  inset: 0 0 auto auto;
+  filter: drop-shadow(0 .17rem .27rem #0b101ad9);
+}
+.shutter-coupling { transform-box: fill-box; transform-origin: center; }
 .shutter-mark {
   position: relative;
   z-index: 1;
@@ -158,12 +173,24 @@
   max-width: 8rem;
   object-fit: contain;
 }
-.about-shutter.is-opening .shutter-sheet {
-  animation: shutter-open var(--shutter-duration) cubic-bezier(.53,.06,.21,1) both;
+.about-shutter:not([hidden]) + .shutter-mechanism .shutter-roll {
+  transform: scaleY(.35);
+  background-position: 0 0, 0 0;
 }
+.about-shutter.is-opening .shutter-sheet { animation: shutter-open var(--shutter-duration) cubic-bezier(.53,.06,.21,1) both; }
+.about-shutter.is-opening + .shutter-mechanism .shutter-roll { animation: shutter-wind var(--shutter-duration) cubic-bezier(.53,.06,.21,1) both; }
+.about-shutter.is-opening + .shutter-mechanism .shutter-coupling { animation: coupling-turn var(--shutter-duration) cubic-bezier(.53,.06,.21,1) both; }
 @keyframes shutter-open {
   from { transform: translateY(0); }
-  to { transform: translateY(-102%); }
+  to { transform: translateY(-100%); }
+}
+@keyframes shutter-wind {
+  from { transform: scaleY(.35); background-position: 0 0, 0 0; }
+  to { transform: scaleY(1); background-position: 0 0, 0 -18px; }
+}
+@keyframes coupling-turn {
+  from { transform: rotate(0turn); }
+  to { transform: rotate(2turn); }
 }
 
 @media (max-width: 860px) {
@@ -177,5 +204,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .about-shutter { display: none; }
+  .about-shutter:not([hidden]) + .shutter-mechanism .shutter-roll { transform: none; }
+  .shutter-mechanism * { animation: none !important; }
   .welding-active .welder * { animation: none !important; }
 }
