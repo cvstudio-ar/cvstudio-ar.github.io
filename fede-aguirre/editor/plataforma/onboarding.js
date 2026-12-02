@@ -1,7 +1,7 @@
 import {db,run,esc,formValues,routes} from './api.js';
 import {config} from './config.js';
 import {passwordToggle,staffAction} from './usuarios.js';
-import {readCommerce,selectOffer,studentCommerce} from './commerce.js?v=estabilidad1';
+import {readCommerce,selectOffer,studentCommerce} from './commerce.js?v=planes2';
 import {mountInitialPhotos} from './initial-photos.js?v=1';
 
 const POST_AUTH='fede-fit-invitation';
@@ -74,18 +74,21 @@ export function authScreen(host, space, token, feedback, refresh) {
 }
 function recoveryScreen(host,email,feedback,refresh){
   if(!config.emailRecovery){
-    host.innerHTML='<section class="panel narrow"><h1>Recuperar contraseña</h1>'+
+    host.innerHTML='<section class="panel narrow access-recovery"><h1 tabindex="-1">Recuperar contraseña</h1>'+
       '<p>El envío automático por correo todavía no está habilitado. Si sos alumno, pedile a tu entrenador que gestione el restablecimiento. Si sos entrenador, contactá al administrador.</p>'+
       '<button type="button" data-back>Volver al ingreso</button></section>';
     host.querySelector('[data-back]').onclick=()=>refresh();
+    host.querySelector('h1').focus();
     return;
   }
-  host.innerHTML='<section class="panel narrow"><h1>Recuperar contraseña</h1>'+
+  host.innerHTML='<section class="panel narrow access-recovery"><h1 tabindex="-1">Recuperar contraseña</h1>'+
+    '<p>Ingresá el correo asociado a tu cuenta para solicitar un enlace.</p>'+
     '<form id="privateRecovery"><label><span>Correo electrónico</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>'+
     '<div class="actions"><button class="primary" type="submit">Enviar enlace</button>'+
     '<button type="button" data-back>Volver al ingreso</button></div></form></section>';
   const form=host.querySelector('form');
   if(email.includes('@'))form.elements.email.value=email;
+  host.querySelector('h1').focus();
   form.querySelector('[data-back]').onclick=()=>refresh();
   form.onsubmit=async event=>{
     event.preventDefault();

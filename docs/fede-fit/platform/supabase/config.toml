@@ -42,6 +42,14 @@ email_sent = 30
 subject = "Restablecé tu contraseña | FEDE AGUIRRE FIT"
 content_path = "./supabase/templates/recovery.html"
 
+[auth.email.template.invite]
+subject = "Tu invitación a FEDE AGUIRRE FIT"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.confirmation]
+subject = "Confirmá tu correo | FEDE AGUIRRE FIT"
+content_path = "./supabase/templates/confirmation.html"
+
 [storage]
 enabled = true
 file_size_limit = "5MiB"

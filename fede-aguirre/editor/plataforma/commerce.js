@@ -47,24 +47,27 @@ function transferView(data){
     (data.instructions?note(data.instructions):'')+
     (href&&/^https:\/\/[a-z0-9.-]+(?=[:/?#]|$)/i.test(href)?'<a class="action" href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">Abrir enlace de pago</a>':'');
 }
-export function studentCommerce(data,{intro=false,overview=false}={}){
-  if(!data)return '';
-  if(overview)return termView(data.current,data.next)+renewalNotice(data);
-  const benchmark=data.offers.find(row=>row.months===1);
-  const pending=data.pending.length>0;
-  const cards=data.offers.map(row=>{
+export function commercialCards(offers, action){
+  const benchmark=offers.find(row=>row.months===1);
+  return offers.map(row=>{
     const savings=benchmark?Math.round((benchmark.total*row.months-row.total)*100)/100:null;
     const promotion=Number(row.total)<Number(row.list_price);
     const savingsText=row===benchmark?'Precio de referencia mensual':savings>0?
       'Ahorrás '+ars(savings)+' frente al plan mensual':benchmark?'Sin ahorro frente al plan mensual':'';
-    return '<article class="commerce-card"><header><h3>'+esc(row.name)+'</h3><p>'+esc(monthly(row.months))+'</p></header>'+
+    return '<article class="commerce-card" data-plan-months="'+esc(row.months)+'"><header><h3>'+esc(row.name)+'</h3><p>'+esc(monthly(row.months))+'</p></header>'+
       '<div class="commerce-price">'+(promotion?'<s>'+esc(ars(row.list_price))+'</s>':'')+'<strong>'+esc(ars(row.total))+'</strong>'+
       '<span>'+esc(ars(Math.round(row.total/row.months*100)/100))+' por mes</span></div>'+
       (savingsText?'<p class="commerce-saving">'+esc(savingsText)+'</p>':'')+
-      (row.description?note(row.description):'')+list(row.services)+
-      '<form data-form="commerce-select" data-id="'+esc(row.offer_id)+'" data-amount="'+esc(row.total)+'">'+
-      '<button type="submit" class="primary"'+(pending?' disabled':'')+'>Seleccionar plan</button></form></article>';
+      (row.description?note(row.description):'')+list(row.services)+action(row)+'</article>';
   }).join('');
+}
+export function studentCommerce(data,{intro=false,overview=false}={}){
+  if(!data)return '';
+  if(overview)return termView(data.current,data.next)+renewalNotice(data);
+  const pending=data.pending.length>0;
+  const cards=commercialCards(data.offers,row=>
+      '<form data-form="commerce-select" data-id="'+esc(row.offer_id)+'" data-amount="'+esc(row.total)+'">'+
+      '<button type="submit" class="primary"'+(pending?' disabled':'')+'>Seleccionar plan</button></form>');
   return '<section class="panel commerce-panel"><h2>Planes y contratación</h2>'+
     (intro?'<p>Podés elegir un plan durante tu incorporación. La confirmación del pago se realiza después de vincular tu expediente.</p>':'')+
     termView(data.current,data.next)+

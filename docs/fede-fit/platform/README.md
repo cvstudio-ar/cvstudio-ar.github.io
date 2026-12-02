@@ -21,11 +21,7 @@ La guía de [usuarios y acceso](usuarios.md) documenta el administrador principa
 
 ## Recuperación por correo
 
-En el Supabase dedicado usá el servidor SMTP de la cuenta Gmail elegida. Para FEDE FIT el remitente y usuario propuesto es `cvstudioargentina@gmail.com`, con `smtp.gmail.com`, puerto 587 y STARTTLS. El titular de Gmail genera una contraseña de aplicación con verificación en dos pasos y la guarda directamente en el campo de contraseña SMTP del proyecto. La credencial queda fuera del repositorio, del ZIP y de los mensajes. Verificá la política y los límites de envío de la cuenta antes de usarla para alumnos.
-
-En **Authentication → Email Templates**, cargá el contenido de `supabase/templates/recovery.html` y el asunto **Código para recuperar tu contraseña de FEDE FIT**. Configurá Auth con códigos de ocho dígitos y vencimiento de 600 segundos. El código es de un solo uso y se puede escribir desde un navegador distinto al que pidió el correo. Conservá `emailRecovery: false` en el sitio hasta que una cuenta de prueba reciba el correo y se complete el cambio de contraseña. Para esa prueba se puede habilitar el botón únicamente en una copia local con su URL de retorno permitida en Auth.
-
-Validá con una cuenta del equipo que la contraseña anterior deje de funcionar, que un código vencido o usado sea rechazado y que se solicite iniciar sesión con la contraseña nueva. El entorno local de Supabase puede probar el código y el cambio de contraseña con Mailpit. La entrega por Gmail requiere una prueba del SMTP hospedado.
+La guía de [correo transaccional con Resend](recuperacion.md) detalla la verificación del dominio, la carga de la credencial SMTP, las plantillas y la prueba previa a la activación de la recuperación.
 
 ## Cuenta de entrenador para las pruebas
 
