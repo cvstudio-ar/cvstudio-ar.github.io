@@ -1,6 +1,6 @@
 import {db,run,esc,routes} from './api.js';
 import {authScreen,inviteScreen,invitationToken} from './onboarding.js?v=privado1';
-import {coachScreen,studentScreen} from './spaces.js?v=privado1';
+import {coachScreen,studentScreen} from './spaces.js?v=privado2';
 import {changeTemporary,userManagement} from './usuarios.js';
 import {stopLocalPush} from './web-push.js?v=1';
 

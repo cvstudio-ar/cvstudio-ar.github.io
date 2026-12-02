@@ -51,7 +51,7 @@ export function overview(model){
   const weekStart=new Date(today+'T12:00:00Z');
   weekStart.setUTCDate(weekStart.getUTCDate()-(weekStart.getUTCDay()+6)%7);
   const weekHeading=new Intl.DateTimeFormat('es-AR',{weekday:'short',day:'numeric',timeZone:'UTC'});
-  const nearExpiry=payments.filter(row=>row.due_on);
+  const nearExpiry=payments.filter(row=>row.due_on&&(row.paid_on||!row.offer_snapshot));
   const calendar=Array.from({length:7},(_,index)=>{
     const day=new Date(weekStart);day.setUTCDate(day.getUTCDate()+index);
     const key=day.toISOString().slice(0,10);
@@ -94,7 +94,7 @@ export function overview(model){
     ([...questionnaires.slice(0,3).map(row=>item(row.student_id,row.title,'questionnaires')),
       ...checks.slice(0,3).map(row=>item(row.student_id,row.title+' · '+when(row.scheduled_at),'progress')),
       ...messages.slice(0,3).map(row=>item(row.student_id,row.unread+' mensajes pendientes','messages')),
-      ...pending.filter(row=>row.due_on<today).slice(0,3).map(row=>item(row.student_id,row.plan+' · Pago vencido','payments')),
+      ...pending.filter(row=>!row.offer_snapshot&&row.due_on<today).slice(0,3).map(row=>item(row.student_id,row.plan+' · Pago vencido','payments')),
       ...expiry.slice(0,3).map(row=>item(row.student_id,row.plan+' · Próximo vencimiento','payments'))].join('')||'<p class="muted">Sin pendientes de revisión.</p>')+
     '</section><section><h3>Actividad reciente</h3>'+
     (recent.map(([date,id,title,section])=>item(id,title+' · '+when(date),section)).join('')||'<p class="muted">Sin actividad registrada.</p>')+

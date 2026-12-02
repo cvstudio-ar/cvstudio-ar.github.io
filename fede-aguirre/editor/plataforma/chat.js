@@ -26,11 +26,15 @@ async function fileDetails(file){
  if(!ext||blob.size>limit)throw new Error('Elegí una foto, video MP4/WebM/MOV, audio o PDF que respete el límite indicado.');
  return {blob,ext,type,label:(original.trim()||'Adjunto').slice(0,125)};
 }
+function messageStatus(item,user){
+ const mine=item.author_id===user;
+ return when(item.created_at)+(item.automatic?' · Respuesta automática':mine?(item.seen_at?' · Leído':' · Enviado'):'');
+}
 function messageHTML(item,user){
  const mine=item.author_id===user;
  return '<article class="chat-message '+(mine?'sent':'received')+'"><p>'+esc(item.body)+'</p>'+
   (item.attachment_ext?'<button type="button" data-attachment="'+esc(item.id)+'">Abrir '+esc(item.attachment_label)+'</button><div data-media="'+esc(item.id)+'"></div>':'')+
-  '<small>'+esc(when(item.created_at))+(item.automatic?' · Respuesta automática':mine?(item.seen_at?' · Leído':' · Enviado'):'')+'</small></article>';
+  '<small data-chat-date>'+esc(messageStatus(item,user))+'</small></article>';
 }
 export function mountChat(host,{user,students,coach=false,initialStudent='',changed,feedback}){
  const eligible=students.filter(s=>s.user_id);
@@ -96,9 +100,15 @@ export function mountChat(host,{user,students,coach=false,initialStudent='',chan
    const [rows,hub]=await Promise.all([run(statement),coach?chatHub():Promise.resolve([])]);
    if(disposed||version!==revision)return;
    conversations=hub;renderList();
-   if(reset||JSON.stringify(rows)!==JSON.stringify(messages.slice().reverse())){
-    messages=rows.reverse();
-    renderMessages(messages,{newer:reset});
+   rows.reverse();
+   if(!reset&&rows.length===messages.length&&rows.every((item,index)=>item.id===messages[index].id)){
+    [...history.querySelectorAll('[data-chat-date]')].forEach((node,index)=>{
+     const value=messageStatus(rows[index],user.id);
+     if(node.textContent!==value)node.textContent=value;
+    });
+    messages=rows;
+   }else{
+    messages=rows;renderMessages(messages,{newer:reset});
    }
    $('more').hidden=rows.length<limit;
    if(!query&&messages.length&&messages.some(item=>item.author_id!==user.id&&!item.seen_at)&&document.visibilityState==='visible'){

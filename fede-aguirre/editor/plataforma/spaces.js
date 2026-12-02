@@ -9,9 +9,9 @@ import {ars,assignOffer,coachCommerce,manageCommercial,readCommerce,renewalNotic
   selectOffer,studentCommerce} from './commerce.js?v=estabilidad1';
 import {captureControlPhoto,compareControls,compressPhoto,pendingControls,progressView,reviewControl,saveControl,showControlPhoto} from './progress.js?v=camara1';
 import {mountInitialPhotos} from './initial-photos.js?v=1';
-import {chatHub,mountChat} from './chat.js?v=1';
+import {chatHub,mountChat} from './chat.js?v=2';
 import {connectPush,pushMarkup} from './web-push.js?v=1';
-import {overview,trackingRows} from './overview.js?v=privado1';
+import {overview,trackingRows} from './overview.js?v=privado2';
 
 const actionIcons={'new-plan':'add','new-template':'add','add-student':'add','plan-duplicate':'copy','plan-view':'templates','plan-print':'download','backup':'backup'};
 const button=(label,action,id='',css='')=>'<button type="button" class="'+css+'" data-action="'+action+'" data-id="'+esc(id)+'">'+
@@ -485,6 +485,7 @@ export async function coachScreen(host,user,coach,feedback){
       if(action==='nav'){
         tab=id;
         if(id==='commerce'||id==='home')await refresh();
+        if(id==='inbox')model.inbox=await run(db.rpc('fit_invite_inbox'));
         if(id==='notifications')model.notifications=await notificationsQuery(user);
         await draw();
         if(matchMedia('(max-width: 850px)').matches)host.querySelector('#coachSection').scrollIntoView();
