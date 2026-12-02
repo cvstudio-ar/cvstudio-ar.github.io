@@ -19,6 +19,8 @@ La guía de [usuarios y acceso](usuarios.md) documenta el administrador principa
 5. Colocá la URL del nuevo proyecto y la clave **publicable** en `plataforma/config.js`. Publicá toda la carpeta `fede-aguirre/editor/` en un sitio HTTPS que conserve sus rutas relativas. Las claves de administración, contraseñas, respaldos y datos de alumnos quedan fuera del repositorio.
 6. Para el alta inicial en una instalación vacía, usá la API de administración de Supabase Auth desde un entorno privado. Llamá a `auth.admin.createUser` con el correo verificado, `email_confirm: true` y `app_metadata: {fit_coach_bootstrap: true}`. Insertá después en `public.fit_coaches` el `user_id` devuelto, el nombre y el teléfono verificado del entrenador. Si restaurás una instalación, esa fila viaja con la cuenta.
 
+El catálogo público lee las ofertas visibles de la cuenta elegida en `fit_private.public_catalog_provider`. El registro viaja con la base al restaurarla. Para una instalación vacía, el operador debe asignar ese registro único al `user_id` del entrenador habilitado en `fit_staff`. Los cambios comerciales se hacen luego desde **Planes y precios**.
+
 ## Recuperación por correo
 
 La guía de [correo transaccional con Resend](recuperacion.md) detalla la verificación del dominio, la carga de la credencial SMTP, las plantillas y la prueba previa a la activación de la recuperación.

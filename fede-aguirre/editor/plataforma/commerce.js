@@ -12,6 +12,7 @@ const day=(name,label,value)=>text(name,label,value,'type="date"');
 const list=values=>values?.length?'<ul class="commerce-features">'+values.map(value=>'<li>'+esc(value)+'</li>').join('')+'</ul>':'';
 
 export const readCommerce=(token=null)=>run(db.rpc('fit_commercial_view',{p_token:token}));
+export const readPublicCommerce=()=>run(db.rpc('fit_public_commercial_plans').abortSignal(AbortSignal.timeout?.(8000)));
 export const commercialPending=row=>row.offer_snapshot&&!row.paid_on&&!row.cancelled_at;
 export const dueSoon=(row,today=dateKey())=>{
   if(!row?.paid||row.due_on<today||(row.commercial&&row.due_on===today))return false;
@@ -47,18 +48,20 @@ function transferView(data){
     (data.instructions?note(data.instructions):'')+
     (href&&/^https:\/\/[a-z0-9.-]+(?=[:/?#]|$)/i.test(href)?'<a class="action" href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">Abrir enlace de pago</a>':'');
 }
-export function commercialCards(offers, action){
+export function commercialCards(offers, action,{compact=false}={}){
   const benchmark=offers.find(row=>row.months===1);
+  const saving=row=>benchmark?Math.round((benchmark.total*row.months-row.total)*100)/100:0;
+  const best=compact&&offers.reduce((winner,row)=>saving(row)>(winner?saving(winner):0)?row:winner,null);
   return offers.map(row=>{
-    const savings=benchmark?Math.round((benchmark.total*row.months-row.total)*100)/100:null;
-    const promotion=Number(row.total)<Number(row.list_price);
+    const savings=saving(row);
+    const promotion=!compact&&Number(row.total)<Number(row.list_price);
     const savingsText=row===benchmark?'Precio de referencia mensual':savings>0?
       'Ahorrás '+ars(savings)+' frente al plan mensual':benchmark?'Sin ahorro frente al plan mensual':'';
-    return '<article class="commerce-card" data-plan-months="'+esc(row.months)+'"><header><h3>'+esc(row.name)+'</h3><p>'+esc(monthly(row.months))+'</p></header>'+
+    return '<article class="commerce-card'+(row===best?' commerce-card-best':'')+'" data-plan-months="'+esc(row.months)+'" data-offer-id="'+esc(row.offer_id)+'"><header><h3>'+esc(row.name)+'</h3><p>'+esc(monthly(row.months))+'</p></header>'+
       '<div class="commerce-price">'+(promotion?'<s>'+esc(ars(row.list_price))+'</s>':'')+'<strong>'+esc(ars(row.total))+'</strong>'+
       '<span>'+esc(ars(Math.round(row.total/row.months*100)/100))+' por mes</span></div>'+
       (savingsText?'<p class="commerce-saving">'+esc(savingsText)+'</p>':'')+
-      (row.description?note(row.description):'')+list(row.services)+action(row)+'</article>';
+      (compact?'':(row.description?note(row.description):'')+list(row.services))+action(row)+'</article>';
   }).join('');
 }
 export function studentCommerce(data,{intro=false,overview=false}={}){

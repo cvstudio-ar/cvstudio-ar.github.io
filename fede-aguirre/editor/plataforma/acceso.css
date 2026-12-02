@@ -333,13 +333,23 @@
 }
 
 .access-plans-cards {
-  margin-block: 1.2rem;
+  gap: clamp(.55rem, 1.2vw, 1rem);
+  margin-block: .9rem;
 }
 
 .access-plans-cards .commerce-card {
+  gap: .48rem;
   margin: 0;
-  padding: clamp(.8rem, 1.6vw, 1.2rem);
-  border-top-color: #b7fb2e90;
+  padding: clamp(.7rem, 1.2vw, 1rem);
+}
+
+.access-plans-cards .commerce-card-best {
+  border-color: #b7fb2e85;
+  background: linear-gradient(145deg, #212c1c, #181d19 65%);
+}
+
+.access-plans-cards .commerce-price {
+  padding-block: .4rem;
 }
 
 .access-plans-cards .commerce-price strong {
@@ -349,6 +359,43 @@
 .access-plans-cards .action {
   margin-top: auto;
   text-align: center;
+}
+
+.access-plan-benefits {
+  margin-block: .9rem 1rem;
+  color: var(--ink);
+}
+
+.access-plan-benefits h3 {
+  margin: 0 0 .4rem;
+  font-size: 1rem;
+}
+
+.access-plan-benefits ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .3rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: .9rem;
+}
+
+.access-plan-benefits li {
+  display: grid;
+  grid-template-columns: 1em minmax(0, 1fr);
+  align-items: baseline;
+  gap: .4rem;
+  overflow-wrap: anywhere;
+}
+
+.access-plan-benefits li span {
+  color: var(--access-lime);
+  font-weight: 700;
+}
+
+.access-plan-benefits section + section {
+  margin-top: .9rem;
 }
 
 @keyframes access-login-pull {

@@ -6,7 +6,7 @@ import {initialResponses,readAssigned,coachQuestionnaires,studentQuestionnaires,
 import {activityStatus,changeEvent,changePeriod,coachAgenda,controlKinds,dossierActivity,eventTypes,writeEvent} from './agenda.js?v=estabilidad1';
 import {paymentsView,savePayment,voidPayment} from './billing.js?v=estabilidad1';
 import {ars,assignOffer,coachCommerce,manageCommercial,readCommerce,renewalNotice,saveCollection,saveCommercialOffer,
-  selectOffer,studentCommerce} from './commerce.js?v=planes2';
+  selectOffer,studentCommerce} from './commerce.js?v=planes3';
 import {captureControlPhoto,compareControls,compressPhoto,pendingControls,progressView,reviewControl,saveControl,showControlPhoto} from './progress.js?v=camara1';
 import {mountInitialPhotos} from './initial-photos.js?v=1';
 import {chatHub,mountChat} from './chat.js?v=3';
@@ -684,7 +684,8 @@ export async function studentScreen(host,user,feedback){
     progress:'Evolución',questionnaires:'Cuestionarios',commerce:'Planes y contratación',messages:'Mensajes',notifications:'Avisos'};
   const noticeTab=new URLSearchParams(location.search).get('aviso');
   const requestedPlan=/^#planes-(1|3|6)$/.exec(location.hash)?.[1];
-  if(requestedPlan)tab='commerce';
+  const requestedOffer=/^#plan-([a-f0-9-]{36})$/i.exec(location.hash)?.[1];
+  if(requestedOffer||requestedPlan)tab='commerce';
   if(noticeTab&&Object.hasOwn(tabs,noticeTab))tab=noticeTab;
   async function read(){
     student=await run(db.from('fit_students').select('*').eq('user_id',user.id).maybeSingle());
@@ -819,9 +820,10 @@ export async function studentScreen(host,user,feedback){
     }catch(error){feedback(error.message,true);}finally{event.submitter.disabled=false;}
   }
   await read();render();
-  if(requestedPlan && tab==='commerce' && student){
+  if((requestedOffer||requestedPlan) && tab==='commerce' && student){
     history.replaceState(null,'',location.pathname+location.search);
-    const selection=host.querySelector('[data-plan-months="'+requestedPlan+'"] button:not([disabled])');
+    const card=requestedOffer?'[data-offer-id="'+requestedOffer+'"]':'[data-plan-months="'+requestedPlan+'"]';
+    const selection=host.querySelector(card+' button:not([disabled])');
     selection?.focus();
   }
   host.addEventListener('click',click);host.addEventListener('submit',submitData);
