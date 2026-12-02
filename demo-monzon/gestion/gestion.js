@@ -1,5 +1,5 @@
-import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js?v=6';
-import { differentialIcons } from '../about.js?v=3';
+import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js?v=7';
+import { differentialIcons } from '../about.js?v=4';
 import { parseHours } from '../hours.js';
 
 const sessionKey = 'cvstudio.demo-monzon.session.v1';
@@ -76,9 +76,10 @@ function field(parent, data, key, label, type = 'text', options = {}) {
   if (type === 'tel') input.pattern = '[+0-9 .\\(\\)\\-]{8,24}';
   if (type === 'textarea') wrapper.className = 'full';
   function update() {
-    data[key] = input.value.trim();
+    const trimmed = input.value.trim();
+    data[key] = options.preserveLines ? input.value : trimmed;
     let message = '';
-    if (input.required && !data[key]) message = 'Completá este campo.';
+    if (input.required && !trimmed) message = 'Completá este campo.';
     if (type === 'url' && !socialUrl(data[key])) message = 'Ingresá un enlace válido que empiece con https://.';
     if (type === 'tel' && !/^([1-9][0-9]{7,14})$/.test(data[key].replace(/\D/g, ''))) {
       message = 'Ingresá el número completo con código de país, por ejemplo +54 9 11 2823-5850.';
@@ -241,15 +242,15 @@ function renderCollection(key, focusIndex) {
     if (focusIndex === index) focus = title;
     if (key === 'products') {
       field(fields, item, 'category', 'Categoría', 'text', { required: false, maxLength: 100 });
-      field(fields, item, 'description', 'Descripción corta', 'textarea');
-      field(fields, item, 'details', 'Descripción ampliada', 'textarea', { required: false, maxLength: 2000 });
+      field(fields, item, 'description', 'Descripción corta', 'textarea', { preserveLines: true });
+      field(fields, item, 'details', 'Descripción ampliada', 'textarea', { preserveLines: true, required: false, maxLength: 2000 });
       field(fields, item, 'features', 'Características (una por línea)', 'textarea', { required: false, maxLength: 1200 });
       imageField(fields, item, 'image', 'Imagen principal', { removable: 'Quitar imagen principal' });
       galleryField(fields, item);
     } else if (key === 'differentials') {
       iconField(fields, item);
     } else {
-      field(fields, item, 'description', 'Descripción', 'textarea');
+      field(fields, item, 'description', 'Descripción', 'textarea', { preserveLines: true });
       imageField(fields, item, 'image', 'Imagen');
     }
 
@@ -291,19 +292,23 @@ function renderCollection(key, focusIndex) {
 function renderEditor() {
   const identity = byId('identity-fields');
   const hero = byId('hero-fields');
+  const heroBenefits = byId('hero-benefit-fields');
   const about = byId('about-fields');
   const shutter = byId('shutter-fields');
   const welder = byId('welder-fields');
   const contact = byId('contact-fields');
   const hours = byId('hours-fields');
-  for (const section of [identity, hero, about, shutter, welder, contact, hours]) section.replaceChildren();
+  for (const section of [identity, hero, heroBenefits, about, shutter, welder, contact, hours]) section.replaceChildren();
   field(hero, draft, 'heroLead', 'Título de portada', 'text', { maxLength: 90 });
   field(hero, draft, 'heroHighlight', 'Texto destacado de portada', 'text', { maxLength: 65 });
-  field(hero, draft, 'heroDescription', 'Descripción de portada', 'textarea');
+  field(hero, draft, 'heroDescription', 'Descripción de portada', 'textarea', { preserveLines: true });
   imageField(hero, draft, 'heroImage', 'Imagen de portada');
+  draft.heroBenefits.forEach((_, index) => {
+    field(heroBenefits, draft.heroBenefits, index, 'Diferencial ' + (index + 1), 'text', { maxLength: 55 });
+  });
   imageField(identity, draft, 'logo', 'Logotipo');
   field(about, draft, 'aboutTitle', 'Título de Nosotros');
-  field(about, draft, 'aboutText', 'Texto de Nosotros', 'textarea', { maxLength: 2600 });
+  field(about, draft, 'aboutText', 'Texto de Nosotros', 'textarea', { preserveLines: true, maxLength: 2600 });
   checkField(shutter, draft, 'shutterEnabled', 'Activar la apertura de la cortina');
   field(shutter, draft, 'shutterDuration', 'Duración de apertura en segundos', 'number', { min: .6, max: 4, step: .1 });
   field(shutter, draft, 'shutterColor', 'Color del círculo', 'color');
@@ -411,6 +416,10 @@ window.addEventListener('beforeunload', event => {
   }
 });
 editorForm.addEventListener('input', markDirty);
+editorForm.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing && event.target instanceof HTMLInputElement &&
+      ['text', 'tel', 'url', 'email', 'number'].includes(event.target.type)) event.preventDefault();
+});
 byId('welcome-setting').addEventListener('change', event => { draft.showWelcome = event.target.checked; });
 
 editorForm.addEventListener('submit', event => {

@@ -1,4 +1,4 @@
-import { defaultAboutImage, imageUrl } from './content.js?v=6';
+import { defaultAboutImage, imageUrl } from './content.js?v=7';
 
 export const differentialIcons = {
   measure: { label: 'Medición', path: 'M4 15 15 4l5 5L9 20zM12 7l2 2m-5 1 2 2m-5 1 2 2' },
@@ -122,7 +122,7 @@ export function createAbout(section) {
       photo.classList.toggle('about-cutout', source === defaultAboutImage);
     }
     section.querySelector('h2').textContent = data.aboutTitle;
-    const paragraphs = data.aboutText.split(/\n\s*\n/).filter(Boolean).map(text => {
+    const paragraphs = data.aboutText.split(/(?<=[^\r\n])\r?\n\r?\n(?=[\s\S])/).map(text => {
       const paragraph = document.createElement('p');
       paragraph.textContent = text;
       return paragraph;

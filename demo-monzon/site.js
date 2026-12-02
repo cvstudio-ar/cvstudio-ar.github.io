@@ -1,11 +1,15 @@
-import { days, imageUrl, readContent, socialUrl, watchContent } from './content.js?v=6';
-import { createAbout } from './about.js?v=3';
+import { days, imageUrl, readContent, socialUrl, watchContent } from './content.js?v=7';
+import { createAbout } from './about.js?v=4';
 import { getCommercialHours } from './hours.js';
 import { showWelcome } from './welcome.js';
 
 const byId = id => document.getElementById(id);
 const dialog = byId('product-dialog');
 const renderAbout = createAbout(byId('nosotros'));
+const floatingContact = document.querySelector('.whatsapp');
+const mobileLayout = window.matchMedia('(max-width: 760px)');
+const protectedHeroContent = [...document.querySelectorAll('.hero .actions .button, .benefits ul')];
+let contactFrame;
 let schedule;
 let lastHoursView;
 let productTrigger;
@@ -33,7 +37,9 @@ function card(item, container) {
     category.className = 'card-category';
     text.append(category);
   }
-  text.append(element('h3', item.title), element('p', item.description));
+  const description = element('p', item.description);
+  description.className = 'card-description';
+  text.append(element('h3', item.title), description);
   container.append(text);
   return container;
 }
@@ -119,6 +125,23 @@ function tickHours() {
   window.setTimeout(tickHours, 60_000 - (Date.now() % 60_000) + 40);
 }
 
+function updateFloatingContact() {
+  if (contactFrame) return;
+  contactFrame = window.requestAnimationFrame(() => {
+    contactFrame = null;
+    let overlaps = false;
+    if (mobileLayout.matches) {
+      const button = floatingContact.getBoundingClientRect();
+      overlaps = protectedHeroContent.some(area => {
+        const target = area.getBoundingClientRect();
+        return target.left < button.right && target.right > button.left &&
+          target.top < button.bottom && target.bottom > button.top;
+      });
+    }
+    floatingContact.classList.toggle('mobile-overlap', overlaps);
+  });
+}
+
 function render() {
   const data = readContent();
   const root = document.documentElement;
@@ -127,6 +150,9 @@ function render() {
   byId('hero-lead').textContent = data.heroLead;
   byId('hero-highlight').textContent = data.heroHighlight;
   document.querySelector('.hero-description').textContent = data.heroDescription;
+  document.querySelectorAll('.benefits li span').forEach((label, index) => {
+    label.textContent = data.heroBenefits[index];
+  });
   document.querySelector('.hero-image').src = imageUrl(data.heroImage) || 'assets/portada.webp';
   document.querySelectorAll('.brand img').forEach(image => { image.src = imageUrl(data.logo) || 'assets/logo.webp'; });
   renderAbout(data);
@@ -168,6 +194,7 @@ function render() {
   secondary.hidden = !data.otherEmail;
   secondary.textContent = data.otherEmail;
   secondary.href = 'mailto:' + data.otherEmail;
+  updateFloatingContact();
   return data.showWelcome;
 }
 
@@ -177,3 +204,5 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) renderHours();
 });
 watchContent(render);
+window.addEventListener('scroll', updateFloatingContact, { passive: true });
+window.addEventListener('resize', updateFloatingContact, { passive: true });

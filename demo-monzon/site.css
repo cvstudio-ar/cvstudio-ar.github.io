@@ -48,9 +48,11 @@ h1 { max-width: 11ch; font-size: clamp(3.25rem, 7.1vw, 7.5rem); font-weight: 860
 h2 { font-size: clamp(2rem, 4vw, 3.75rem); letter-spacing: -.04em; }
 h3 { font-size: 1.3rem; }
 .hero-description { max-width: 36rem; margin-block: 1.5rem 2rem; font-size: 1.12rem; color: #e2e4e8; }
+.hero-description, .card-description, #about-text p, #product-description { white-space: pre-wrap; }
 .benefits { background: linear-gradient(110deg, var(--graphite), #1c1d21); border-block: 1px solid var(--line); box-shadow: 0 .45rem 1.5rem #0003; }
 .benefits ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; padding: 1rem 0; list-style: none; font-weight: 650; }
 .benefits li::before { content: ""; display: inline-block; width: .35rem; height: .35rem; margin: 0 .55rem .17rem 0; background: var(--interaction); }
+.benefit-icon { display: none; }
 .section { padding-block: clamp(3rem, 7vw, 7rem); }
 .catalog-section { background: radial-gradient(ellipse at 50% 26%, #7f858b0e, transparent 70%); }
 .products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.85rem, 2vw, 1.7rem); margin-top: 2rem; }
@@ -131,13 +133,25 @@ footer { border-top: 1px solid var(--line); background: #17181a; }
   .top-inner { flex-wrap: wrap; padding-block: .65rem; }
   .main-nav { order: 2; width: 100%; justify-content: space-between; gap: .35rem; }
   .top-cta { font-size: .8rem; min-height: 2.25rem; }
+  .hero { min-height: clamp(23.5rem, 55svh, 30rem); }
   .hero::after { background: linear-gradient(90deg, #090909e8, #09090996 75%, #09090960); }
-  #hero-title { font-size: clamp(2rem, 10.25vw, 3.25rem); }
-  .benefits ul, .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-content { padding-block: 2.4rem; }
+  .hero .eyebrow { margin-bottom: .85rem; font-size: .72rem; color: color-mix(in srgb, var(--red) 62%, #ffabab); }
+  #hero-title { font-size: clamp(1.95rem, 9.45vw, 3.15rem); font-weight: 780; letter-spacing: -.06em; }
+  .hero-description { margin-block: .95rem 1.3rem; font-size: .98rem; font-weight: 380; line-height: 1.55; }
+  .hero .actions { gap: .45rem; }
+  .hero .actions .button { min-height: 2.625rem; padding: .5rem .65rem; font-size: .83rem; font-weight: 650; }
+  .benefits ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: .45rem; padding-block: .7rem; margin-block: 0; }
+  .benefits li { display: flex; align-items: center; gap: .4rem; min-width: 0; min-height: 2.65rem; padding: .45rem .52rem; border: 1px solid #ffffff21; border-radius: .35rem; background: linear-gradient(145deg, var(--graphite), #222327); box-shadow: inset 0 1px #ffffff0b, 0 .2rem .4rem #0002; font-size: .79rem; font-weight: 490; line-height: 1.26; overflow-wrap: break-word; }
+  .benefits li::before { display: none; }
+  .benefit-icon { display: block; width: 1.1rem; height: 1.1rem; flex: none; color: color-mix(in srgb, var(--red) 64%, #ffc5c5); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .benefits li span { min-width: 0; }
+  .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-grid { grid-template-columns: 1fr; }
   .product-detail { grid-template-columns: 1fr; padding: 3.75rem 1rem 1rem; }
   .product-copy { padding: 0; }
   .footer-bar { padding-bottom: max(4.6rem, calc(env(safe-area-inset-bottom) + 4rem)); }
+  .whatsapp.mobile-overlap:not(:focus) { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .products article { transition: none; }
@@ -145,5 +159,4 @@ footer { border-top: 1px solid var(--line); background: #17181a; }
 }
 @media (max-width: 460px) {
   .products { grid-template-columns: 1fr; }
-  .hero .actions { gap: .6rem; }
 }

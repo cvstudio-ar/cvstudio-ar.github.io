@@ -16,6 +16,7 @@ const defaults = {
   heroLead: 'Cortinas metálicas',
   heroHighlight: 'a medida.',
   heroDescription: 'Seguridad y resistencia para comercios, industrias y hogares. Fabricamos, instalamos y automatizamos cortinas según las necesidades de cada espacio.',
+  heroBenefits: ['Precios de fábrica', 'Fabricación a medida', 'Urgencias 24 horas', 'Envíos a todo el país'],
   heroImage: 'assets/portada.webp',
   aboutTitle: 'NOSOTROS',
   aboutText,
