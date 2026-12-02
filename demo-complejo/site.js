@@ -207,27 +207,36 @@ function revealOpening(){
   delete documentRoot.dataset.opening;
   return;
  }
- let seen=false;
- try{
-  const key='cvstudio.el-quincho.opening-seen';
-  seen=sessionStorage.getItem(key)==='1';
-  sessionStorage.setItem(key,'1');
- }catch{}
- if(seen){
-  documentRoot.dataset.opening='quick';
-  setTimeout(()=>{delete documentRoot.dataset.opening;},360);
-  return;
- }
+ const progress=$('.opening-meter progress'),percent=$('.opening-percent');
  const image=heroMedia.querySelector('img');
- const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- const finish=()=>{
+ const duration=2600,slowLimit=3200,completedPause=170,fade=500;
+ const start=performance.now()+180;
+ let imageSettled=!image||image.complete,shown=0;
+ image?.decode().catch(()=>{}).finally(()=>{imageSettled=true;});
+ function step(now){
   if(documentRoot.dataset.opening!=='waiting')return;
-  documentRoot.dataset.opening='reveal';
-  setTimeout(()=>{delete documentRoot.dataset.opening;},940);
- };
- if(!image){finish();return;}
- Promise.race([image.decode().catch(()=>{}).then(()=>wait(200)),wait(660)]).then(finish);
+  const elapsed=Math.max(0,now-start);
+  const done=elapsed>=duration&&(imageSettled||elapsed>=slowLimit);
+  const value=done?100:Math.min(imageSettled?99:97,Math.floor(100*elapsed/duration));
+  if(value!==shown){
+   shown=value;
+   progress.value=value;
+   percent.textContent=value+'%';
+  }
+  if(!done){requestAnimationFrame(step);return;}
+  setTimeout(()=>{
+   if(documentRoot.dataset.opening!=='waiting')return;
+   documentRoot.dataset.opening='dismissing';
+   setTimeout(()=>{
+    if(documentRoot.dataset.opening!=='dismissing')return;
+    documentRoot.dataset.opening='reveal';
+    setTimeout(()=>{delete documentRoot.dataset.opening;},1980);
+   },fade);
+  },completedPause);
+ }
+ requestAnimationFrame(step);
 }
 $('.skip').addEventListener('click',()=>{delete documentRoot.dataset.opening;});
+reduced.addEventListener('change',e=>{if(e.matches)delete documentRoot.dataset.opening;});
 render();
 revealOpening();
