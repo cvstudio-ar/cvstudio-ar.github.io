@@ -9,7 +9,7 @@ const media={
  'audio/ogg':['ogg',3800000],'audio/wav':['wav',3800000],'audio/mpeg':['mp3',3800000],
  'application/pdf':['pdf',4200000],
 };
-const bucket=()=>db.storage.from('fede-fit-progress');
+const bucket=(name='fede-fit-chat')=>db.storage.from(name);
 const attachmentPath=(student,id,ext)=>student+'/chat/'+id+'.'+ext;
 const fold=name=>String(name??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const fmtClock=v=>String(v||'').slice(0,5);
@@ -221,7 +221,7 @@ export function mountChat(host,{user,students,coach=false,initialStudent='',chan
   if(!row)return;
   button.disabled=true;
   try{
-   const blob=await run(bucket().download(attachmentPath(row.student_id,row.id,row.attachment_ext)));
+   const blob=await run(bucket(row.attachment_bucket||'fede-fit-progress').download(attachmentPath(row.student_id,row.id,row.attachment_ext)));
    if(!button.isConnected)return;
    const url=URL.createObjectURL(blob);urls.add(url);
    const type=row.attachment_mime.split('/')[0];

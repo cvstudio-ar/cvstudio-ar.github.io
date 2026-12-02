@@ -1,6 +1,6 @@
 import {db,run,esc,formValues,dateKey,when,whatsapp,routes,home,stateLabel,titleByKind} from './api.js';
 import {editPlan,newest,currentPlans,planPreview,mountTrainingPreview,savePlan,printPlan,printTraining,printDelivery,printTracking} from './plans.js?v=estabilidad1';
-import {makeBackup,legacyPicker} from './portability.js?v=privado1';
+import {makeBackup,legacyPicker} from './portability.js?v=privado3';
 import {initialResponses,readAssigned,coachQuestionnaires,studentQuestionnaires,changeQuestionForm,
   assignQuestionnaire,submitQuestionnaire} from './questionnaires.js?v=1';
 import {activityStatus,changeEvent,changePeriod,coachAgenda,controlKinds,dossierActivity,eventTypes,writeEvent} from './agenda.js?v=estabilidad1';
@@ -9,7 +9,7 @@ import {ars,assignOffer,coachCommerce,manageCommercial,readCommerce,renewalNotic
   selectOffer,studentCommerce} from './commerce.js?v=estabilidad1';
 import {captureControlPhoto,compareControls,compressPhoto,pendingControls,progressView,reviewControl,saveControl,showControlPhoto} from './progress.js?v=camara1';
 import {mountInitialPhotos} from './initial-photos.js?v=1';
-import {chatHub,mountChat} from './chat.js?v=2';
+import {chatHub,mountChat} from './chat.js?v=3';
 import {connectPush,pushMarkup} from './web-push.js?v=1';
 import {overview,trackingRows} from './overview.js?v=privado2';
 

@@ -13,7 +13,8 @@ const scope=[
   'public.fit_commercial_offers','public.fit_collection_settings','fit_private.payment_audit',
   'public.fit_messages','public.fit_chat_settings'
 ];
-const bucket='fede-fit-progress';
+const oldBucket='fede-fit-progress';
+const mediaBucket='fede-fit-chat';
 const command=process.argv[2];
 const root=path.resolve(process.argv[3] || '');
 const migrationHome=new URL('./supabase/migrations/',import.meta.url);
@@ -45,9 +46,15 @@ function processTool(executable,args,dsn,stdout='inherit') {
   });
 }
 function localFile(name) {
-  if(!/^objects\/[a-f0-9-]{36}\/(?:[a-f0-9-]{36}\.(?:jpg|jpeg|png|webp)|[a-f0-9-]{36}\/(?:frente|dorso|costado|perfil)\.jpg)$/i.test(name))
+  if(!/^objects\/[a-f0-9-]{36}\/(?:[a-f0-9-]{36}\.(?:jpg|jpeg|png|webp)|[a-f0-9-]{36}\/(?:frente|dorso|costado|perfil)\.jpg)$/i.test(name)&&
+    !/^objects\/(?:fede-fit-chat\/)?[a-f0-9-]{36}\/chat\/[a-f0-9-]{36}\.(?:jpg|png|webp|mp4|webm|mov|m4a|ogg|wav|mp3|pdf)$/i.test(name))
     throw new Error('Ruta de objeto inesperada.');
   return path.join(root,...name.split('/'));
+}
+function originOf(name){
+  const items=name.split('/');
+  return items[1]===mediaBucket?{bucket:mediaBucket,remote:items.slice(2).join('/')}:
+    {bucket:oldBucket,remote:items.slice(1).join('/')};
 }
 async function backup() {
   const dest=await stat(root).catch(()=>null);
@@ -63,7 +70,7 @@ async function backup() {
     ...scope.flatMap(table=>['--table',table])],dsn);
   const declared=await readdir(migrationHome);
   const objects=[];
-  async function entries(prefix){
+  async function entries(bucket,prefix){
     const all=[];
     for(let offset=0;;offset+=100){
       const reply=await storage('object/list/'+bucket,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -73,19 +80,20 @@ async function backup() {
       if(rows.length<100)return all;
     }
   }
-  async function exportObjects(prefix=''){
-    for(const metadata of await entries(prefix)){
+  async function exportObjects(bucket,prefix=''){
+    for(const metadata of await entries(bucket,prefix)){
       const remote=prefix?prefix+'/'+metadata.name:metadata.name;
-      if(!metadata.id){await exportObjects(remote);continue;}
+      if(!metadata.id){await exportObjects(bucket,remote);continue;}
       if(!prefix)throw new Error('El bucket tiene objetos sin expediente.');
-      const relative='objects/'+remote, file=localFile(relative);
+      const relative='objects/'+(bucket===mediaBucket?mediaBucket+'/':'')+remote, file=localFile(relative);
       await mkdir(path.dirname(file),{recursive:true});
       const response=await storage('object/authenticated/'+bucket+'/'+slash(remote));
       await pipeline(Readable.fromWeb(response.body),createWriteStream(file,{mode:0o600,flags:'wx'}));
       objects.push({path:relative,sha256:await hash(file),mime:response.headers.get('content-type') || 'application/octet-stream'});
     }
   }
-  await exportObjects();
+  await exportObjects(oldBucket);
+  await exportObjects(mediaBucket);
   const manifest={version:1,created:new Date().toISOString(),migrations:declared.filter(file=>file.endsWith('.sql')).sort(),
     records:await hash(dump),objects};
   await writeFile(path.join(root,'manifest.json'),JSON.stringify(manifest,null,2),{mode:0o600,flag:'wx'});
@@ -121,7 +129,7 @@ async function restoreFiles(verified) {
   const manifest=verified || await verify();
   const storage=connection('FIT_TARGET');
   for(const object of manifest.objects){
-    const remote=object.path.slice('objects/'.length);
+    const {bucket,remote}=originOf(object.path);
     try{
       await storage('object/'+bucket+'/'+slash(remote),{
         method:'POST',headers:{'Content-Type':object.mime},body:createReadStream(localFile(object.path)),duplex:'half'

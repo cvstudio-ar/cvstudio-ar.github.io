@@ -48,8 +48,9 @@ export async function makeBackup(user,model){
   for(const row of data.fit_messages){
     if(!row.attachment_ext)continue;
     const path=row.student_id+'/chat/'+row.id+'.'+row.attachment_ext;
-    const blob=await run(storage.download(path));
-    attachments.push({path,type:blob.type,content:await bytesAsBase64(blob)});
+    const bucket=row.attachment_bucket||'fede-fit-progress';
+    const blob=await run(db.storage.from(bucket).download(path));
+    attachments.push({bucket,path,type:blob.type,content:await bytesAsBase64(blob)});
   }
   const coach=await run(db.from('fit_coaches').select('display_name,whatsapp').eq('user_id',user.id).single());
   const invitations=await run(db.rpc('fit_invite_inbox'));
