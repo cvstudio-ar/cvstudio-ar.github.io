@@ -1,6 +1,9 @@
 import { days, imageUrl, readContent, socialUrl, watchContent } from './content.js';
+import { getCommercialHours } from './hours.js';
 
 const byId = id => document.getElementById(id);
+let schedule;
+let lastHoursView;
 
 function element(tag, value) {
   const node = document.createElement(tag);
@@ -26,6 +29,37 @@ function card(item, kind) {
   return container;
 }
 
+function renderHours() {
+  const { open, visibleDays } = getCommercialHours(schedule);
+  const view = JSON.stringify([open, ...visibleDays.map(day => [day, schedule[day]])]);
+  if (view === lastHoursView) return;
+  lastHoursView = view;
+
+  const status = byId('hours-status');
+  const message = open ? 'Abierto ahora' : 'Cerrado';
+  if (status.textContent !== message) status.textContent = message;
+  status.dataset.open = String(open);
+  status.hidden = false;
+
+  const rows = visibleDays.flatMap((day, offset) => {
+    const label = element('dt', days[day]);
+    const hours = element('dd', schedule[day]);
+    if (offset === 0) {
+      const badge = element('span', 'Hoy');
+      badge.className = 'today-label';
+      label.append(' ', badge);
+      label.className = hours.className = 'hours-today';
+    }
+    return [label, hours];
+  });
+  byId('hours-list').replaceChildren(...rows);
+}
+
+function tickHours() {
+  renderHours();
+  window.setTimeout(tickHours, 60_000 - (Date.now() % 60_000) + 40);
+}
+
 function render() {
   const data = readContent();
   const root = document.documentElement;
@@ -46,7 +80,8 @@ function render() {
   }
   byId('product-list').replaceChildren(...data.products.filter(item => item.visible).map(item => card(item, 'product')));
   byId('service-list').replaceChildren(...data.services.filter(item => item.visible).map(item => card(item, 'service')));
-  byId('hours-list').replaceChildren(...days.flatMap((day, index) => [element('dt', day), element('dd', data.hours[index])]));
+  schedule = data.hours;
+  renderHours();
 
   byId('phone').textContent = data.phone;
   byId('urgent').textContent = data.urgent;
@@ -65,4 +100,8 @@ function render() {
 }
 
 render();
+tickHours();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) renderHours();
+});
 watchContent(render);

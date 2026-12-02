@@ -1,4 +1,5 @@
 import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js';
+import { parseHours } from '../hours.js';
 
 const sessionKey = 'cvstudio.demo-monzon.session.v1';
 const byId = id => document.getElementById(id);
@@ -31,6 +32,7 @@ function field(parent, data, key, label, type = 'text', options = {}) {
   input.value = data[key] ?? '';
   input.required = options.required !== false;
   input.maxLength = options.maxLength ?? (type === 'textarea' ? 700 : 240);
+  if (options.descriptionId) input.setAttribute('aria-describedby', options.descriptionId);
   if (type === 'tel') input.pattern = '[+0-9 .\\(\\)\\-]{8,24}';
   if (type === 'textarea') wrapper.className = 'full';
   function update() {
@@ -41,6 +43,7 @@ function field(parent, data, key, label, type = 'text', options = {}) {
     if (type === 'tel' && !/^([1-9][0-9]{7,14})$/.test(data[key].replace(/\D/g, ''))) {
       message = 'Ingresá el número completo con código de país, por ejemplo +54 9 11 2823-5850.';
     }
+    if (!message && options.validate) message = options.validate(data[key]);
     input.setCustomValidity(message);
   }
   input.addEventListener('input', update);
@@ -173,7 +176,11 @@ function renderEditor() {
   field(contact, draft, 'facebook', 'Facebook', 'url');
   field(contact, draft, 'instagram', 'Instagram', 'url');
   field(contact, draft, 'message', 'Mensaje inicial de WhatsApp', 'textarea');
-  days.forEach((day, index) => field(hours, draft.hours, index, day, 'text', { maxLength: 100 }));
+  days.forEach((day, index) => field(hours, draft.hours, index, day, 'text', {
+    maxLength: 100,
+    descriptionId: 'hours-format',
+    validate: value => parseHours(value) === null ? 'Ingresá un horario válido, «Cerrado» o «24 horas».' : ''
+  }));
   for (const key of Object.keys(sections)) renderCollection(key);
 }
 

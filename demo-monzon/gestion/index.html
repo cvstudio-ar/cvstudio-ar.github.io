@@ -9,7 +9,7 @@
   <link rel="icon" href="../assets/logo.webp">
   <link rel="stylesheet" href="../site.css">
   <link rel="stylesheet" href="gestion.css">
-  <script type="module" src="gestion.js"></script>
+  <script type="module" src="gestion.js?v=2"></script>
 </head>
 <body>
   <header class="top">
@@ -59,7 +59,11 @@
             <button class="button secondary add" type="button" data-add="services">Agregar servicio</button>
           </section>
           <section class="admin-card" id="contacto"><h2>Contacto y redes</h2><div class="fields" id="contact-fields"></div></section>
-          <section class="admin-card" id="horarios"><h2>Horarios</h2><div class="fields" id="hours-fields"></div></section>
+          <section class="admin-card" id="horarios">
+            <h2>Horarios</h2>
+            <p id="hours-format">Usá «08:00 a 18:00», «Cerrado» o «24 horas». Para un horario partido, separá los turnos con una coma.</p>
+            <div class="fields" id="hours-fields"></div>
+          </section>
           <div class="save-bar">
             <div class="actions">
               <button class="button" id="save">Guardar cambios</button>

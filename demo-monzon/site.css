@@ -73,10 +73,16 @@ footer { border-top: 1px solid var(--line); background: #17181a; }
 .footer-content p, .hours dd { color: var(--steel); }
 .hours dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .55rem; font-size: .82rem; margin: 0; }
 .hours dd { margin: 0; }
+.hours .hours-today { color: var(--red); font-weight: 700; }
+.hours .today-label { margin-left: .3rem; }
+.footer-content .hours-status { display: flex; align-items: center; gap: .4rem; width: fit-content; margin: -.25rem 0 .55rem; color: var(--interaction); font-weight: 650; }
+.hours-status[data-open="true"] { color: #7de3a3; }
+.hours-status::before { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; }
 .footer-bar { padding: .7rem .5rem max(1rem, env(safe-area-inset-bottom)); background: #101010; border-top: 1px solid var(--line); text-align: center; }
 .footer-links { display: flex; align-items: center; justify-content: center; }
 .footer-links a { display: inline-flex; align-items: center; gap: clamp(.25rem, 1.3vw, .5rem); min-height: 2.75rem; padding-inline: clamp(.35rem, 2vw, 1rem); color: #fff; font-size: clamp(.8rem, 2.5vw, .95rem); font-weight: 620; white-space: nowrap; }
 .footer-links a + a::before { content: ""; width: 1px; height: 1rem; background: #ffffff40; margin-left: calc(clamp(.35rem, 2vw, 1rem) * -1); margin-right: calc(clamp(.35rem, 2vw, 1rem) - clamp(.25rem, 1.3vw, .5rem)); }
+.footer-links .footer-admin { color: var(--red); }
 .footer-links a:hover, .footer-links a:focus-visible { color: var(--interaction); }
 .footer-links svg { width: clamp(.95rem, 3.6vw, 1.2rem); height: auto; }
 .credit { color: var(--steel); font-size: .8rem; margin: .2rem 0 0; }
