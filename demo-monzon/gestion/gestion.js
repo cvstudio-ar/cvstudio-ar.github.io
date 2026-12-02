@@ -1,4 +1,4 @@
-import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js?v=2';
+import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js?v=3';
 import { parseHours } from '../hours.js';
 
 const sessionKey = 'cvstudio.demo-monzon.session.v1';
@@ -6,15 +6,48 @@ const byId = id => document.getElementById(id);
 const login = byId('login');
 const loginForm = byId('login-form');
 const editor = byId('editor');
+const editorForm = byId('editor-form');
 const status = byId('save-status');
+const menu = [...editor.querySelectorAll('.editor-nav a')];
+const modules = [...editor.querySelectorAll('[data-module]')];
 let draft;
 let signedIn = false;
 let pendingImages = 0;
+let dirty = false;
 
 const sections = {
-  products: { target: 'product-fields', label: 'Producto' },
-  services: { target: 'service-fields', label: 'Servicio' }
+  products: { target: 'product-fields', label: 'Producto', count: 'product-count' },
+  services: { target: 'service-fields', label: 'Servicio', count: 'service-count' },
+  projects: { target: 'project-fields', label: 'Trabajo', count: 'project-count' }
 };
+
+function updateCounts() {
+  for (const [key, section] of Object.entries(sections)) {
+    byId(section.count).textContent = draft[key].filter(item => item.visible).length;
+  }
+}
+
+function markDirty() {
+  dirty = true;
+  status.textContent = 'Tenés cambios sin guardar.';
+}
+
+function showModule(id, { focus = false, updateUrl = false } = {}) {
+  const link = menu.find(item => item.hash === '#' + id) ?? menu[0];
+  const active = link.hash.slice(1);
+  const title = byId('module-title');
+  for (const panel of modules) panel.hidden = panel.id !== active;
+  for (const item of menu) {
+    if (item === link) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  }
+  title.textContent = byId('module-path').textContent = link.textContent;
+  if (updateUrl && location.hash !== link.hash) history.pushState(null, '', link.hash);
+  if (focus) {
+    window.scrollTo(0, 0);
+    title.focus({ preventScroll: true });
+  }
+}
 
 function button(label, action) {
   const control = document.createElement('button');
@@ -53,7 +86,9 @@ function field(parent, data, key, label, type = 'text', options = {}) {
   return input;
 }
 
-function imageField(parent, data, key, label) {
+function imageField(parent, data, key, label, { onImage, removable = false } = {}) {
+  const field = document.createElement('div');
+  field.className = 'image-field';
   const wrapper = document.createElement('label');
   const input = document.createElement('input');
   const preview = document.createElement('img');
@@ -65,7 +100,15 @@ function imageField(parent, data, key, label) {
     const source = imageUrl(data[key]);
     preview.hidden = !source;
     if (source) preview.src = source.startsWith('assets/') ? '../' + source : source;
+    if (remove) remove.hidden = !source;
   }
+  const remove = removable ? button('Quitar imagen principal', () => {
+    if (!window.confirm('¿Quitar la imagen principal? El cambio se aplicará al guardar.')) return;
+    data[key] = '';
+    refresh();
+    markDirty();
+    input.focus();
+  }) : null;
   refresh();
   input.addEventListener('change', async () => {
     const file = input.files[0];
@@ -73,6 +116,7 @@ function imageField(parent, data, key, label) {
     pendingImages += 1;
     byId('save').disabled = true;
     byId('reset').disabled = true;
+    byId('logout').disabled = true;
     input.disabled = true;
     try {
       if (file.size > 15 * 1024 * 1024) throw new Error('El archivo supera los 15 MB.');
@@ -86,8 +130,12 @@ function imageField(parent, data, key, label) {
       bitmap.close();
       const source = canvas.toDataURL('image/webp', .79);
       if (!imageUrl(source)) throw new Error('El navegador no pudo convertir la imagen a WebP.');
-      data[key] = source;
-      refresh();
+      if (onImage) onImage(source);
+      else {
+        data[key] = source;
+        refresh();
+      }
+      markDirty();
       status.textContent = 'Imagen preparada. Guardá los cambios para publicarla en este navegador.';
     } catch (error) {
       status.textContent = error instanceof DOMException ? 'No se pudo abrir la imagen. Probá con un archivo JPG, PNG o WebP.' : error.message;
@@ -95,12 +143,52 @@ function imageField(parent, data, key, label) {
       pendingImages -= 1;
       byId('save').disabled = pendingImages > 0;
       byId('reset').disabled = pendingImages > 0;
+      byId('logout').disabled = pendingImages > 0;
       input.value = '';
       input.disabled = false;
     }
   });
   wrapper.append(label, input, preview);
-  parent.append(wrapper);
+  field.append(wrapper);
+  if (remove) field.append(remove);
+  parent.append(field);
+}
+
+function galleryField(parent, item) {
+  const gallery = document.createElement('div');
+  gallery.className = 'gallery-field full';
+  const list = document.createElement('ul');
+  function refresh() {
+    list.replaceChildren();
+    item.images.forEach((source, index) => {
+      const src = imageUrl(source);
+      if (!src) return;
+      const row = document.createElement('li');
+      const preview = document.createElement('img');
+      preview.src = src.startsWith('assets/') ? '../' + src : src;
+      preview.alt = 'Imagen adicional ' + (index + 1);
+      preview.className = 'image-preview';
+      const remove = button('Quitar', () => {
+        if (!window.confirm('¿Quitar esta imagen adicional? El cambio se aplicará al guardar.')) return;
+        item.images.splice(index, 1);
+        refresh();
+        markDirty();
+        gallery.querySelector('input').focus();
+      });
+      remove.setAttribute('aria-label', 'Quitar imagen adicional ' + (index + 1));
+      row.append(preview, remove);
+      list.append(row);
+    });
+  }
+  gallery.append(list);
+  imageField(gallery, {}, 'image', 'Agregar imagen adicional', {
+    onImage: source => {
+      if (!item.images.includes(source)) item.images.push(source);
+      refresh();
+    }
+  });
+  refresh();
+  parent.append(gallery);
 }
 
 function renderCollection(key, focusIndex) {
@@ -109,6 +197,12 @@ function renderCollection(key, focusIndex) {
   const items = draft[key];
   let focus;
   list.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement('p');
+    empty.className = 'collection-empty';
+    empty.textContent = 'Todavía no hay elementos en esta sección.';
+    list.append(empty);
+  }
   items.forEach((item, index) => {
     const entry = document.createElement('fieldset');
     entry.className = 'entry';
@@ -118,8 +212,17 @@ function renderCollection(key, focusIndex) {
     fields.className = 'fields';
     const title = field(fields, item, 'title', 'Nombre');
     if (focusIndex === index) focus = title;
-    field(fields, item, 'description', 'Descripción', 'textarea');
-    imageField(fields, item, 'image', 'Imagen');
+    if (key === 'products') {
+      field(fields, item, 'category', 'Categoría', 'text', { required: false, maxLength: 100 });
+      field(fields, item, 'description', 'Descripción corta', 'textarea');
+      field(fields, item, 'details', 'Descripción ampliada', 'textarea', { required: false, maxLength: 2000 });
+      field(fields, item, 'features', 'Características (una por línea)', 'textarea', { required: false, maxLength: 1200 });
+      imageField(fields, item, 'image', 'Imagen principal', { removable: true });
+      galleryField(fields, item);
+    } else {
+      field(fields, item, 'description', 'Descripción', 'textarea');
+      imageField(fields, item, 'image', 'Imagen');
+    }
 
     const actions = document.createElement('div');
     actions.className = 'actions';
@@ -127,13 +230,14 @@ function renderCollection(key, focusIndex) {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = item.visible;
-    checkbox.addEventListener('change', () => { item.visible = checkbox.checked; });
+    checkbox.addEventListener('change', () => { item.visible = checkbox.checked; updateCounts(); });
     visible.append(checkbox, 'Visible en el sitio');
 
     function move(offset) {
       const destination = index + offset;
       [items[index], items[destination]] = [items[destination], items[index]];
       renderCollection(key, destination);
+      markDirty();
     }
     const up = button('Subir', () => move(-1));
     const down = button('Bajar', () => move(1));
@@ -143,6 +247,7 @@ function renderCollection(key, focusIndex) {
       if (window.confirm('¿Eliminar este elemento? El cambio se aplicará al guardar.')) {
         items.splice(index, 1);
         renderCollection(key, Math.min(index, items.length - 1));
+        markDirty();
         if (!items.length) document.querySelector('[data-add="' + key + '"]').focus();
       }
     });
@@ -150,22 +255,25 @@ function renderCollection(key, focusIndex) {
     entry.append(legend, fields, actions);
     list.append(entry);
   });
+  updateCounts();
   focus?.focus();
 }
 
 function renderEditor() {
   const identity = byId('identity-fields');
+  const hero = byId('hero-fields');
+  const about = byId('about-fields');
   const contact = byId('contact-fields');
   const hours = byId('hours-fields');
-  for (const section of [identity, contact, hours]) section.replaceChildren();
-  field(identity, draft, 'heroLead', 'Título de portada', 'text', { maxLength: 90 });
-  field(identity, draft, 'heroHighlight', 'Texto destacado de portada', 'text', { maxLength: 65 });
-  field(identity, draft, 'heroDescription', 'Descripción de portada', 'textarea');
-  imageField(identity, draft, 'heroImage', 'Imagen de portada');
+  for (const section of [identity, hero, about, contact, hours]) section.replaceChildren();
+  field(hero, draft, 'heroLead', 'Título de portada', 'text', { maxLength: 90 });
+  field(hero, draft, 'heroHighlight', 'Texto destacado de portada', 'text', { maxLength: 65 });
+  field(hero, draft, 'heroDescription', 'Descripción de portada', 'textarea');
+  imageField(hero, draft, 'heroImage', 'Imagen de portada');
   imageField(identity, draft, 'logo', 'Logotipo');
-  field(identity, draft, 'aboutTitle', 'Título de Nosotros');
-  field(identity, draft, 'aboutText', 'Texto de Nosotros', 'textarea');
-  imageField(identity, draft, 'aboutImage', 'Imagen de Nosotros');
+  field(about, draft, 'aboutTitle', 'Título de Nosotros');
+  field(about, draft, 'aboutText', 'Texto de Nosotros', 'textarea');
+  imageField(about, draft, 'aboutImage', 'Imagen de Nosotros');
   field(identity, draft, 'red', 'Color principal', 'color');
   field(identity, draft, 'graphite', 'Color secundario', 'color');
   field(contact, draft, 'phone', 'WhatsApp comercial', 'tel');
@@ -181,6 +289,7 @@ function renderEditor() {
     descriptionId: 'hours-format',
     validate: value => parseHours(value) === null ? 'Ingresá un horario válido, «Cerrado» o «24 horas».' : ''
   }));
+  byId('welcome-setting').checked = draft.showWelcome;
   for (const key of Object.keys(sections)) renderCollection(key);
 }
 
@@ -192,6 +301,7 @@ function updateSession(active) {
   if (active) {
     draft = readContent();
     renderEditor();
+    showModule(location.hash.slice(1));
   }
 }
 
@@ -212,16 +322,18 @@ loginForm.addEventListener('submit', event => {
   loginForm.reset();
   byId('login-status').textContent = '';
   updateSession(true);
-  editor.querySelector('h1').setAttribute('tabindex', '-1');
-  editor.querySelector('h1').focus();
+  byId('module-title').focus();
 });
 
 byId('logout').addEventListener('click', () => {
+  if (dirty && !window.confirm('¿Cerrar sesión y descartar los cambios sin guardar?')) return;
   try {
     sessionStorage.removeItem(sessionKey);
   } catch {
     // The in-memory session is still cleared.
   }
+  dirty = false;
+  status.textContent = '';
   updateSession(false);
   loginForm.elements.username.focus();
 });
@@ -229,16 +341,45 @@ byId('logout').addEventListener('click', () => {
 for (const add of document.querySelectorAll('[data-add]')) {
   add.addEventListener('click', () => {
     const key = add.dataset.add;
-    draft[key].push({ title: '', description: '', image: '', visible: true });
+    const item = { title: '', description: '', image: '', visible: true };
+    if (key === 'products') Object.assign(item, { category: '', details: '', features: '', images: [] });
+    draft[key].push(item);
     renderCollection(key, draft[key].length - 1);
+    markDirty();
   });
 }
 
-byId('editor-form').addEventListener('submit', event => {
+editor.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  showModule(link.hash.slice(1), { focus: true, updateUrl: true });
+});
+window.addEventListener('hashchange', () => {
+  if (signedIn) showModule(location.hash.slice(1), { focus: true });
+});
+window.addEventListener('beforeunload', event => {
+  if (dirty) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+});
+editorForm.addEventListener('input', markDirty);
+byId('welcome-setting').addEventListener('change', event => { draft.showWelcome = event.target.checked; });
+
+editorForm.addEventListener('submit', event => {
   event.preventDefault();
   if (!signedIn || pendingImages) return;
+  const invalid = [...editorForm.elements].find(control => control.willValidate && !control.validity.valid);
+  if (invalid) {
+    showModule(invalid.closest('[data-module]').id, { focus: true, updateUrl: true });
+    status.textContent = 'Revisá el campo indicado antes de guardar.';
+    invalid.reportValidity();
+    return;
+  }
   try {
     saveContent(draft);
+    dirty = false;
     status.textContent = 'Cambios guardados en este navegador.';
   } catch (error) {
     status.textContent = error.name === 'QuotaExceededError'
@@ -253,6 +394,7 @@ byId('reset').addEventListener('click', () => {
     resetContent();
     draft = readContent();
     renderEditor();
+    dirty = false;
     status.textContent = 'Datos iniciales restaurados.';
   } catch {
     status.textContent = 'El navegador no permitió restablecer los datos.';

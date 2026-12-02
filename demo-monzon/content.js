@@ -20,6 +20,8 @@ const defaults = {
   message: 'Hola, estoy interesado en solicitar información y un presupuesto para una cortina metálica',
   facebook: 'https://www.facebook.com/cortinasmonzon',
   instagram: 'https://www.instagram.com/cmetalicasmonzon/',
+  showWelcome: true,
+  projects: [],
   hours: ['08:00 a 18:00', '08:00 a 18:00', '08:00 a 18:00', '08:00 a 18:00', '08:00 a 18:00', '08:00 a 13:00', 'Cerrado'],
   products: [
     { title: 'Cortinas ciegas', description: 'Cierre de lamas continuas para proteger el acceso y dar privacidad.', image: 'assets/cortina-ciega.webp', visible: true },
@@ -38,15 +40,42 @@ const defaults = {
   ]
 };
 
+const productDetails = {
+  'assets/cortina-ciega.webp': {
+    category: 'Cerramientos',
+    details: 'Las lamas continuas forman un cierre opaco que protege el acceso y da privacidad cuando el local está cerrado. Consultanos por una configuración adecuada para tu abertura.',
+    features: 'Lamas continuas\nCierre opaco\nFabricación a medida'
+  },
+  'assets/puerta-peatonal.webp': {
+    category: 'Accesos peatonales',
+    details: 'La puerta integrada permite el paso de personas sin levantar toda la cortina. Es una opción práctica para espacios que necesitan accesos peatonales frecuentes.',
+    features: 'Puerta integrada\nPaso peatonal independiente\nFabricación a medida'
+  },
+  'assets/cortina-automatizada.webp': {
+    category: 'Automatización',
+    details: 'El sistema motorizado facilita la apertura y el cierre en accesos de uso cotidiano. Consultanos por la motorización adecuada según las dimensiones y el uso del portón.',
+    features: 'Apertura y cierre motorizados\nConfiguración según el uso del acceso'
+  }
+};
+
 export const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+function normalizeContent(saved) {
+  const data = { ...structuredClone(defaults), ...saved };
+  if (data.aboutImage === 'assets/taller.webp') data.aboutImage = defaultAboutImage;
+  data.products = (Array.isArray(data.products) ? data.products : defaults.products).map(item => ({
+    category: '', details: '', features: '', ...productDetails[item.image], ...item,
+    images: Array.isArray(item.images) ? item.images : []
+  }));
+  if (!Array.isArray(data.projects)) data.projects = [];
+  return data;
+}
 
 export function readContent() {
   try {
-    const data = { ...structuredClone(defaults), ...JSON.parse(localStorage.getItem(storageKey)) };
-    if (data.aboutImage === 'assets/taller.webp') data.aboutImage = defaultAboutImage;
-    return data;
+    return normalizeContent(JSON.parse(localStorage.getItem(storageKey)));
   } catch {
-    return structuredClone(defaults);
+    return normalizeContent();
   }
 }
 

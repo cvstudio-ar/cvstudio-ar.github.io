@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#101010">
   <title>Monzón | Cortinas metálicas a medida</title>
   <link rel="icon" href="assets/logo.webp">
-  <link rel="stylesheet" href="site.css?v=4">
+  <link rel="stylesheet" href="site.css?v=6">
   <link rel="stylesheet" href="welcome.css">
-  <script type="module" src="site.js?v=5"></script>
+  <script type="module" src="site.js?v=6"></script>
 </head>
 <body>
   <div class="welcome" id="welcome" aria-hidden="true" hidden>
@@ -36,6 +36,7 @@
         <a href="#productos">Productos</a>
         <a href="#nosotros">Nosotros</a>
         <a href="#servicios">Servicios</a>
+        <a id="projects-link" href="#trabajos" hidden>Trabajos</a>
         <a href="#contacto">Contacto</a>
       </nav>
       <a class="button top-cta" href="https://wa.me/5491128235850">Pedir presupuesto</a>
@@ -60,7 +61,7 @@
     <div class="benefits">
       <ul class="wrap"><li>Precios de fábrica</li><li>Fabricación a medida</li><li>Urgencias 24 horas</li><li>Envíos a todo el país</li></ul>
     </div>
-    <section class="wrap section" id="productos">
+    <section class="wrap section catalog-section" id="productos">
       <p class="eyebrow">Catálogo</p>
       <h2>Nuestras cortinas</h2>
       <div class="products" id="product-list">
@@ -84,7 +85,32 @@
       <h2>Servicios</h2>
       <ul class="service-list" id="service-list"></ul>
     </section>
+    <section class="wrap section" id="trabajos" hidden>
+      <h2>Trabajos realizados</h2>
+      <ul class="service-list work-list" id="project-list"></ul>
+    </section>
   </main>
+  <dialog class="product-dialog" id="product-dialog" aria-labelledby="product-title">
+    <form method="dialog" class="product-close">
+      <button class="button secondary" aria-label="Cerrar detalle" autofocus>×</button>
+    </form>
+    <div class="product-detail">
+      <div class="product-media" id="product-media" hidden>
+        <img id="product-image" alt="">
+        <div class="product-thumbs" id="product-thumbs" aria-label="Imágenes del producto" hidden></div>
+      </div>
+      <div class="product-copy">
+        <p class="eyebrow" id="product-category" hidden></p>
+        <h2 id="product-title"></h2>
+        <p id="product-description" hidden></p>
+        <div id="product-specs" hidden>
+          <h3>Características</h3>
+          <ul id="product-features"></ul>
+        </div>
+        <a class="button" id="product-whatsapp" href="https://wa.me/5491128235850" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+      </div>
+    </div>
+  </dialog>
   <footer id="contacto">
     <div class="wrap footer-content">
       <div>

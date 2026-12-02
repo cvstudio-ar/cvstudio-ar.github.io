@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#101010">
   <title>Administración | Monzón</title>
   <link rel="icon" href="../assets/logo.webp">
-  <link rel="stylesheet" href="../site.css">
-  <link rel="stylesheet" href="gestion.css">
-  <script type="module" src="gestion.js?v=4"></script>
+  <link rel="stylesheet" href="../site.css?v=6">
+  <link rel="stylesheet" href="gestion.css?v=2">
+  <script type="module" src="gestion.js?v=5"></script>
 </head>
-<body>
-  <header class="top">
+<body class="management">
+  <header class="top admin-header">
     <div class="wrap top-inner">
       <a class="brand" href="../">
         <img src="../assets/logo.webp" alt="" width="52" height="52">
@@ -24,7 +24,7 @@
       </div>
     </div>
   </header>
-  <main class="wrap">
+  <main class="wrap admin-main">
     <section class="login admin-card" id="login">
       <h1>Iniciar sesión</h1>
       <p>Usuario de prueba <code id="demo-username">demo</code><br>
@@ -37,41 +37,80 @@
       </form>
     </section>
     <section class="editor" id="editor" hidden>
-      <h1>Editar sitio web</h1>
-      <p>Los cambios se guardan en este navegador. Podés abrir el sitio público en otra pestaña para ver las actualizaciones al guardar.</p>
       <div class="editor-layout">
         <nav class="editor-nav" aria-label="Secciones de edición">
+          <a href="#resumen" aria-current="page">Resumen</a>
           <a href="#identidad">Identidad y textos</a>
-          <a href="#productos">Productos</a>
+          <a href="#portada">Portada</a>
+          <a href="#nosotros">Nosotros</a>
+          <a href="#productos">Catálogo / Productos</a>
           <a href="#servicios">Servicios</a>
+          <a href="#trabajos">Trabajos realizados</a>
           <a href="#contacto">Contacto y redes</a>
           <a href="#horarios">Horarios</a>
+          <a href="#general">Configuración general</a>
         </nav>
-        <form id="editor-form">
-          <section class="admin-card" id="identidad"><h2>Identidad y textos</h2><div class="fields" id="identity-fields"></div></section>
-          <section class="admin-card" id="productos">
-            <h2>Productos</h2>
+        <form id="editor-form" novalidate>
+          <div class="module-toolbar">
+            <div>
+              <p class="module-path">Administración / <span id="module-path">Resumen</span></p>
+              <h1 id="module-title" tabindex="-1">Resumen</h1>
+            </div>
+            <button class="button" id="save">Guardar cambios</button>
+            <p role="status" id="save-status"></p>
+          </div>
+          <section id="resumen" data-module aria-labelledby="module-title">
+            <p class="module-intro">Consultá qué contenido está visible y abrí la web pública para revisar los cambios guardados en este navegador.</p>
+            <div class="summary-grid">
+              <a class="admin-card summary-card" href="#productos"><strong id="product-count">0</strong><span>Productos visibles</span></a>
+              <a class="admin-card summary-card" href="#servicios"><strong id="service-count">0</strong><span>Servicios visibles</span></a>
+              <a class="admin-card summary-card" href="#trabajos"><strong id="project-count">0</strong><span>Trabajos visibles</span></a>
+            </div>
+            <a class="button secondary add" href="/demo-monzon/" target="_blank" rel="noopener">Abrir vista pública</a>
+          </section>
+          <section class="admin-card" id="identidad" data-module hidden aria-labelledby="module-title">
+            <h2>Identidad visual</h2><p>Personalizá el logotipo y los colores de la demo.</p><div class="fields" id="identity-fields"></div>
+          </section>
+          <section class="admin-card" id="portada" data-module hidden aria-labelledby="module-title">
+            <h2>Imagen y mensaje principal</h2><div class="fields" id="hero-fields"></div>
+          </section>
+          <section class="admin-card" id="nosotros" data-module hidden aria-labelledby="module-title">
+            <h2>Presentación de la empresa</h2><div class="fields" id="about-fields"></div>
+          </section>
+          <section class="admin-card" id="productos" data-module hidden aria-labelledby="module-title">
+            <h2>Fichas del catálogo</h2>
+            <p>Editá lo que aparece en cada tarjeta y en su detalle. Podés cambiar el orden sin salir de este módulo.</p>
             <div class="collection" id="product-fields"></div>
             <button class="button secondary add" type="button" data-add="products">Agregar producto</button>
           </section>
-          <section class="admin-card" id="servicios">
-            <h2>Servicios</h2>
+          <section class="admin-card" id="servicios" data-module hidden aria-labelledby="module-title">
+            <h2>Servicios publicados</h2>
             <div class="collection" id="service-fields"></div>
             <button class="button secondary add" type="button" data-add="services">Agregar servicio</button>
           </section>
-          <section class="admin-card" id="contacto"><h2>Contacto y redes</h2><div class="fields" id="contact-fields"></div></section>
-          <section class="admin-card" id="horarios">
-            <h2>Horarios</h2>
+          <section class="admin-card" id="trabajos" data-module hidden aria-labelledby="module-title">
+            <h2>Galería de trabajos</h2>
+            <p>La sección se muestra en la web cuando hay al menos un trabajo visible.</p>
+            <div class="collection" id="project-fields"></div>
+            <button class="button secondary add" type="button" data-add="projects">Agregar trabajo</button>
+          </section>
+          <section class="admin-card" id="contacto" data-module hidden aria-labelledby="module-title">
+            <h2>Canales de contacto</h2><div class="fields" id="contact-fields"></div>
+          </section>
+          <section class="admin-card" id="horarios" data-module hidden aria-labelledby="module-title">
+            <h2>Horarios comerciales</h2>
             <p id="hours-format">Usá «08:00 a 18:00», «Cerrado» o «24 horas». Para un horario partido, separá los turnos con una coma.</p>
             <div class="fields" id="hours-fields"></div>
           </section>
-          <div class="save-bar">
-            <div class="actions">
-              <button class="button" id="save">Guardar cambios</button>
+          <section class="admin-card" id="general" data-module hidden aria-labelledby="module-title">
+            <h2>Preferencias de la demo</h2>
+            <label class="check-row"><input type="checkbox" id="welcome-setting"> Mostrar la animación de bienvenida</label>
+            <div class="reset-panel">
+              <h2>Restaurar contenido</h2>
+              <p>Volvé a los datos iniciales de la demo en este navegador.</p>
               <button class="button secondary" type="button" id="reset">Restaurar datos iniciales</button>
             </div>
-            <p role="status" id="save-status"></p>
-          </div>
+          </section>
         </form>
       </div>
     </section>
