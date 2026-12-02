@@ -10,6 +10,7 @@
     progress:'<path d="M4 4v16h16M7 15l4-4 4 2 5-7"/>',
     templates:'<rect x="7" y="3" width="13" height="15" rx="2"/><path d="M16 22H6a2 2 0 0 1-2-2V8m6-1h7m-7 4h7"/>',
     notifications:'<path d="M18 8a6 6 0 0 0-12 0c0 5-2 7-2 7h16s-2-2-2-7m-8 10a2 2 0 0 0 4 0"/>',
+    messages:'<path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3 5h10M7 13h7"/>',
     backup:'<path d="M20 13a4 4 0 0 0-1-8 6 6 0 0 0-11 1 4 4 0 0 0-3 7m7-2v10m-4-4 4 4 4-4"/>',
     add:'<path d="M12 5v14M5 12h14"/>',
     copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',

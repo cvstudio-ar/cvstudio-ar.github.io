@@ -2,6 +2,7 @@ import {dateKey,db,esc,run,when} from './api.js';
 import {controlKinds} from './agenda.js?v=estabilidad1';
 import {money,paymentStatus} from './billing.js?v=estabilidad1';
 import {commercialPending,dueSoon} from './commerce.js?v=estabilidad1';
+import {config} from './config.js?v=privado1';
 
 export async function trackingRows(table,columns,filter=query=>query){
   const all=[];
@@ -42,6 +43,8 @@ export function overview(model){
   for(const row of income)totals.set(row.currency,(totals.get(row.currency)||0)+Math.round(Number(row.amount)*100));
   const labels=[...totals].map(([currency,cents])=>money(cents/100,currency));
   const intake=model.inbox.filter(q=>q.state==='received');
+  const messages=model.conversations.filter(row=>Number(row.unread)>0);
+  const unread=messages.reduce((total,row)=>total+Number(row.unread),0);
   const onboarding=model.students.filter(student=>!student.user_id&&student.status!=='archived'&&student.status!=='paused');
   const displayDate=new Intl.DateTimeFormat('es-AR',{dateStyle:'full',timeZone:'America/Argentina/Buenos_Aires'}).format(new Date());
   const button=(name,action,id='',icon=action)=>'<button type="button" data-action="'+action+'" data-id="'+id+'">'+(window.fitIcon?.(icon)||'')+name+'</button>';
@@ -63,13 +66,17 @@ export function overview(model){
     .concat(questionnaires.map(row=>[row.submitted_at,row.student_id,row.title,'questionnaires']),
       income.map(row=>[row.paid_on+'T12:00:00-03:00',row.student_id,'Pago registrado','payments']),
       model.controls.map(row=>[row.recorded_on+'T12:00:00-03:00',row.student_id,'Control recibido','progress']),
+      model.conversations.map(row=>[row.last_message_at,row.student_id,'Actividad en mensajería','messages']),
       model.remotePlans.filter(row=>row.student_id&&row.status==='assigned').map(row=>[row.created_at,row.student_id,row.title,row.kind]))
     .sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).slice(0,7);
   return '<header class="dashboard-header"><div><h3>Hola, '+esc(model.coachName||'')+'</h3><p>'+esc(displayDate)+'</p></div>'+
-    button('Notificaciones','nav','notifications','notifications')+'</header><div class="actions dashboard-actions">'+
+    '<div class="actions">'+button(config.webPush?'Activar notificaciones':'Notificaciones','nav','notifications','notifications')+
+    button('Mensajería','nav','messages','messages')+
+    '</div></header><div class="actions dashboard-actions">'+
     button('Agregar alumno','add-student','','add')+button('Crear entrenamiento','new-plan','training','training')+
     button('Crear alimentación','new-plan','nutrition','nutrition')+button('Registrar pago','quick-payment')+
-    button('Programar control','quick-control','','calendar')+'</div><div class="tracking-metrics dashboard-metrics">'+
+    button('Programar control','quick-control','','calendar')+button('Abrir mensajería','nav','messages','messages')+
+    '</div><div class="tracking-metrics dashboard-metrics">'+
     metric('students','Alumnos activos',active.length,active.map(r=>item(r.id,'Alumno activo')))+
     metric('calendar','Controles pendientes',checks.length,checks.map(e=>item(e.student_id,
       (Date.parse(e.scheduled_at)<Date.now()?'Sin recibir · ':'')+e.title+' · '+when(e.scheduled_at),'progress')))+
@@ -81,10 +88,12 @@ export function overview(model){
     metric('notifications','Pagos pendientes o vencidos',pending.length,pending.map(p=>item(p.student_id,p.plan+' · '+
       (p.offer_snapshot?'Pendiente de pago':paymentStatus(p)+' · '+p.due_on),'payments')))+
     metric('save','Ingresos del mes',labels.join(' / ')||'0',income.map(p=>item(p.student_id,p.plan+' · '+money(p.amount,p.currency)+' · '+p.paid_on,'payments')))+
+    metric('messages','Mensajes sin leer',unread,messages.map(row=>item(row.student_id,row.unread+' sin leer','messages')))+
     metric('students','Incorporaciones pendientes',onboarding.length,onboarding.map(row=>item(row.id,'Activar o consultar su acceso')))+
     '</div><div class="dashboard-columns"><section><h3>Requiere tu atención</h3>'+
     ([...questionnaires.slice(0,3).map(row=>item(row.student_id,row.title,'questionnaires')),
       ...checks.slice(0,3).map(row=>item(row.student_id,row.title+' · '+when(row.scheduled_at),'progress')),
+      ...messages.slice(0,3).map(row=>item(row.student_id,row.unread+' mensajes pendientes','messages')),
       ...pending.filter(row=>row.due_on<today).slice(0,3).map(row=>item(row.student_id,row.plan+' · Pago vencido','payments')),
       ...expiry.slice(0,3).map(row=>item(row.student_id,row.plan+' · Próximo vencimiento','payments'))].join('')||'<p class="muted">Sin pendientes de revisión.</p>')+
     '</section><section><h3>Actividad reciente</h3>'+

@@ -1,5 +1,6 @@
 import {dateKey,db,esc,run,when} from './api.js';
-import {activityStatus,controlKinds} from './agenda.js';
+import {activityStatus,controlKinds} from './agenda.js?v=estabilidad1';
+import {guidedCapture} from './guided-camera.js?v=1';
 
 export const positions={
   frente:['Frente','Mirando a la cámara con el cuerpo de frente.'],
@@ -10,6 +11,7 @@ export const positions={
 const measurements={chest:'Pecho',hip:'Cadera',arm:'Brazo',thigh:'Muslo'};
 const bucket=()=>db.storage.from('fede-fit-progress');
 const filePath=(studentId,recordId,position)=>studentId+'/'+recordId+'/'+position+'.jpg';
+const guidedPhotos=new WeakMap();
 const btn=(label,action,id='')=>'<button type="button" data-action="'+action+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';
 const numeric=(name,label,val,min,max,step='.1')=>'<label>'+label+'<input type="number" name="'+name+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+esc(val??'')+'"></label>';
 const num=v=>v===''||v===undefined?null:Number(v);
@@ -24,7 +26,8 @@ const state=row=>row.reviewed_at?'Revisado':'Recibido';
 function notes(label,value){
   return value?'<p class="tracking-note"><b>'+label+'</b><br>'+esc(value)+'</p>':'';
 }
-function dateLabel(row){return row.recorded_on+' · '+when(row.created_at);}
+const initialRecord=row=>!!(row.initial_invitation_id||row.initial_questionnaire_id);
+function dateLabel(row){return (initialRecord(row)?'Fotos iniciales · ':'')+row.recorded_on+' · '+when(row.created_at);}
 
 function controlForm(student,pending,{coach,record,chosen}){
   const picker=!record&&pending.length>0?'<label>Control programado<select name="event">'+
@@ -33,8 +36,9 @@ function controlForm(student,pending,{coach,record,chosen}){
     esc(e.title+' · '+when(e.scheduled_at))+'</option>').join('')+'</select></label>':'';
   const photoForm=coach?'':'<fieldset><legend>Fotos privadas del control (opcionales)</legend><p class="muted">'+
     'Podés usar la cámara o la galería del celular. Las imágenes se comprimen antes de subirlas.</p><div class="grid">'+
-    Object.entries(positions).map(([key,[label,tip]])=>'<label>'+label+'<small>'+esc(tip)+'</small><input name="'+key+
-    '" type="file" accept="image/*"></label>').join('')+'</div><label class="tracking-check"><input type="checkbox" name="photoConsent"> Autorizo a mi entrenador a consultar estas fotos privadas para mi seguimiento.</label></fieldset>';
+    Object.entries(positions).map(([key,[label,tip]])=>'<div><label>'+label+'<small>'+esc(tip)+'</small><input name="'+key+
+    '" type="file" accept="image/*"></label>'+btn('Usar cámara guiada · '+label,'control-camera',key)+
+    '<small data-camera-file="'+key+'" role="status"></small></div>').join('')+'</div><label class="tracking-check"><input type="checkbox" name="photoConsent"> Autorizo a mi entrenador a consultar estas fotos privadas para mi seguimiento.</label></fieldset>';
   return '<form data-form="tracking-control" data-student="'+esc(student.id)+'" data-id="'+esc(record?.id||crypto.randomUUID())+
     '" data-original-event="'+esc(record?.event_id)+'">'+picker+'<div class="grid"><label>Fecha del registro<input type="date" name="date" required max="'+
     dateKey()+'" value="'+esc(record?.recorded_on||dateKey())+'"></label>'+
@@ -81,7 +85,8 @@ function comparisonPicker(rows){
     '<button type="submit">Comparar fechas</button></form><div data-comparison></div>';
 }
 export function progressView(student,detail,{coach=false,selected='',editing=false,chosen='',privateNotes=[]}={}){
-  const rows=sorted(detail.checkins),weights=rows.filter(row=>row.weight!=null);
+  const rows=sorted(detail.checkins.filter(row=>!initialRecord(row)||row.photo_positions?.length));
+  const weights=rows.filter(row=>row.weight!=null);
   const newest=weights[0]?.weight,base=weights.at(-1)?.weight,previous=weights[1]?.weight;
   const pending=pendingControls(detail.events),now=Date.now();
   const next=pending.find(e=>Date.parse(e.scheduled_at)>=now);
@@ -139,6 +144,7 @@ export async function compressPhoto(file){
 }
 export async function saveControl(form){
   const data=Object.fromEntries(new FormData(form)),id=form.dataset.id,student=form.dataset.student;
+  for(const [key,file] of guidedPhotos.get(form)||[])if(!data[key]?.size)data[key]=file;
   const selected=Object.keys(positions).filter(key=>data[key]?.size);
   const metrics=Object.fromEntries(Object.keys(measurements).filter(key=>data[key]!=='').map(key=>[key,num(data[key])]));
   if(!selected.length&&!data.notes.trim()&&![data.weight,data.waist,data.adherence].some(Boolean)&&!Object.keys(metrics).length){
@@ -166,6 +172,18 @@ export async function saveControl(form){
     if(uploaded.length)await bucket().remove(uploaded).catch(()=>{});
     throw error;
   }
+}
+export async function captureControlPhoto(target,position){
+  const form=target.form, spec=positions[position];
+  if(!form||!spec)return;
+  const [label,instruction]=spec;
+  const file=await guidedCapture({position,label,instruction});
+  if(!file||!form.isConnected)return;
+  const pictures=guidedPhotos.get(form)||new Map();
+  pictures.set(position,file);
+  guidedPhotos.set(form,pictures);
+  form.elements[position].value='';
+  form.querySelector('[data-camera-file="'+position+'"]').textContent='Foto capturada. Se guardará al enviar el control.';
 }
 export function reviewControl(form){
   const data=Object.fromEntries(new FormData(form));

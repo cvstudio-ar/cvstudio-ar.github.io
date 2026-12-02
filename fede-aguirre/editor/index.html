@@ -265,7 +265,7 @@ function retryExerciseImage(image){
  const warning=image.nextElementSibling;if(warning)warning.hidden=false;
 }
 function scene(item){return '<div class="missing-exercise-image"><b>FOTOGRAFÍA FIT</b><span>Cargando catálogo…</span></div>';}
-function targetSVG(muscle){return `<div class="muscle-tag"><span class="orb">●</span><strong>${MUSCLE_LABELS[muscle]||muscle.toUpperCase()}</strong><small>MÚSCULO OBJETIVO</small></div>`;}
+function targetSVG(muscle){return `<div class="muscle-tag"><span class="orb">●</span><strong>${safe(MUSCLE_LABELS[muscle]||String(muscle||'GENERAL').toUpperCase())}</strong><small>MÚSCULO OBJETIVO</small></div>`;}
 
 const CATEGORIES = ["PECTORAL","ESPALDA","HOMBROS","BÍCEPS","TRÍCEPS","ANTEBRAZOS","PIERNAS · CUÁDRICEPS","GLÚTEOS · FEMORALES","GEMELOS · PANTORRILLAS","ABDOMEN · CORE","CARDIO · MOVILIDAD"];
 const byId = id => document.getElementById(id);

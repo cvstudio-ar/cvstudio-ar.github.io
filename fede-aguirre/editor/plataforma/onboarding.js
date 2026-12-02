@@ -2,6 +2,7 @@ import {db,run,esc,formValues,routes} from './api.js';
 import {config} from './config.js';
 import {passwordToggle,staffAction} from './usuarios.js';
 import {readCommerce,selectOffer,studentCommerce} from './commerce.js?v=estabilidad1';
+import {mountInitialPhotos} from './initial-photos.js?v=1';
 
 const POST_AUTH='fede-fit-invitation';
 const RECOVERY_DELAY=60_000;
@@ -157,7 +158,9 @@ export async function inviteScreen(host,user,token,feedback){
     };
   }
   function questionnaireReceived(){
-    host.innerHTML='<section class="panel narrow"><h1>Cuestionario recibido</h1><p>Federico puede revisarlo desde su panel.</p><a class="action" href="'+routes.student.href+'">Ir a mi espacio</a></section>';
+    host.innerHTML='<section class="panel narrow"><h1>Cuestionario recibido</h1><p>Federico puede revisarlo desde su panel.</p>'+
+      '<div id="initial-photos"></div><a class="action" href="'+routes.student.href+'">Ir a mi espacio</a></section>';
+    mountInitialPhotos(host.querySelector('#initial-photos'),{token}).catch(error=>feedback(error.message,true));
   }
   if(intake==='submitted'){
     questionnaireReceived();mountCommerce();return;

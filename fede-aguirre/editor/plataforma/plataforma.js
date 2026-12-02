@@ -1,7 +1,8 @@
 import {db,run,esc,routes} from './api.js';
-import {authScreen,inviteScreen,invitationToken} from './onboarding.js?v=expedientes1';
-import {coachScreen,studentScreen} from './spaces.js?v=expedientes1';
+import {authScreen,inviteScreen,invitationToken} from './onboarding.js?v=privado1';
+import {coachScreen,studentScreen} from './spaces.js?v=privado1';
 import {changeTemporary,userManagement} from './usuarios.js';
+import {stopLocalPush} from './web-push.js?v=1';
 
 const app=document.querySelector('#app'), banner=document.querySelector('#status'), logout=document.querySelector('#logout');
 const space=document.documentElement.dataset.space;
@@ -59,7 +60,7 @@ function refresh(){
   return rendering;
 }
 logout.onclick=async()=>{
-  try{await run(db.auth.signOut());banner.hidden=true;await refresh();}
+  try{await stopLocalPush().catch(()=>{});await run(db.auth.signOut());banner.hidden=true;await refresh();}
   catch(error){feedback(error.message,true);}
 };
 db.auth.onAuthStateChange((event,session)=>{

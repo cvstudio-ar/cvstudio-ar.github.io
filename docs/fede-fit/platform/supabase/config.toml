@@ -51,3 +51,6 @@ verify_jwt = false
 
 [functions.fit-staff]
 verify_jwt = false
+
+[functions.fit-web-push]
+verify_jwt = false
