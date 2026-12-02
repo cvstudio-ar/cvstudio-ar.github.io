@@ -23,9 +23,9 @@ export function upcomingPlans(rows){
 export function overview(model){
   const today=dateKey(),month=today.slice(0,7),end=Date.now()+7*86400000;
   const names=new Map(model.students.map(s=>[s.id,s.name]));
-  const item=(id,text)=>'<article><strong>'+esc(names.get(id)||'')+'</strong><p>'+esc(text)+
-    '</p><button type="button" data-action="student" data-id="'+esc(id)+'">Abrir expediente</button></article>';
-  const metric=(label,value,items)=>'<details class="tracking-metric"><summary><strong>'+esc(value)+'</strong><span>'+label+
+  const item=(id,text,section='summary')=>'<article><strong>'+esc(names.get(id)||'')+'</strong><p>'+esc(text)+
+    '</p><button type="button" data-action="student" data-dossier="'+section+'" data-id="'+esc(id)+'">Abrir expediente</button></article>';
+  const metric=(icon,label,value,items)=>'<details class="tracking-metric"><summary>'+ (window.fitIcon?.(icon)||'')+'<strong>'+esc(value)+'</strong><span>'+label+
     '</span></summary>'+(items.join('')||'<p class="muted">Sin registros para mostrar.</p>')+'</details>';
   const active=model.students.filter(s=>s.status==='active');
   const checks=model.remoteEvents.filter(e=>e.status==='pending'&&controlKinds.includes(e.kind)&&Date.parse(e.scheduled_at)<=end)
@@ -42,17 +42,52 @@ export function overview(model){
   for(const row of income)totals.set(row.currency,(totals.get(row.currency)||0)+Math.round(Number(row.amount)*100));
   const labels=[...totals].map(([currency,cents])=>money(cents/100,currency));
   const intake=model.inbox.filter(q=>q.state==='received');
-  return '<div class="tracking-metrics dashboard-metrics">'+
-    metric('Alumnos activos',active.length,active.map(r=>item(r.id,'Alumno activo')))+
-    metric('Controles pendientes hasta los próximos 7 días',checks.length,checks.map(e=>item(e.student_id,
-      (Date.parse(e.scheduled_at)<Date.now()?'Sin recibir · ':'')+e.title+' · '+when(e.scheduled_at))))+
-    metric('Cuestionarios recibidos sin revisar',questionnaires.length+intake.length,
-      questionnaires.map(q=>item(q.student_id,q.title+' · '+when(q.submitted_at))).concat(intake.length?
+  const onboarding=model.students.filter(student=>!student.user_id&&student.status!=='archived'&&student.status!=='paused');
+  const displayDate=new Intl.DateTimeFormat('es-AR',{dateStyle:'full',timeZone:'America/Argentina/Buenos_Aires'}).format(new Date());
+  const button=(name,action,id='',icon=action)=>'<button type="button" data-action="'+action+'" data-id="'+id+'">'+(window.fitIcon?.(icon)||'')+name+'</button>';
+  const weekStart=new Date(today+'T12:00:00Z');
+  weekStart.setUTCDate(weekStart.getUTCDate()-(weekStart.getUTCDay()+6)%7);
+  const weekHeading=new Intl.DateTimeFormat('es-AR',{weekday:'short',day:'numeric',timeZone:'UTC'});
+  const nearExpiry=payments.filter(row=>row.due_on);
+  const calendar=Array.from({length:7},(_,index)=>{
+    const day=new Date(weekStart);day.setUTCDate(day.getUTCDate()+index);
+    const key=day.toISOString().slice(0,10);
+    const rows=model.remoteEvents.filter(row=>row.status!=='cancelled'&&dateKey(new Date(row.scheduled_at))===key)
+      .map(row=>[row.student_id,row.title,'activities']);
+    for(const row of nearExpiry.filter(row=>row.due_on===key))rows.push([row.student_id,'Vence '+row.plan,'payments']);
+    return '<div class="dashboard-day"'+(key===today?' aria-current="date"':'')+'><strong>'+esc(weekHeading.format(day))+'</strong>'+
+      (rows.length?rows.map(([id,text,section])=>'<button type="button" data-action="student" data-id="'+esc(id)+'" data-dossier="'+section+'">'+
+        esc(text+' · '+(names.get(id)||''))+'</button>').join(''):'<span class="muted">Sin actividad</span>')+'</div>';
+  }).join('');
+  const recent=model.students.map(row=>[row.created_at,row.id,'Nuevo expediente','summary'])
+    .concat(questionnaires.map(row=>[row.submitted_at,row.student_id,row.title,'questionnaires']),
+      income.map(row=>[row.paid_on+'T12:00:00-03:00',row.student_id,'Pago registrado','payments']),
+      model.controls.map(row=>[row.recorded_on+'T12:00:00-03:00',row.student_id,'Control recibido','progress']),
+      model.remotePlans.filter(row=>row.student_id&&row.status==='assigned').map(row=>[row.created_at,row.student_id,row.title,row.kind]))
+    .sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).slice(0,7);
+  return '<header class="dashboard-header"><div><h3>Hola, '+esc(model.coachName||'')+'</h3><p>'+esc(displayDate)+'</p></div>'+
+    button('Notificaciones','nav','notifications','notifications')+'</header><div class="actions dashboard-actions">'+
+    button('Agregar alumno','add-student','','add')+button('Crear entrenamiento','new-plan','training','training')+
+    button('Crear alimentación','new-plan','nutrition','nutrition')+button('Registrar pago','quick-payment')+
+    button('Programar control','quick-control','','calendar')+'</div><div class="tracking-metrics dashboard-metrics">'+
+    metric('students','Alumnos activos',active.length,active.map(r=>item(r.id,'Alumno activo')))+
+    metric('calendar','Controles pendientes',checks.length,checks.map(e=>item(e.student_id,
+      (Date.parse(e.scheduled_at)<Date.now()?'Sin recibir · ':'')+e.title+' · '+when(e.scheduled_at),'progress')))+
+    metric('inbox','Cuestionarios sin revisar',questionnaires.length+intake.length,
+      questionnaires.map(q=>item(q.student_id,q.title+' · '+when(q.submitted_at),'questionnaires')).concat(intake.length?
         ['<p>'+intake.length+' solicitudes por admitir.</p><button type="button" data-action="nav" data-id="inbox">Abrir solicitudes</button>']:[]))+
-    metric('Planes próximos a vencer',plans.length,plans.map(p=>item(p.student_id,p.title+' · '+p.ends_on)))+
-    metric('Contrataciones próximas a vencer',expiry.length,expiry.map(p=>item(p.student_id,p.plan+' · '+p.due_on)))+
-    metric('Pagos pendientes o vencidos',pending.length,pending.map(p=>item(p.student_id,p.plan+' · '+
-      (p.offer_snapshot?'Pendiente de pago':paymentStatus(p)+' · '+p.due_on))))+
-    metric('Ingresos registrados este mes',labels.join(' / ')||'0',income.map(p=>item(p.student_id,p.plan+' · '+money(p.amount,p.currency)+' · '+p.paid_on)))+
-    '</div>';
+    metric('templates','Planes próximos a vencer',plans.length,plans.map(p=>item(p.student_id,p.title+' · '+p.ends_on,p.kind)))+
+    metric('calendar','Contrataciones próximas a vencer',expiry.length,expiry.map(p=>item(p.student_id,p.plan+' · '+p.due_on,'payments')))+
+    metric('notifications','Pagos pendientes o vencidos',pending.length,pending.map(p=>item(p.student_id,p.plan+' · '+
+      (p.offer_snapshot?'Pendiente de pago':paymentStatus(p)+' · '+p.due_on),'payments')))+
+    metric('save','Ingresos del mes',labels.join(' / ')||'0',income.map(p=>item(p.student_id,p.plan+' · '+money(p.amount,p.currency)+' · '+p.paid_on,'payments')))+
+    metric('students','Incorporaciones pendientes',onboarding.length,onboarding.map(row=>item(row.id,'Activar o consultar su acceso')))+
+    '</div><div class="dashboard-columns"><section><h3>Requiere tu atención</h3>'+
+    ([...questionnaires.slice(0,3).map(row=>item(row.student_id,row.title,'questionnaires')),
+      ...checks.slice(0,3).map(row=>item(row.student_id,row.title+' · '+when(row.scheduled_at),'progress')),
+      ...pending.filter(row=>row.due_on<today).slice(0,3).map(row=>item(row.student_id,row.plan+' · Pago vencido','payments')),
+      ...expiry.slice(0,3).map(row=>item(row.student_id,row.plan+' · Próximo vencimiento','payments'))].join('')||'<p class="muted">Sin pendientes de revisión.</p>')+
+    '</section><section><h3>Actividad reciente</h3>'+
+    (recent.map(([date,id,title,section])=>item(id,title+' · '+when(date),section)).join('')||'<p class="muted">Sin actividad registrada.</p>')+
+    '</section></div><section class="dashboard-week"><h3>Esta semana</h3><div>'+calendar+'</div></section>';
 }

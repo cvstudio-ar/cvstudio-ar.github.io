@@ -5,6 +5,7 @@ history.replaceState(null,'',location.pathname);
 const form=document.querySelector('#recovery-form');
 const status=document.querySelector('#status');
 const title=document.querySelector('#recovery-title');
+const retry=document.querySelector('#retry-recovery');
 const invalid='Este enlace venció, ya fue usado o es inválido. Pedí uno nuevo desde el ingreso.';
 const feedback=(message,error=false)=>{
   status.hidden=false;
@@ -14,6 +15,7 @@ const feedback=(message,error=false)=>{
 
 if(!token || !/^[a-z0-9_-]{20,160}$/i.test(token)){
   title.textContent='Enlace de recuperación inválido';
+  retry.hidden=false;
   feedback(invalid,true);
 }else{
   // The password-reset session exists only in this page and cannot replace a portal session.
@@ -42,7 +44,7 @@ if(!token || !/^[a-z0-9_-]{20,160}$/i.test(token)){
       if(!verified){
         const {data,error}=await auth.verifyOtp({type:'recovery',token_hash:token});
         if(error?.name==='AuthRetryableFetchError'){feedback('No pudimos conectar. Volvé a intentar.',true);return;}
-        if(error || !data.session){feedback(invalid,true);return;}
+        if(error || !data.session){form.hidden=true;retry.hidden=false;feedback(invalid,true);return;}
         verified=true;
       }
       const {error}=await auth.updateUser({password});

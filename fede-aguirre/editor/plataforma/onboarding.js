@@ -4,6 +4,8 @@ import {passwordToggle,staffAction} from './usuarios.js';
 import {readCommerce,selectOffer,studentCommerce} from './commerce.js?v=estabilidad1';
 
 const POST_AUTH='fede-fit-invitation';
+const RECOVERY_DELAY=60_000;
+let recoveryRequestedAt=0;
 export function invitationToken() {
   const token=new URLSearchParams(location.hash.slice(1)).get('invitacion');
   if(token && /^[a-f0-9]{64}$/.test(token)){
@@ -22,15 +24,22 @@ export function authScreen(host, space, token, feedback, refresh) {
     '<label for="fitLoginPassword"><span>Contraseña</span></label>'+
     '<div class="password-field"><input id="fitLoginPassword" name="password" type="password" minlength="8" maxlength="72" autocomplete="current-password">'+
     '<button type="button" data-password-toggle="fitLoginPassword" aria-controls="fitLoginPassword" aria-pressed="false">Mostrar</button></div>'+
+    '<button class="recovery-link" type="button" data-recovery>¿Olvidaste tu contraseña?</button>'+
     '<div class="actions"><button class="primary" type="submit" value="login">Ingresar</button>'+
-    (config.emailRecovery?'<button type="button" data-recovery>Olvidé mi contraseña</button>':'')+
     (space==='invite'&&token?'<button type="submit" value="signup">Crear cuenta</button>':'')+'</div></form>'+
     (space==='invite'?'<p class="muted">Usá el correo indicado por tu entrenador.</p>':'')+'</section>';
   passwordToggle(host);
-  if(config.emailRecovery)host.querySelector('[data-recovery]').onclick=()=>{
+  const openRecovery=()=>{
     const email=host.querySelector('[name="email"]').value;
     recoveryScreen(host,email,feedback,refresh);
   };
+  host.querySelector('[data-recovery]').onclick=openRecovery;
+  const route=new URL(location.href);
+  if(route.searchParams.has('recuperar')){
+    route.searchParams.delete('recuperar');
+    history.replaceState(null,'',route);
+    openRecovery();return;
+  }
   host.querySelector('form').addEventListener('submit',async event=>{
     event.preventDefault();
     const form=event.target,values=formValues(form),action=event.submitter.value;
@@ -63,6 +72,13 @@ export function authScreen(host, space, token, feedback, refresh) {
   });
 }
 function recoveryScreen(host,email,feedback,refresh){
+  if(!config.emailRecovery){
+    host.innerHTML='<section class="panel narrow"><h1>Recuperar contraseña</h1>'+
+      '<p>El envío automático por correo todavía no está habilitado. Si sos alumno, pedile a tu entrenador que gestione el restablecimiento. Si sos entrenador, contactá al administrador.</p>'+
+      '<button type="button" data-back>Volver al ingreso</button></section>';
+    host.querySelector('[data-back]').onclick=()=>refresh();
+    return;
+  }
   host.innerHTML='<section class="panel narrow"><h1>Recuperar contraseña</h1>'+
     '<form id="privateRecovery"><label><span>Correo electrónico</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>'+
     '<div class="actions"><button class="primary" type="submit">Enviar enlace</button>'+
@@ -73,11 +89,15 @@ function recoveryScreen(host,email,feedback,refresh){
   form.onsubmit=async event=>{
     event.preventDefault();
     if(!form.elements.email.reportValidity())return;
+    if(Date.now()-recoveryRequestedAt<RECOVERY_DELAY){
+      feedback('Esperá un minuto antes de pedir otro enlace.',true);return;
+    }
     const button=event.submitter;
     button.disabled=true;
     try{
+      recoveryRequestedAt=Date.now();
       const {error}=await db.auth.resetPasswordForEmail(form.elements.email.value.trim().toLowerCase(),{redirectTo:routes.recovery.href});
-      if(error?.status===0){
+      if(error?.status===0||error?.name==='AuthRetryableFetchError'){
         feedback('No pudimos conectar. Volvé a intentar en unos minutos.',true);return;
       }
       feedback('Si el correo está registrado, vas a recibir un enlace. Revisá también el correo no deseado.');
@@ -114,6 +134,7 @@ export async function inviteScreen(host,user,token,feedback){
   if(!intake||intake==='unavailable'){
     host.innerHTML='<section class="panel narrow"><h1>Invitación sin acceso</h1><p>Revisá si ingresaste con el correo indicado en la invitación y pedile a tu entrenador un enlace vigente si lo necesitás.</p><a class="action" href="'+routes.student.href+'">Ir a mi espacio</a></section>';return;
   }
+  if(intake==='pending')await run(db.rpc('fit_mark_intake_open',{p_token:token}));
   let commercial=await readCommerce(token);
   function mountCommerce(){
     if(!commercial)return;

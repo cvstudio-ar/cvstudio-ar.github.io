@@ -39,7 +39,7 @@ max_frequency = "60s"
 email_sent = 30
 
 [auth.email.template.recovery]
-subject = "Recuperá tu contraseña de FEDE AGUIRRE FIT"
+subject = "Restablecé tu contraseña | FEDE AGUIRRE FIT"
 content_path = "./supabase/templates/recovery.html"
 
 [storage]

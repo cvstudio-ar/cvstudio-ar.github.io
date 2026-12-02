@@ -2274,7 +2274,7 @@ window.FIT_CATALOG_IMAGES = {
   },
   "hip-abduction-machine": {
     "femenino": {
-      "file": "hip-abduction-machine--femenino--chatgpt02.webp",
+      "file": "hip-abduction-machine--femenino--fit-ba2ce4e6fdc5.webp",
       "label": "REFERENCIA",
       "provisional": false
     },

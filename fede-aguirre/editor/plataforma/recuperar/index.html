@@ -6,9 +6,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <title>Recuperar contraseña | FEDE AGUIRRE FIT</title>
-<link rel="stylesheet" href="../plataforma.css?v=usuarios1">
+<link rel="stylesheet" href="../plataforma.css?v=recuperacion2">
 <script defer src="../vendor/supabase-2.119.2.js"></script>
-<script type="module" src="recuperar.js?v=1"></script>
+<script type="module" src="recuperar.js?v=2"></script>
 </head>
 <body class="platform">
 <header class="platform-header">
@@ -33,7 +33,9 @@
       </div>
       <p><button type="submit" class="primary">Guardar contraseña</button></p>
     </form>
-    <div class="actions"><a href="../../">Ingreso del entrenador</a><a href="../alumno/">Ingreso del alumno</a></div>
+    <div class="actions"><a href="../entrenador/">Ingreso del entrenador</a><a href="../alumno/">Ingreso del alumno</a></div>
+    <p id="retry-recovery" hidden><a href="../alumno/?recuperar=1">Pedir otro enlace como alumno</a> ·
+      <a href="../entrenador/?recuperar=1">Pedir otro enlace como entrenador</a></p>
   </section>
 </main>
 <noscript>Activá JavaScript para cambiar tu contraseña.</noscript>
