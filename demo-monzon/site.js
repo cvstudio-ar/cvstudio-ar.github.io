@@ -1,5 +1,5 @@
-import { days, imageUrl, readContent, socialUrl, watchContent } from './content.js?v=5';
-import { createAbout } from './about.js?v=2';
+import { days, imageUrl, readContent, socialUrl, watchContent } from './content.js?v=6';
+import { createAbout } from './about.js?v=3';
 import { getCommercialHours } from './hours.js';
 import { showWelcome } from './welcome.js';
 

@@ -1,5 +1,5 @@
-import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js?v=5';
-import { differentialIcons } from '../about.js?v=2';
+import { days, imageUrl, readContent, resetContent, saveContent, socialUrl } from '../content.js?v=6';
+import { differentialIcons } from '../about.js?v=3';
 import { parseHours } from '../hours.js';
 
 const sessionKey = 'cvstudio.demo-monzon.session.v1';

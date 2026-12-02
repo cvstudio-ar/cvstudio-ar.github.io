@@ -17,7 +17,7 @@ const defaults = {
   heroHighlight: 'a medida.',
   heroDescription: 'Seguridad y resistencia para comercios, industrias y hogares. Fabricamos, instalamos y automatizamos cortinas según las necesidades de cada espacio.',
   heroImage: 'assets/portada.webp',
-  aboutTitle: 'Monzón Cortinas Metálicas',
+  aboutTitle: 'NOSOTROS',
   aboutText,
   aboutImage: defaultAboutImage,
   aboutUsePhoto: false,
@@ -89,6 +89,7 @@ export const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sáb
 function normalizeContent(saved) {
   const data = { ...structuredClone(defaults), ...saved };
   if (data.aboutImage === 'assets/taller.webp') data.aboutImage = defaultAboutImage;
+  if (data.aboutTitle === 'Monzón Cortinas Metálicas') data.aboutTitle = defaults.aboutTitle;
   if (data.aboutText === previousAboutText || data.aboutText === previousExpandedAboutText) data.aboutText = aboutText;
   if (saved && !Object.hasOwn(saved, 'aboutUsePhoto') && Object.hasOwn(saved, 'aboutImage')) {
     data.aboutUsePhoto = data.aboutImage !== defaultAboutImage;
