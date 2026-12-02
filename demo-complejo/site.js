@@ -1,6 +1,6 @@
-import {photos} from './content.js?v=2';
+import {photos} from './content.js?v=3';
 import {asset,availability,calendarMonth,change,dateKey,esc,external,money,monthName,moveMonth,niceDate,offset,
-  phoneDigits,read,saveBooking,theme,visible,watch,whatsapp} from './store.js?v=2';
+  phoneDigits,read,saveBooking,theme,visible,watch,whatsapp} from './store.js?v=3';
 
 const $=s=>document.querySelector(s),main=$('main'),nav=$('#site-header'),footer=$('#site-footer'),viewer=$('#viewer'),booking=$('#booking');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), pointer=matchMedia('(hover: hover) and (pointer: fine)');
@@ -11,15 +11,12 @@ const prev='‹',next='›';
 const status={free:'Disponible',confirmed:'Reservada',blocked:'No disponible',past:'Fecha pasada'};
 const rateLabels={general:'General',weekday:'Por día',season:'Temporada',special:'Especial'};
 const links=[['espacio','El complejo'],['instalaciones','Instalaciones'],['galeria','Galería'],['eventos','Eventos'],['ubicacion','Ubicación']];
+const socialIcons=new URL('./assets/redes.svg',import.meta.url);
 const socialLinks=[
- ['Instagram','https://www.instagram.com/cvstudioargentina/',
-  '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/>'],
- ['TikTok','https://www.tiktok.com/@cvstudioargentina',
-  '<path fill="currentColor" stroke="none" transform="translate(.25 .5) scale(.77)" d="M17.4 3.1h3.35c.22 2.6 1.65 4.17 4.1 4.45v3.32c-1.8 0-3.35-.53-4.78-1.58v8.35c0 4.72-3.1 7.81-7.45 7.81a7.25 7.25 0 0 1-6.59-3.93A7.32 7.32 0 0 1 12.5 10.7c.51 0 1.03.05 1.5.16v3.56c-.5-.2-1-.28-1.5-.28a3.78 3.78 0 0 0-3.82 3.8 3.81 3.81 0 0 0 3.86 3.81c2.21 0 3.91-1.72 3.91-4.03V3.1z"/>'],
- ['YouTube','https://www.youtube.com/@CVStudioArgentina',
-  '<rect x="2.8" y="5.1" width="18.4" height="13.8" rx="4"/><path d="m10.15 9 4.65 3-4.65 3z" fill="currentColor" stroke="none"/>'],
- ['WhatsApp','https://wa.me/5492964652318',
-  '<path d="M20.7 11.93a8.76 8.76 0 0 1-13.03 7.69l-4.2 1.1 1.12-4.06A8.76 8.76 0 1 1 20.7 11.93Z"/><path fill="currentColor" stroke="none" d="M9.64 7.04h-.68c-.59 0-1.28.77-1.28 1.86 0 1.28.8 2.82 2.31 4.3 1.27 1.26 2.9 2.34 4.42 2.56.95.14 2.08-.56 2.19-1.27l.08-.55a.37.37 0 0 0-.2-.4l-1.87-.93a.42.42 0 0 0-.53.13l-.61.8a.4.4 0 0 1-.48.12 7.25 7.25 0 0 1-3.15-2.91.4.4 0 0 1 .03-.47l.49-.63a.44.44 0 0 0 .06-.44l-.76-1.93a.33.33 0 0 0-.32-.24Z"/>']
+ ['Instagram','https://www.instagram.com/cvstudioargentina/'],
+ ['TikTok','https://www.tiktok.com/@cvstudioargentina'],
+ ['YouTube','https://www.youtube.com/@CVStudioArgentina'],
+ ['WhatsApp','https://wa.me/5492964652318']
 ];
 const attrs=(small,priority)=>priority?'fetchpriority="high"':small?'loading="lazy" decoding="async"':'decoding="async"';
 function image(id,alt='',priority=false,sizes='(max-width: 700px) 100vw, 50vw'){
@@ -45,9 +42,10 @@ function contactLinks(site){
   (external(c.facebook)?'<a href="'+esc(external(c.facebook))+'" target="_blank" rel="noopener noreferrer">Facebook</a>':'');
 }
 function footerSocial(){
- return '<nav class="footer-social" aria-label="Redes y contacto de CVStudio">'+socialLinks.map(([name,url,shape])=>
+ return '<nav class="footer-social" aria-label="Redes y contacto de CVStudio">'+socialLinks.map(([name,url])=>
   '<a href="'+url+'" aria-label="'+name+'" target="_blank" rel="noopener noreferrer">'+
-  '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg></a>'
+  '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><use href="'+
+  esc(socialIcons.href+'#'+name.toLowerCase())+'"/></svg></a>'
  ).join('')+'</nav>';
 }
 function render(){
@@ -81,7 +79,7 @@ function render(){
   '</div><div class="gallery-grid">'+gallery.map((g,i)=>'<button class="gallery-frame reveal" type="button" data-photo="'+i+'" aria-label="Ampliar '+esc(g.name)+'">'+
   image(g.image,g.name)+'<span><strong>'+esc(g.name)+'</strong><b aria-hidden="true">+</b></span></button>').join('')+'</div></div></section>'+
   '<section id="eventos" class="events section-light"><div class="wrap"><div class="section-heading reveal">'+sectionTitle('Tipos de eventos',site.eventsTitle)+'</div>'+
-  '<div class="events-grid">'+events.map(e=>'<article class="event reveal">'+image(e.image,'','', '(max-width: 700px) 95vw, 33vw')+
+  '<div class="events-grid">'+events.map(e=>'<article class="event reveal">'+image(e.image,'','', '(max-width: 620px) 44vw, 28vw')+
   '<div><h3>'+esc(e.name)+'</h3><p>'+esc(e.text)+'</p></div></article>').join('')+'</div></div></section>'+
   '<section id="disponibilidad" class="reservation"><div class="wrap reserve-layout"><div class="reveal">'+sectionTitle('Disponibilidad',site.bookingTitle)+
   '<p>Elegí un día en el calendario y contanos qué tenés en mente. Podés solicitar una fecha para hasta '+site.capacity+' personas.</p>'+

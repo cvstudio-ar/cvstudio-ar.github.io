@@ -1,5 +1,6 @@
-import {content,palette,photos} from './content.js?v=2';
+import {content,palette,photos} from './content.js?v=3';
 const key='cvstudio.el-quincho.demo.v1';
+const oldEventImages={e1:'quincho',e2:'parrilla',e3:'terraza',e4:'entrada',e5:'parque',e6:'piscina'};
 export const bookingLabels={pending:'Pendiente',confirmed:'Confirmada',cancelled:'Cancelada'};
 export const dateKey=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Argentina/Buenos_Aires'}).format(value||new Date());
 export const dateUTC=s=>new Date(s+'T12:00:00Z');
@@ -27,7 +28,7 @@ function makeDemo(){
  const today=dateKey();
  const demo=(n,name,type,state)=>({id:'demo-'+n,name,phone:'',email:'',date:offset(today,n),time:'19:00',
   type,guests:24,comments:'',total:0,deposit:0,notes:'Registro ficticio de la demo.',state,created:today});
- return {site:structuredClone(content),uploads:{},blocked:{[offset(today,9)]:'Mantenimiento demo',[offset(today,17)]:'Fecha bloqueada demo'},
+ return {site:structuredClone(content),eventArtVersion:1,uploads:{},blocked:{[offset(today,9)]:'Mantenimiento demo',[offset(today,17)]:'Fecha bloqueada demo'},
   bookings:[demo(5,'Celebración de ejemplo','Cumpleaños','confirmed'),demo(14,'Encuentro de ejemplo','Reuniones familiares','confirmed'),
    {...demo(7,'Consulta de ejemplo','Aniversarios','pending'),phone:'00000000',email:'consulta@example.com'}]};
 }
@@ -36,6 +37,13 @@ export function read(){
   const current=JSON.parse(localStorage.getItem(key));
   if(current?.site&&Array.isArray(current.bookings)){
    current.site.colors=normalizeColors(current.site.colors);
+   if(!current.eventArtVersion&&Array.isArray(current.site.events)){
+    for(const event of content.events){
+     const saved=current.site.events.find(row=>row.id===event.id);
+     if(saved?.image===oldEventImages[event.id])saved.image=event.image;
+    }
+    current.eventArtVersion=1;
+   }
    return current;
   }
  }catch{}

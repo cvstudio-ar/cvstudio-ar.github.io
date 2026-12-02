@@ -2,7 +2,13 @@ export const palette={ink:'#141414',graphite:'#242321',gold:'#C5A36D',sand:'#E8D
 export const photos={
  quincho:'Quincho iluminado con mesa preparada y vista a la piscina', parque:'Vista aérea del complejo y el parque al atardecer',
  piscina:'Piscina climatizada junto al quincho', parrilla:'Parrilla encendida y mesa de madera bajo techo',
- entrada:'Ingreso al complejo con iluminación cálida', terraza:'Terraza amueblada con vista al jardín'
+ entrada:'Ingreso al complejo con iluminación cálida', terraza:'Terraza amueblada con vista al jardín',
+ 'evento-cumpleanos':'Pastel de cumpleaños con tres velas',
+ 'evento-familia':'Familia compartiendo una mesa',
+ 'evento-aniversario':'Dos anillos entrelazados',
+ 'evento-empresarial':'Equipo reunido frente a una presentación',
+ 'evento-privado':'Dos copas de champán brindando',
+ 'evento-amigos':'Grupo de amigos brindando alrededor de una mesa'
 };
 export const content={
  name:'El Quincho', tagline:'Eventos & Encuentros', logo:'', capacity:65, colors:palette, hero:'quincho', intro:'parque', location:'entrada', closing:'terraza',
@@ -31,12 +37,12 @@ export const content={
   {id:'g5',name:'La parrilla',image:'parrilla',visible:true},{id:'g6',name:'Llegada al complejo',image:'entrada',visible:true}
  ],
  events:[
-  {id:'e1',name:'Cumpleaños',text:'Una mesa larga y espacio para celebrar a tu manera.',image:'quincho',visible:true},
-  {id:'e2',name:'Reuniones familiares',text:'El escenario para compartir una sobremesa sin apuro.',image:'parrilla',visible:true},
-  {id:'e3',name:'Aniversarios',text:'Una noche cálida para celebrar una fecha importante.',image:'terraza',visible:true},
-  {id:'e4',name:'Encuentros empresariales',text:'Un entorno distinto para reunir a tu equipo.',image:'entrada',visible:true},
-  {id:'e5',name:'Celebraciones privadas',text:'Un lugar reservado para festejar con tus invitados.',image:'parque',visible:true},
-  {id:'e6',name:'Reuniones con amigos',text:'Una tarde de pileta, parrilla y buena compañía.',image:'piscina',visible:true}
+  {id:'e1',name:'Cumpleaños',text:'Una mesa larga y espacio para celebrar a tu manera.',image:'evento-cumpleanos',visible:true},
+  {id:'e2',name:'Reuniones familiares',text:'El escenario para compartir una sobremesa sin apuro.',image:'evento-familia',visible:true},
+  {id:'e3',name:'Aniversarios',text:'Una noche cálida para celebrar una fecha importante.',image:'evento-aniversario',visible:true},
+  {id:'e4',name:'Encuentros empresariales',text:'Un entorno distinto para reunir a tu equipo.',image:'evento-empresarial',visible:true},
+  {id:'e5',name:'Celebraciones privadas',text:'Un lugar reservado para festejar con tus invitados.',image:'evento-privado',visible:true},
+  {id:'e6',name:'Reuniones con amigos',text:'Una tarde de pileta, parrilla y buena compañía.',image:'evento-amigos',visible:true}
  ],
  faq:[
   ['¿Cuántas personas pueden asistir?','La capacidad de esta propuesta es de hasta {capacidad} personas.'],

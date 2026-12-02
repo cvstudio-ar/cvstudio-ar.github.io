@@ -1,6 +1,6 @@
-import {palette,photos} from '../content.js?v=2';
+import {palette,photos} from '../content.js?v=3';
 import {asset,availability,bookingLabels,calendarMonth,change,clean,compress,dateKey,esc,external,money,monthName,moveMonth,
-  niceDate,offset,read,saveBooking,setDay,theme,watch} from '../store.js?v=2';
+  niceDate,offset,read,saveBooking,setDay,theme,watch} from '../store.js?v=3';
 
 const panel=document.querySelector('#panel'),dialog=document.querySelector('#record');
 const session='cvstudio.el-quincho.gestion.v1';
