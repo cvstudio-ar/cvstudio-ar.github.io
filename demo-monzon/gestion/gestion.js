@@ -198,7 +198,8 @@ function updateSession(active) {
 loginForm.addEventListener('submit', event => {
   event.preventDefault();
   const { username, password } = loginForm.elements;
-  if (username.value.trim().toLowerCase() !== 'monzon' || password.value !== 'MonzonDemo2026!') {
+  if (username.value.trim().toLowerCase() !== byId('demo-username').textContent ||
+      password.value !== byId('demo-password').textContent) {
     byId('login-status').textContent = 'Usuario o contraseña incorrectos.';
     password.select();
     return;
