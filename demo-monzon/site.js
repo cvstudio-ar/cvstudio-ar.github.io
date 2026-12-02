@@ -31,7 +31,8 @@ function render() {
   const root = document.documentElement;
   if (/^#[a-f0-9]{6}$/i.test(data.red)) root.style.setProperty('--red', data.red);
   if (/^#[a-f0-9]{6}$/i.test(data.graphite)) root.style.setProperty('--graphite', data.graphite);
-  byId('hero-title').replaceChildren(document.createTextNode(data.heroLead + ' '), element('span', data.heroHighlight));
+  byId('hero-lead').textContent = data.heroLead;
+  byId('hero-highlight').textContent = data.heroHighlight;
   document.querySelector('.hero-description').textContent = data.heroDescription;
   document.querySelector('.hero-image').src = imageUrl(data.heroImage) || 'assets/portada.webp';
   document.querySelectorAll('.brand img').forEach(image => { image.src = imageUrl(data.logo) || 'assets/logo.webp'; });
