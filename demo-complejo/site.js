@@ -11,6 +11,16 @@ const prev='‹',next='›';
 const status={free:'Disponible',confirmed:'Reservada',blocked:'No disponible',past:'Fecha pasada'};
 const rateLabels={general:'General',weekday:'Por día',season:'Temporada',special:'Especial'};
 const links=[['espacio','El complejo'],['instalaciones','Instalaciones'],['galeria','Galería'],['eventos','Eventos'],['ubicacion','Ubicación']];
+const socialLinks=[
+ ['Instagram','https://www.instagram.com/cvstudioargentina/',
+  '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/>'],
+ ['TikTok','https://www.tiktok.com/@cvstudioargentina',
+  '<path fill="currentColor" stroke="none" transform="translate(.25 .5) scale(.77)" d="M17.4 3.1h3.35c.22 2.6 1.65 4.17 4.1 4.45v3.32c-1.8 0-3.35-.53-4.78-1.58v8.35c0 4.72-3.1 7.81-7.45 7.81a7.25 7.25 0 0 1-6.59-3.93A7.32 7.32 0 0 1 12.5 10.7c.51 0 1.03.05 1.5.16v3.56c-.5-.2-1-.28-1.5-.28a3.78 3.78 0 0 0-3.82 3.8 3.81 3.81 0 0 0 3.86 3.81c2.21 0 3.91-1.72 3.91-4.03V3.1z"/>'],
+ ['YouTube','https://www.youtube.com/@CVStudioArgentina',
+  '<rect x="2.8" y="5.1" width="18.4" height="13.8" rx="4"/><path d="m10.15 9 4.65 3-4.65 3z" fill="currentColor" stroke="none"/>'],
+ ['WhatsApp','https://wa.me/5492964652318',
+  '<path d="M20.7 11.93a8.76 8.76 0 0 1-13.03 7.69l-4.2 1.1 1.12-4.06A8.76 8.76 0 1 1 20.7 11.93Z"/><path fill="currentColor" stroke="none" d="M9.64 7.04h-.68c-.59 0-1.28.77-1.28 1.86 0 1.28.8 2.82 2.31 4.3 1.27 1.26 2.9 2.34 4.42 2.56.95.14 2.08-.56 2.19-1.27l.08-.55a.37.37 0 0 0-.2-.4l-1.87-.93a.42.42 0 0 0-.53.13l-.61.8a.4.4 0 0 1-.48.12 7.25 7.25 0 0 1-3.15-2.91.4.4 0 0 1 .03-.47l.49-.63a.44.44 0 0 0 .06-.44l-.76-1.93a.33.33 0 0 0-.32-.24Z"/>']
+];
 const attrs=(small,priority)=>priority?'fetchpriority="high"':small?'loading="lazy" decoding="async"':'decoding="async"';
 function image(id,alt='',priority=false,sizes='(max-width: 700px) 100vw, 50vw'){
  const src=asset(id,state);if(!src)return '';
@@ -33,6 +43,12 @@ function contactLinks(site){
   (c.email?'<a href="mailto:'+esc(c.email)+'">Correo</a>':'')+
   (external(c.instagram)?'<a href="'+esc(external(c.instagram))+'" target="_blank" rel="noopener noreferrer">Instagram</a>':'')+
   (external(c.facebook)?'<a href="'+esc(external(c.facebook))+'" target="_blank" rel="noopener noreferrer">Facebook</a>':'');
+}
+function footerSocial(){
+ return '<nav class="footer-social" aria-label="Redes y contacto de CVStudio">'+socialLinks.map(([name,url,shape])=>
+  '<a href="'+url+'" aria-label="'+name+'" target="_blank" rel="noopener noreferrer">'+
+  '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg></a>'
+ ).join('')+'</nav>';
 }
 function render(){
  const {site}=state;
@@ -86,7 +102,7 @@ function render(){
   '<section class="scenic closing"><div class="scenic-media">'+image(site.closing,'','', '100vw')+'</div><div class="wrap reveal"><h2>'+esc(site.closingTitle)+'</h2><div class="actions">'+
   internal(site.reserve,'disponibilidad','gold')+externalLink('Escribinos por WhatsApp',ws,'outline')+'</div></div></section>';
  footer.innerHTML='<div class="wrap foot-main">'+brand(site)+'<nav aria-label="Enlaces del pie">'+internal('Ubicación','ubicacion')+internal('Preguntas frecuentes','preguntas')+contactLinks(site)+'</nav>'+
-  '<p>Demostración comercial · Fotografías conceptuales.</p></div>';
+  footerSocial()+'</div>';
  mountSpaces();drawCalendar();observe();
 }
 function mountSpaces(){
