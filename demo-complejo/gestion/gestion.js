@@ -4,6 +4,7 @@ import {asset,availability,bookingLabels,calendarMonth,change,clean,compress,dat
 
 const panel=document.querySelector('#panel'),dialog=document.querySelector('#record');
 const session='cvstudio.el-quincho.gestion.v1';
+const demoAccess={user:'demo',password:'Demo2026'};
 const menu={home:'Resumen',calendar:'Calendario',bookings:'Reservas',content:'Contenido',gallery:'Galería',spaces:'Instalaciones',
  events:'Tipos de eventos',pricing:'Precios',faq:'Preguntas frecuentes',settings:'Configuración'};
 const labels={free:'Disponible',blocked:'Bloqueada',confirmed:'Reservada',past:'Pasada'};
@@ -41,7 +42,8 @@ function login(){
   '<h1>Gestión del complejo</h1><p>Acceso de demostración. Los cambios se guardan en este navegador.</p>'+
   '<form data-form="login">'+input('user','Usuario','','required autocomplete="username"')+
   input('password','Contraseña','','required type="password" autocomplete="current-password"')+
-  '<p id="feedback" aria-live="polite" hidden></p>'+submit('Ingresar')+'</form></section>';
+  '<p id="feedback" aria-live="polite" hidden></p>'+submit('Ingresar')+
+  '<p class="demo-access">Usuario <strong>'+esc(demoAccess.user)+'</strong> <span aria-hidden="true">·</span> Contraseña <strong>'+esc(demoAccess.password)+'</strong></p></form></section>';
 }
 function shell(){
  panel.className='admin-layout';
@@ -210,7 +212,7 @@ async function submitForm(event){
  const f=event.target,kind=f.dataset.form||'';if(!kind)return;
  event.preventDefault();const data=value(f),button=event.submitter;
  if(kind==='login'){
-  if(clean(data.user).toLowerCase()==='demo'&&data.password==='QuinchoDemo2026!'){
+  if(clean(data.user).toLowerCase()===demoAccess.user&&data.password===demoAccess.password){
    sessionStorage.setItem(session,'1');state=read();shell();
   }else notice('Usuario o contraseña de demostración incorrectos.',true);
   return;

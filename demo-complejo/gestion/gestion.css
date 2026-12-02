@@ -6,6 +6,9 @@
 .login-card p:not(.eyebrow){margin-top:.7rem;color:#ece6db}
 .login-card form{margin-top:1.25rem}
 .login-card .action{margin-top:.7rem}
+.login-card p.demo-access{font-size:.85rem;color:#d5cabe}
+.demo-access strong{color:var(--white);font-weight:700}
+.demo-access span{padding-inline:.2em}
 .login-card label{color:#eee4d5}
 .small-link{font-size:.86rem;color:var(--gold);text-decoration:underline;text-underline-offset:.2rem}
 .admin-layout{display:grid;grid-template-columns:minmax(13.5rem,17rem) minmax(0,1fr);min-height:100svh}
