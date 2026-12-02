@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101010">
+  <title>Administración | Monzón</title>
+  <link rel="icon" href="../assets/logo.webp">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="gestion.css">
+  <script type="module" src="gestion.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="../">
+        <img src="../assets/logo.webp" alt="" width="52" height="52">
+        <span>Monzón <small>Administración</small></span>
+      </a>
+      <div class="actions">
+        <a class="button secondary" href="/demo-monzon/">Ver sitio web</a>
+        <button class="button secondary" id="logout" type="button" hidden>Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="login admin-card" id="login">
+      <h1>Iniciar sesión</h1>
+      <p>Ingresá con el usuario y la contraseña de demostración.</p>
+      <form id="login-form" method="post">
+        <label>Usuario <input name="username" autocomplete="username" required maxlength="100"></label>
+        <label>Contraseña <input type="password" name="password" autocomplete="current-password" required maxlength="100"></label>
+        <button class="button" disabled>Ingresar</button>
+        <p role="status" id="login-status"></p>
+      </form>
+    </section>
+    <section class="editor" id="editor" hidden>
+      <h1>Editar sitio web</h1>
+      <p>Los cambios se guardan en este navegador. Podés abrir el sitio público en otra pestaña para ver las actualizaciones al guardar.</p>
+      <div class="editor-layout">
+        <nav class="editor-nav" aria-label="Secciones de edición">
+          <a href="#identidad">Identidad y textos</a>
+          <a href="#productos">Productos</a>
+          <a href="#servicios">Servicios</a>
+          <a href="#contacto">Contacto y redes</a>
+          <a href="#horarios">Horarios</a>
+        </nav>
+        <form id="editor-form">
+          <section class="admin-card" id="identidad"><h2>Identidad y textos</h2><div class="fields" id="identity-fields"></div></section>
+          <section class="admin-card" id="productos">
+            <h2>Productos</h2>
+            <div class="collection" id="product-fields"></div>
+            <button class="button secondary add" type="button" data-add="products">Agregar producto</button>
+          </section>
+          <section class="admin-card" id="servicios">
+            <h2>Servicios</h2>
+            <div class="collection" id="service-fields"></div>
+            <button class="button secondary add" type="button" data-add="services">Agregar servicio</button>
+          </section>
+          <section class="admin-card" id="contacto"><h2>Contacto y redes</h2><div class="fields" id="contact-fields"></div></section>
+          <section class="admin-card" id="horarios"><h2>Horarios</h2><div class="fields" id="hours-fields"></div></section>
+          <div class="save-bar">
+            <div class="actions">
+              <button class="button" id="save">Guardar cambios</button>
+              <button class="button secondary" type="button" id="reset">Restaurar datos iniciales</button>
+            </div>
+            <p role="status" id="save-status"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <noscript>Activá JavaScript para usar el panel de demostración.</noscript>
+</body>
+</html>
