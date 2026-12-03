@@ -1,44 +1,38 @@
 <!doctype html>
 <html lang="es-AR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex,nofollow">
-<title>Recuperar contraseña | FEDE AGUIRRE FIT</title>
-<link rel="stylesheet" href="../plataforma.css?v=recuperacion2">
-<link rel="stylesheet" href="../acceso-recuperar.css?v=1">
-<script defer src="../vendor/supabase-2.119.2.js"></script>
-<script type="module" src="recuperar.js?v=2"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090d12">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Nueva dirección | FEDE AGUIRRE FIT</title>
+  <link rel="canonical" href="https://fedeaguirrefit.com.ar/">
+  <link rel="icon" href="/fede-aguirre/editor/plataforma/marca-transparente.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/fede-aguirre/editor/plataforma/traslado.css?v=1">
+  <script defer src="/fede-aguirre/editor/plataforma/traslado.js?v=1"></script>
+  <noscript><meta http-equiv="refresh" content="5;url=https://fedeaguirrefit.com.ar/"></noscript>
 </head>
-<body class="platform">
-<header class="platform-header">
-  <img src="../marca-transparente.svg" alt="" width="60" height="52">
-  <div><strong>FEDE AGUIRRE FIT</strong><span>Recuperación de acceso</span></div>
-</header>
-<div id="status" class="platform-status" role="status" aria-live="polite" hidden></div>
-<main>
-  <section class="panel narrow access-recovery">
-    <h1 id="recovery-title" tabindex="-1">Elegí una nueva contraseña</h1>
-    <form id="recovery-form" hidden>
-      <p>Usá al menos 12 caracteres.</p>
-      <label for="new-password">Nueva contraseña</label>
-      <div class="password-field">
-        <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required>
-        <button type="button" data-password-toggle="new-password" aria-controls="new-password" aria-pressed="false">Mostrar</button>
-      </div>
-      <label for="confirmation">Repetí la contraseña</label>
-      <div class="password-field">
-        <input id="confirmation" name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" required>
-        <button type="button" data-password-toggle="confirmation" aria-controls="confirmation" aria-pressed="false">Mostrar</button>
-      </div>
-      <p><button type="submit" class="primary">Guardar contraseña</button></p>
-    </form>
-    <div class="actions"><a href="../entrenador/">Ingreso del entrenador</a><a href="../alumno/">Ingreso del alumno</a></div>
-    <p id="retry-recovery" hidden><a href="../alumno/?recuperar=1">Pedir otro enlace como alumno</a> ·
-      <a href="../entrenador/?recuperar=1">Pedir otro enlace como entrenador</a></p>
-  </section>
-</main>
-<noscript>Activá JavaScript para cambiar tu contraseña.</noscript>
+<body>
+  <main>
+    <section class="card" aria-labelledby="fit-title">
+      <img class="logo" src="/fede-aguirre/editor/plataforma/marca-transparente.svg" width="112" height="90" alt="FEDE AGUIRRE FIT">
+      <svg class="move-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M14 4h6v6m0-6-9 9"/>
+      </svg>
+      <h1 id="fit-title">¡Tenemos una nueva dirección!</h1>
+      <p>Nos trasladamos a nuestro dominio oficial para brindarte una mejor experiencia de entrenamiento.</p>
+      <p>Tu cuenta y tu información se conservan. No necesitás registrarte nuevamente.</p>
+      <p>Nuestra nueva dirección es<br><a class="address" href="https://fedeaguirrefit.com.ar/">https://fedeaguirrefit.com.ar/</a></p>
+      <p id="fit-recovery-message" class="muted" hidden>Pedí un nuevo enlace de recuperación desde la plataforma oficial.</p>
+      <a class="action" id="fit-new-platform" href="https://fedeaguirrefit.com.ar/">Ingresar a la nueva plataforma</a>
+      <p class="muted countdown">Te llevamos al nuevo sitio en <span id="fit-countdown">5</span> s.</p>
+      <details id="fit-install-help">
+        <summary>Actualizar la aplicación instalada</summary>
+        <p>Abrí fedeaguirrefit.com.ar en el navegador. En Android, Windows o Mac usá «Instalar aplicación» si está disponible. En iPhone o iPad, elegí «Compartir» y luego «Agregar a inicio» en Safari. Una vez instalada la nueva app, podés quitar el acceso anterior del dispositivo.</p>
+      </details>
+    </section>
+  </main>
 </body>
 </html>

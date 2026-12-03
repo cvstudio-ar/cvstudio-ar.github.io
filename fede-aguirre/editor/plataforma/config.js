@@ -1,1 +1,2 @@
-export const config = Object.freeze({"url":"https://kcqiuakeyqqsbjmdkwkd.supabase.co","publishableKey":"sb_publishable_SKl18fAjEEUchlj7B00Iaw_PNfkVctX","emailRecovery":false,"webPush":false});
+// Legacy application retired. The backend is configured on the official domain.
+export const config = Object.freeze({ retired: true });
