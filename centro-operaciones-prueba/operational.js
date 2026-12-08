@@ -18,10 +18,10 @@
     'Preparación para entrevistas': 10000,
     'Kit Emprendedor': 35000,
     'Kit Emprendedor + Web': 80000,
-    'Web de presentación — Pantalla única':65000,
-    'Web de presentación + Panel administrativo básico':85000,
-    'Web avanzada con catálogo y panel administrativo':120000,
-    'Web completa con Tiendanube':180000
+    'Web de presentación — Pantalla única':85000,
+    'Web de presentación + Panel administrativo básico':105000,
+    'Web avanzada con catálogo y panel administrativo':140000,
+    'Web completa con Tiendanube':195000
   };
   const PRODUCT_SERVICE_NAMES = Object.freeze({
     'cv-express':'CV Express','cv-basico':'CV Básico','cv-estandar':'CV Estándar','cv-avanzado':'CV Avanzado',
@@ -1321,9 +1321,16 @@ Analizá integralmente el perfil del cliente. Redactá un CV profesional claro, 
     const message=encodeURIComponent(`Hola ${client.name.split(' ')[0]}, te contactamos desde CVStudio por tu servicio de ${client.service}.`);
     window.open(`https://wa.me/${number}?text=${message}`,'_blank','noopener');
   }
-  function modalSendFormOperational(){
+  async function modalSendFormOperational(){
     const client=currentClientOperational(); if(!client){toast('No hay un cliente seleccionado.');return;}
-    const services=Object.keys(state.prices).filter(name=>servicePrice(name)>0);
+    const webPrices = await window.CVStudioRealBridge?.readPublishedWebPrices?.().catch(() => null);
+    if (currentClientOperational()?.id !== client.id) return;
+    const webServices = new Set(Object.entries(PRODUCT_SERVICE_NAMES)
+      .filter(([id]) => id.startsWith('web-') || id === 'kit-web').map(([, name]) => name));
+    const priceForForm = name => webServices.has(name)
+      ? webPrices?.[name] ?? SERVICE_DEFAULTS[name]
+      : servicePrice(name);
+    const services=Object.keys(state.prices).filter(name=>priceForForm(name)>0);
     const initial=services.includes(client.service)?client.service:services[0];
     const formTypeFor=service=>{
       const name=String(service||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1339,7 +1346,8 @@ Analizá integralmente el perfil del cliente. Redactá un CV profesional claro, 
       formUrl.searchParams.set('solicitud','1');
       formUrl.searchParams.set('servicio',formTypeFor(service));
       formUrl.searchParams.set('servicio_nombre',service);
-      formUrl.searchParams.set('precio',String(servicePrice(service)));
+      const amount = priceForForm(service);
+      formUrl.searchParams.set('precio',String(amount));
       formUrl.searchParams.set('cliente',client.name||'');
       if(client.realClientId) formUrl.searchParams.set('cliente_id',client.realClientId);
       if(client.realRequestId) formUrl.searchParams.set('solicitud_id',client.realRequestId);
@@ -1347,11 +1355,11 @@ Analizá integralmente el perfil del cliente. Redactá un CV profesional claro, 
       if(client.email) formUrl.searchParams.set('email',client.email);
       if(client.city) formUrl.searchParams.set('localidad',client.city);
       const link=formUrl.toString();
-      const text=`¡Hola ${client.name.split(' ')[0]}! Gracias por elegir CVStudio. Para comenzar con tu servicio de ${service} (${money(servicePrice(service))}), completá tus datos desde este enlace: ${link}`;
+      const text=`¡Hola ${client.name.split(' ')[0]}! Gracias por elegir CVStudio. Para comenzar con tu servicio de ${service} (${money(amount)}), completá tus datos desde este enlace: ${link}`;
       return {link,text};
     };
     const first=generate(initial);
-    openModal(`<h2 id="modalTitle">Enviar formulario</h2><p style="color:var(--muted)">Seleccioná el servicio contratado. El enlace se actualiza automáticamente con su formulario y precio.</p><div class="form-grid"><label>Cliente<input value="${esc(client.name)}" readonly></label><label>Servicio<select id="clientFormService">${services.map(name=>`<option value="${esc(name)}" ${name===initial?'selected':''}>${esc(name)} — ${money(servicePrice(name))}</option>`).join('')}</select></label><label class="span-2">Enlace<input id="generatedClientFormLink" value="${esc(first.link)}" readonly></label><label class="span-2">Mensaje<textarea id="generatedClientFormMessage" rows="6" readonly>${esc(first.text)}</textarea></label></div><div class="modal-actions"><button class="button secondary" data-close-modal>Cerrar</button><button class="button secondary" id="copyClientForm">Copiar enlace</button><button class="button primary" id="sendClientFormWhatsapp">Abrir WhatsApp</button></div>`);
+    openModal(`<h2 id="modalTitle">Enviar formulario</h2><p style="color:var(--muted)">Seleccioná el servicio contratado. El enlace se actualiza automáticamente con su formulario y precio.</p><div class="form-grid"><label>Cliente<input value="${esc(client.name)}" readonly></label><label>Servicio<select id="clientFormService">${services.map(name=>`<option value="${esc(name)}" ${name===initial?'selected':''}>${esc(name)} — ${money(priceForForm(name))}</option>`).join('')}</select></label><label class="span-2">Enlace<input id="generatedClientFormLink" value="${esc(first.link)}" readonly></label><label class="span-2">Mensaje<textarea id="generatedClientFormMessage" rows="6" readonly>${esc(first.text)}</textarea></label></div><div class="modal-actions"><button class="button secondary" data-close-modal>Cerrar</button><button class="button secondary" id="copyClientForm">Copiar enlace</button><button class="button primary" id="sendClientFormWhatsapp">Abrir WhatsApp</button></div>`);
     const serviceSelect=document.getElementById('clientFormService');
     const linkInput=document.getElementById('generatedClientFormLink');
     const messageInput=document.getElementById('generatedClientFormMessage');

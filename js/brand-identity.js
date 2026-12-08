@@ -54,8 +54,13 @@
     document.querySelectorAll('[data-brand-registered]').forEach(element => {
       element.hidden = !identity.registered;
     });
+    document.querySelectorAll('[data-brand-mark]').forEach(element => {
+      element.textContent = identity.registered ? '®' : '';
+    });
     document.querySelectorAll('[data-brand-label]').forEach(element => {
-      element.textContent = identity[element.dataset.brandLabel];
+      element.textContent = !identity.registered && element.hasAttribute('data-brand-registered')
+        ? ''
+        : identity[element.dataset.brandLabel];
     });
     document.querySelectorAll('[data-brand-link]').forEach(link => {
       link.href = identity[link.dataset.brandLink];

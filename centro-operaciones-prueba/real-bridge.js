@@ -311,6 +311,20 @@
   async function deletePortfolioClient(portfolioId) { return portfolioApi('portfolio-admin-delete', {portfolioId}); }
   const PRICE_PENDING_KEY='cvstudio_ops_pending_prices_v187';
   const PRICE_API='https://eqepkoegzyqklpxkrkhm.supabase.co/functions/v1/cvstudio-prices';
+  async function readPublishedWebPrices() {
+    const response = await fetch(PRICE_API,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+    const data = await response.json();
+    if (!response.ok || !data.ok || !Array.isArray(data.products)) throw new Error('No se pudo leer el catálogo publicado.');
+    const prices = {};
+    for (const product of data.products) {
+      if (!product.product_id.startsWith('web-') && product.product_id !== 'kit-web') continue;
+      const name = window.CVStudioServiceNameByProductId?.[product.product_id];
+      const amount = Number(product.effective_price);
+      if (name && product.active !== false && Number.isFinite(amount) && amount > 0) prices[name] = amount;
+    }
+    return prices;
+  }
+
   function pendingPrices(){try{return JSON.parse(localStorage.getItem(PRICE_PENDING_KEY)||'{}');}catch{return {};}}
   async function updatePrices(prices) {
     const priceKeyByProductId = {
@@ -363,7 +377,7 @@
   }
   window.CVStudioRetryPriceSync=async()=>{if(window.CVStudioAccess?.owner!==true)return;const prices=pendingPrices();if(Object.keys(prices).length)try{await updatePrices(prices);}catch(error){console.error(error);}};
 
-  window.CVStudioRealBridge = {loadReal, updateRequestStatus, createRealClient, addNote, sendWhatsApp, createSignatureRequest, listSignatureRequests, downloadSignature, updateOrderStatus, updatePrices, createCollaboratorAuth, updateCollaboratorAuth, deleteCollaboratorAuth, createPortfolioClient, updatePortfolioClient, resetPortfolioPassword, deletePortfolioClient, canvaStatus, canvaTemplates, integrationAudit, connectCanva, disconnectCanva, metaStatus, metaCampaigns};
+  window.CVStudioRealBridge = {loadReal, updateRequestStatus, createRealClient, addNote, sendWhatsApp, createSignatureRequest, listSignatureRequests, downloadSignature, updateOrderStatus, updatePrices, readPublishedWebPrices, createCollaboratorAuth, updateCollaboratorAuth, deleteCollaboratorAuth, createPortfolioClient, updatePortfolioClient, resetPortfolioPassword, deletePortfolioClient, canvaStatus, canvaTemplates, integrationAudit, connectCanva, disconnectCanva, metaStatus, metaCampaigns};
 
   function waitForStageReady(timeout = 8000) {
     if (window.CVStudioStageReady) return Promise.resolve();

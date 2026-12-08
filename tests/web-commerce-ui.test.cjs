@@ -16,7 +16,10 @@ async function scenario({publicKey=null,failCheckout=false,currency='ARS'}={}){
   else throw Error('Unexpected action '+body.action);
   return {ok:result.ok,json:async()=>result};
  },MercadoPago:class{bricks(){return{create:async(type,id,settings)=>{callbacks=settings.callbacks;return{unmount:async()=>{}};}};}}};context.window=context;vm.runInNewContext(source,context);
+ const quoteMessage=()=>new URL(context.CVStudioWebDemoContact('web-basica','Quiero una web similar.')).searchParams.get('text');
+ assert.equal(quoteMessage(),'Quiero una web similar.','WhatsApp omits a price until the catalog responds');
  await new Promise(setImmediate);assert.equal(elements.webPayTN.hidden,true,'Disconnected provider is hidden');
+ assert.match(quoteMessage(),/65\.000 ARS/,'WhatsApp uses the published ARS price even when the page uses another currency');
  if(currency!=='ARS'){
   const amounts=currency==='USD'?[110,140,190,240]:[100,130,180,230];
   for(const amount of amounts)assert.ok(elements.webPlans.innerHTML.includes(new Intl.NumberFormat('es-AR',{style:'currency',currency,currencyDisplay:'code',maximumFractionDigits:2,minimumFractionDigits:0}).format(amount)),currency+' fixed price '+amount);

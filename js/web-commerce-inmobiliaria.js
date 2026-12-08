@@ -3,14 +3,22 @@
 const root=document.getElementById('webPlans');if(!root)return;
 const endpoint='https://cvstudio-contacto.cvpro-duccionesar.workers.dev/';
 let plans=[
-{id:'web-basica',title:'Web de presentación — Pantalla única',price:110000,description:'Tu negocio en una página: presentación, servicios y contacto.'},
-{id:'web-panel',title:'Web de presentación + Panel administrativo básico',price:155000,description:'Presentación y acceso privado para actualizar el contenido acordado.'},
-{id:'web-catalogo',title:'Web avanzada con catálogo y panel administrativo',price:210000,description:'Catálogo de productos o servicios y gestión de su contenido.'},
-{id:'web-tienda',title:'Web completa con catálogo y panel administrativo',price:290000,description:'Tu negocio online con catálogo, carrito y un panel para gestionar su contenido.'}
+{id:'web-basica',title:'Web de presentación — Pantalla única',price:85000,description:'Tu negocio en una página: presentación, servicios y contacto.'},
+{id:'web-panel',title:'Web de presentación + Panel administrativo básico',price:105000,description:'Presentación y acceso privado para actualizar el contenido acordado.'},
+{id:'web-catalogo',title:'Web avanzada con catálogo y panel administrativo',price:140000,description:'Catálogo de productos o servicios y gestión de su contenido.'},
+{id:'web-tienda',title:'Web completa con catálogo y panel administrativo',price:195000,description:'Tu negocio online con catálogo, carrito y un panel para gestionar su contenido.'}
 ];
 const $=id=>document.getElementById(id),money=(n,code=orderCurrency())=>new Intl.NumberFormat('es-AR',{style:'currency',currency:code,currencyDisplay:'code',maximumFractionDigits:2,minimumFractionDigits:0}).format(n),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let selected=plans[0],config=null,checkout=null,controller=null,busy=false,project=null,activeProjectToken=null,selectedReference="";
-let pricingMismatch=true; // Block new ARS checkout until backend prices match displayed November 2026 prices.
+let pricingMismatch=true; // Mantiene bloqueado el cobro en ARS hasta consultar el catálogo vigente.
+window.CVStudioWebDemoContact = (productId, message) => {
+ const amount = pricingMismatch ? null : plans.find(plan => plan.id === productId)?.price;
+ const price = Number.isFinite(amount) && amount > 0
+  ? new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(amount)
+  : '';
+ const text = price ? `${message} Precio publicado: ${price} ARS.` : message;
+ return 'https://wa.me/5492964652318?text='+encodeURIComponent(text);
+};
 const internationalPrices={
  'web-basica':{USD:110,EUR:100},
  'web-panel':{USD:140,EUR:130},

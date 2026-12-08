@@ -42,7 +42,7 @@
   text-shadow: 0 0 14px rgb(86 135 248 / .22);
 }
 
-.commercial-home .navigation > a:not(.nav-demo)::after {
+.commercial-home .navigation > a::after {
   right: 12%;
   left: 12%;
   width: auto;
@@ -57,30 +57,6 @@
 
 .commercial-home .navigation > a:is(:hover, .is-active) {
   color: var(--commercial-ink);
-}
-
-.commercial-home .navigation > a.nav-demo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 9px 16px;
-  border: 1px solid var(--commercial-accent-line);
-  border-radius: 12px;
-  background: var(--commercial-accent-wash);
-  color: var(--commercial-link);
-  font-weight: 800;
-}
-
-.commercial-home .navigation > a.nav-demo:hover {
-  background: var(--commercial-blue-bright);
-  border-color: var(--commercial-accent);
-  color: var(--commercial-ink);
-}
-
-.commercial-home .navigation > a.nav-demo::after {
-  content: none;
 }
 
 .commercial-home .commercial-hero {
@@ -500,6 +476,7 @@
 
 @media (min-width: 901px) {
   .commercial-home .header .navigation {
+    justify-content: space-evenly !important;
     gap: clamp(6px, 1.15vw, 22px) !important;
   }
 
@@ -510,10 +487,6 @@
 
   .commercial-home .header .navigation > a::before {
     content: none !important;
-  }
-
-  .commercial-home .header .navigation > a.nav-demo {
-    padding-inline: 14px;
   }
 }
 
