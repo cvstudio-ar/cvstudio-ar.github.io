@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Desarrollo Web y Software a Medida en Argentina | CVStudio</title>
+<title>Desarrollo Web y Software a Medida en Argentina | CVStudio Argentina</title>
 <meta content="Desarrollo de webs, tiendas online y software a medida para negocios en Argentina. Pago único, hosting incluido y demo sin compromiso." name="description"/>
 <meta content="CVStudio Argentina" name="author"/>
 <meta content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" name="robots"/>
@@ -41,7 +41,7 @@
 <meta content="website" property="og:type"/>
 <meta content="CVStudio Argentina" property="og:site_name"/>
 <meta content="61591787648939" property="fb:pages"/>
-<meta content="Desarrollo Web y Software a Medida en Argentina | CVStudio" property="og:title"/>
+<meta content="Desarrollo Web y Software a Medida en Argentina | CVStudio Argentina" property="og:title"/>
 <meta content="Desarrollo de webs, tiendas online y software a medida para negocios en Argentina. Pago único, hosting incluido y demo sin compromiso." property="og:description"/>
 <meta content="https://cvstudio.com.ar/" property="og:url"/>
 <meta content="https://cvstudio.com.ar/assets/branding/desarrollo-web-social.jpg" property="og:image"/>
@@ -53,7 +53,7 @@
 <link href="https://cvstudio.com.ar/assets/branding/desarrollo-web-social.jpg" rel="image_src"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="https://cvstudio.com.ar/" name="twitter:url"/>
-<meta content="Desarrollo Web y Software a Medida en Argentina | CVStudio" name="twitter:title"/>
+<meta content="Desarrollo Web y Software a Medida en Argentina | CVStudio Argentina" name="twitter:title"/>
 <meta content="Desarrollo de webs, tiendas online y software a medida para negocios en Argentina. Pago único, hosting incluido y demo sin compromiso." name="twitter:description"/>
 <meta content="https://cvstudio.com.ar/assets/branding/desarrollo-web-social.jpg" name="twitter:image"/>
 <meta content="CVStudio Argentina · Desarrollo web y software a medida para tu negocio" name="twitter:image:alt"/>
@@ -77,6 +77,8 @@
 <link rel="stylesheet" href="/css/adaptive-layout.css">
 <link rel="stylesheet" href="/css/service-cards.css">
 <link rel="stylesheet" href="/css/home-commercial.css?v=azul-grafito">
+<link rel="stylesheet" href="/css/brand-identity.css?v=20261208">
+<script src="/js/brand-identity.js?v=20261208" defer></script>
 </head>
 <body class="commercial-home">
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
@@ -87,9 +89,9 @@
 </div>
 <header class="header" id="header">
 <div class="header-container">
-<button aria-haspopup="dialog" aria-controls="cvstudio-access-dialog" aria-label="Acceder a CVStudio" class="logo logo-access" id="cvstudioAccessOpen" type="button">
+<button aria-haspopup="dialog" aria-controls="cvstudio-access-dialog" aria-label="Acceder a CVStudio Argentina" class="logo logo-access" data-brand-access id="cvstudioAccessOpen" type="button">
 <span class="logo-symbol">CV</span>
-<span class="logo-name">Studio</span>
+<span class="logo-name">Studio<span class="brand-country">Argentina<sup class="brand-registration" data-brand-registered hidden>®</sup></span></span>
 </button>
 <button aria-controls="main-navigation" aria-expanded="false" aria-label="Abrir menú" class="menu-button" type="button">
 <span></span>
@@ -113,7 +115,7 @@
 <section class="hero commercial-hero" id="inicio">
   <div class="hero-container">
     <div class="hero-content">
-      <p class="commercial-eyebrow">Desarrollo web · Software · Soluciones digitales</p>
+      <p class="commercial-eyebrow"><span class="hero-brand" data-brand-name>CVStudio Argentina</span> <span aria-hidden="true">·</span> Desarrollo web · Software · Soluciones digitales</p>
       <h1>Tu negocio merece <span>una web a su altura.</span></h1>
       <p class="hero-description">Diseñamos y desarrollamos páginas web, tiendas online, plataformas digitales y sistemas personalizados que se adaptan a las necesidades de tu negocio.</p>
       <p class="commercial-offer">Pago único <span aria-hidden="true">·</span> Sin cuotas mensuales</p>
@@ -150,7 +152,7 @@
 <section class="commercial-section commercial-proposal" id="sobre-cvstudio" aria-labelledby="propuesta-title">
   <div class="section-container commercial-proposal-inner">
     <div>
-      <p class="commercial-eyebrow">Tu desarrollo con CVStudio</p>
+      <p class="commercial-eyebrow">Tu desarrollo con <span data-brand-name>CVStudio Argentina</span></p>
       <h2 id="propuesta-title">Pagás una vez <span>por tu desarrollo.</span></h2>
       <p>Sin cuotas mensuales a CVStudio. Incluimos el hosting y coordinamos con vos el alcance, el presupuesto y el plazo. Si usás un dominio propio, tiene renovación anual.</p>
     </div>
@@ -471,7 +473,7 @@
 <div class="footer-brand">
 <a class="footer-logo" href="#inicio">
 <span class="logo-symbol">CV</span>
-<span class="logo-name">Studio</span>
+<span class="logo-name">Studio<span class="brand-country">Argentina<sup class="brand-registration" data-brand-registered hidden>®</sup></span></span>
 </a>
 <p>Desarrollo web y software a medida para empresas y emprendimientos. Atención personalizada desde Argentina.</p>
 </div>
@@ -521,8 +523,21 @@
 </a>
 </div>
 </div>
+<details class="brand-disclosure" id="marca">
+  <summary>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.1 2.6 7.3 7.5 9.5 4.9-2.2 7.5-5.4 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+    <span data-brand-name>CVStudio Argentina</span>
+    <span class="brand-disclosure-summary-state" data-brand-label="registeredLabel" data-brand-registered hidden></span>
+    <span class="brand-disclosure-arrow" aria-hidden="true"></span>
+  </summary>
+  <div class="brand-disclosure-body">
+    <p><span data-brand-label="officeLabel">Instituto Nacional de la Propiedad Industrial — INPI.</span> <span data-brand-label="classLabel">Clase 42 — Desarrollo web, software y soluciones tecnológicas.</span></p>
+    <p><a data-brand-link="lookup" href="https://portaltramites.inpi.gob.ar/MarcasConsultas/Busqueda" rel="noopener noreferrer" target="_blank">Consultar el acta N.º <span data-brand-label="act">4841169</span> en el INPI <span aria-hidden="true">↗</span></a>. Ingresá ese número en el buscador oficial.</p>
+    <p>CVStudio Argentina identifica al estudio. Los derechos sobre los desarrollos, contenidos y marcas de cada cliente se rigen por su titularidad y por los acuerdos de cada proyecto.</p>
+  </div>
+</details>
 <div class="footer-bottom">
-<span>© 2026 CVStudio. Todos los derechos reservados.</span>
+<span>© 2026 <span data-brand-name>CVStudio Argentina</span>. Derechos reservados sobre el contenido propio.</span>
 <span>Diseñado con dedicación en Argentina.</span>
 </div>
 </footer>
@@ -541,7 +556,7 @@
 <div class="siac-brand">
 <span aria-hidden="true" class="siac-brand-mark">CV</span>
 <div>
-<strong id="siac-title">Asistente Virtual de CVStudio</strong>
+<strong id="siac-title">Asistente virtual de <span data-brand-name>CVStudio Argentina</span></strong>
 <span>Desarrollo web, software y servicios profesionales</span>
 </div>
 </div>
@@ -569,7 +584,7 @@
 <span class="whatsapp-symbol"><img src="assets/icons/social-official/whatsapp.svg?v=1.4.9" alt=""></span>
 <span class="whatsapp-text">WhatsApp</span>
 </a>
-<script defer="" src="js/app.js?v=20261208-comercial"></script>
+<script defer="" src="js/app.js?v=20261208-identidad"></script>
 <script defer="" src="js/mobile-stability.js?v=4.5.0"></script>
 <script defer="" src="js/siac-loader.js?v=20261208-comercial"></script>
 <div aria-hidden="true" class="scroll-progress"><span></span></div>
@@ -597,8 +612,8 @@
   <div class="cv-access-backdrop" data-access-close></div>
   <section class="cv-access-panel" role="dialog" aria-modal="true" aria-labelledby="cvAccessTitle">
     <button class="cv-access-close" type="button" data-access-close aria-label="Cerrar">×</button>
-    <div class="cv-access-brand"><span>CV</span><strong>CVStudio</strong></div>
-    <h2 id="cvAccessTitle">Acceso a CVStudio</h2>
+    <div class="cv-access-brand"><span>CV</span><strong data-brand-name>CVStudio Argentina</strong></div>
+    <h2 id="cvAccessTitle">Acceso a <span data-brand-name>CVStudio Argentina</span></h2>
     <p>Seleccioná el espacio al que querés ingresar.</p>
     <div class="cv-access-options">
       <button class="cv-access-option" id="collaboratorAccess" type="button"><b>Colaborador</b><span>Ingresá al Centro de Operaciones con tu usuario corporativo.</span></button>

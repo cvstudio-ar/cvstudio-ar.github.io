@@ -60,8 +60,8 @@
     clarify_objective: ({name}) => `Hola ${name},\n\nNecesitamos confirmar tu objetivo principal: ¿a qué puesto, profesión, sector o tipo de empresa querés postularte? También podés indicarnos disponibilidad horaria o geográfica.`,
     brand_material: ({name}) => `Hola ${name},\n\nPara avanzar con el diseño necesitamos el material disponible de tu marca: logo anterior, colores, redes sociales, fotografías, referencias y ejemplos de estilo.`,
     schedule: ({name}) => `Hola ${name},\n\nQueremos coordinar una breve comunicación para revisar algunos detalles. Indicános qué día y horario te resulta conveniente.`,
-    budget: ({name,service}) => `Hola ${name},\n\nAnalizamos tu solicitud de ${service || 'servicio'} y estamos preparando el presupuesto. En breve te enviaremos alcance, plazo y valor.\n\nGracias por elegir CVStudio Argentina.`,
-    delivery: ({name}) => `Hola ${name},\n\nTu trabajo está listo para revisión. Te enviamos el material correspondiente y quedamos atentos a cualquier ajuste final.\n\nGracias por confiar en CVStudio Argentina.`
+    budget: ({name,service}) => `Hola ${name},\n\nAnalizamos tu solicitud de ${service || 'servicio'} y estamos preparando el presupuesto. En breve te enviaremos alcance, plazo y valor.\n\nGracias por elegir ${window.CVStudioBrand?.displayName || 'CVStudio Argentina'}.`,
+    delivery: ({name}) => `Hola ${name},\n\nTu trabajo está listo para revisión. Te enviamos el material correspondiente y quedamos atentos a cualquier ajuste final.\n\nGracias por confiar en ${window.CVStudioBrand?.displayName || 'CVStudio Argentina'}.`
   };
 
   function showLogin(message=''){ loginPanel.hidden=false; dashboard.hidden=true; logout.hidden=true; loginMessage.textContent=message; }
@@ -200,7 +200,7 @@
   async function openConversation(row){
     if(!row)return; currentRow=row; await markIncomingRead(row);
     conversationRequestId.value=row.id; conversationTemplate.value='custom'; selectedFiles=[]; renderSelectedFiles();
-    conversationSubject.value=`Información sobre tu solicitud ${row.codigo} | CVStudio`;
+    conversationSubject.value=`Información sobre tu solicitud ${row.codigo} | ${window.CVStudioBrand?.displayName || 'CVStudio Argentina'}`;
     conversationMessage.value=''; conversationSendStatus.textContent='';
     conversationReminder.value=getReminder(row.id);
     drawer.hidden=false; document.body.classList.add('siac-dialog-open'); renderConversation();

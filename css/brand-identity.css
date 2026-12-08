@@ -1,0 +1,142 @@
+.brand-registration {
+  display: inline-block;
+  margin-inline-start: .12em;
+  color: inherit;
+  font-size: .58em;
+  font-weight: 650;
+  line-height: 0;
+  vertical-align: super;
+}
+
+.brand-registration[hidden] {
+  display: none;
+}
+
+.commercial-home .brand-country {
+  margin-inline-start: .28em;
+  color: var(--commercial-muted);
+  font-size: .8em;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.commercial-home .commercial-hero .hero-brand {
+  color: inherit;
+}
+
+.commercial-home .hero-brand .brand-registration {
+  color: var(--commercial-link);
+}
+
+.commercial-home .siac-brand strong [data-brand-name] {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.commercial-home .brand-disclosure {
+  width: min(calc(100% - 28px), var(--container));
+  margin: 20px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid rgb(118 157 255 / .18);
+  color: var(--commercial-muted);
+  font-size: .8rem;
+  line-height: 1.55;
+}
+
+.commercial-home .brand-disclosure summary {
+  display: flex;
+  width: fit-content;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  padding-block: 3px;
+  color: var(--commercial-link);
+  font-weight: 750;
+  list-style: none;
+  cursor: pointer;
+}
+
+.commercial-home .brand-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.commercial-home .brand-disclosure summary:focus-visible {
+  outline: 2px solid var(--commercial-accent);
+  outline-offset: 4px;
+}
+
+.commercial-home .brand-disclosure svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.commercial-home .brand-disclosure-summary-state {
+  color: var(--commercial-muted);
+  font-weight: 500;
+}
+
+.commercial-home .brand-disclosure-arrow {
+  width: 7px;
+  height: 7px;
+  margin-inline-start: 2px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.commercial-home .brand-disclosure[open] .brand-disclosure-arrow {
+  transform: translateY(1px) rotate(225deg);
+}
+
+.commercial-home .brand-disclosure-body {
+  max-width: 76ch;
+  margin: 9px 0 2px;
+}
+
+.commercial-home .brand-disclosure-body > p + p {
+  margin-top: 6px;
+}
+
+.commercial-home .brand-disclosure-body a {
+  color: var(--commercial-link);
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+
+.brand-development-credit {
+  color: inherit;
+  font-size: .86em;
+}
+
+.brand-development-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+
+.commercial-home .cv-digital-signature {
+  font-size: clamp(6rem, 13vw, 15rem);
+}
+
+.institutional-brand-sidebar .brand-name {
+  display: block;
+  max-width: 12ch;
+  font-size: clamp(.91rem, 1.15vw, 1.04rem);
+  line-height: 1.14;
+}
+
+@media (max-width: 1100px) and (min-width: 901px) {
+  .commercial-home .header-container .brand-country {
+    display: block;
+    margin: 0 0 0 .32em;
+    font-size: .68em;
+  }
+}

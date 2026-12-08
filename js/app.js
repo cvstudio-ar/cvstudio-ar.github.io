@@ -310,7 +310,8 @@
 
     const signature = document.createElement("span");
     signature.className = "cv-digital-signature";
-    signature.textContent = "CVStudio";
+    if (window.CVStudioBrand) window.CVStudioBrand.renderName(signature);
+    else signature.textContent = "CVStudio Argentina";
     layer.appendChild(signature);
 
     activeBrands.forEach(([file, name, depth], index) => {

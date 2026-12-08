@@ -87,6 +87,9 @@ jobs:
             --exclude '*.zip' \
             ./ _site/
 
+      - name: Apply institutional identity to SEO metadata
+        run: node scripts/apply-brand-identity.cjs _site
+
       - name: Verify private sources stay unpublished
         shell: bash
         run: |
