@@ -310,7 +310,18 @@ document.getElementById('quickActions').onclick=()=>{if(!window.CVStudioAccess?.
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('globalSearch').focus()}if(e.key==='Escape')closeModal()});
 
 renderers['asistente-ia']=()=>window.CVStudioCVAI?.render?.() || '<section class="panel"><h2>Asistente CV</h2><p>Recargá para abrir el módulo.</p></section>';
-document.addEventListener('cvstudio:access-ready',()=>{const quick=document.getElementById('quickActions');if(quick)quick.hidden=!window.CVStudioAccess.owner;nav();if(!window.CVStudioAccess.canModule(currentModule))currentModule=window.CVStudioAccess.canModule('inicio')?'inicio':(modules.find(([id])=>window.CVStudioAccess.canModule(id))?.[0]||'inicio');openModule(currentModule);});
+document.addEventListener('cvstudio:access-ready',()=>{
+  const quick=document.getElementById('quickActions');
+  const requested=location.hash.slice(1);
+  if(quick)quick.hidden=!window.CVStudioAccess.owner;
+  if(modules.some(([id])=>id===requested)&&window.CVStudioAccess.canModule(requested))currentModule=requested;
+  if(!window.CVStudioAccess.canModule(currentModule))currentModule=modules.find(([id])=>window.CVStudioAccess.canModule(id))?.[0]||'inicio';
+  openModule(currentModule);
+});
+window.addEventListener('hashchange',()=>{
+  const requested=location.hash.slice(1);
+  if(window.CVStudioAccess.ready&&modules.some(([id])=>id===requested))openModule(requested);
+});
 nav();openModule(location.hash.slice(1)&&modules.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'inicio');
 
 window.openModal=openModal;window.closeModal=closeModal;window.openModule=openModule;window.toast=toast;

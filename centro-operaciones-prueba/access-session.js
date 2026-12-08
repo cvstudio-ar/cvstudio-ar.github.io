@@ -4,8 +4,29 @@ const INACTIVITY_MS=10*60*1000;
 const WARNING_MS=60*1000;
 const TABLE='cvstudio_ops_stage_collaborators';
 const WORKSPACE='centro-operaciones-prueba';
-let session=null, lastActivity=Date.now(), warningTimer=null, logoutTimer=null, presenceTimer=null, away=false;
+const OWNER_EMAIL='pablexe@cvstudio.com.ar';
+let session=null, lastActivity=Date.now(), warningTimer=null, logoutTimer=null, presenceTimer=null, away=false, signingOut=false;
 const db=()=>window.cvstudioSupabase;
+const emailOf=user=>String(user?.email||'').trim().toLowerCase();
+
+function accessStatus(text,{stopped=false,retry=false}={}){
+  document.getElementById('opsAccessMessage').textContent=text;
+  document.getElementById('opsAccessActions').hidden=!stopped;
+  document.getElementById('opsAccessRetry').hidden=!retry;
+  if(stopped){
+    document.body.classList.replace('auth-pending','auth-denied');
+    document.body.classList.add('auth-denied');
+    document.querySelector('[data-ops-access]').hidden=false;
+  }
+}
+
+function withinTime(request){
+  let timer;
+  const deadline=new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(new Error('La verificación no respondió a tiempo. Revisá tu conexión y reintentá.')),15000);
+  });
+  return Promise.race([request,deadline]).finally(()=>clearTimeout(timer));
+}
 
 function modal(html,locked=false){
   const host=document.getElementById('appModal'),content=document.getElementById('modalContent');
@@ -16,16 +37,16 @@ function modal(html,locked=false){
 function closeModal(){const host=document.getElementById('appModal');if(host&&host.dataset.locked!=='true')host.hidden=true;}
 async function ownCollaborator(){
   if(!session?.user)return null;
-  const {data,error}=await db().from(TABLE).select('id,payload').eq('workspace_id',WORKSPACE);
-  if(error)return null;
-  const email=(session.user.email||'').toLowerCase();
-  return (data||[]).find(r=>r.payload?.authUserId===session.user.id||String(r.payload?.email||'').toLowerCase()===email)||null;
+  const {data,error}=await withinTime(db().from(TABLE).select('id,payload').eq('workspace_id',WORKSPACE));
+  if(error)throw new Error('No se pudo verificar el perfil y los permisos. Reintentá en unos instantes.');
+  const rows=data||[];
+  return rows.find(row=>row.payload?.authUserId===session.user.id) ||
+    rows.find(row=>!row.payload?.authUserId&&emailOf(row.payload)===emailOf(session.user)) || null;
 }
 async function updatePresence(status){
   // Sólo Dirección modifica fichas del personal. La presencia del colaborador
   // no puede reescribir su propio rol ni permisos desde el navegador.
-  const ownerEmail=String(session?.user?.email||'').toLowerCase()==='pablexe@cvstudio.com.ar';
-  if(!ownerEmail)return;
+  if(emailOf(session?.user)!==OWNER_EMAIL)return;
   const row=await ownCollaborator(); if(!row)return;
   // Si Auth confirma que la contraseña ya fue cambiada, jamás reinstaurar el aviso
   // desde datos atrasados del perfil al registrar presencia.
@@ -34,11 +55,23 @@ async function updatePresence(status){
   await db().from(TABLE).update({payload:row.payload,updated_at:new Date().toISOString()}).eq('workspace_id',WORKSPACE).eq('id',row.id);
 }
 async function logout(reason='manual'){
+  if(signingOut)return;
+  signingOut=true;
   clearTimeout(warningTimer);clearTimeout(logoutTimer);clearInterval(presenceTimer);
-  try{await updatePresence('offline');}catch{}
-  await db().auth.signOut();
-  sessionStorage.setItem('cvstudio_logout_reason',reason);
-  location.href='/?access=collaborator';
+  updatePresence('offline').catch(()=>{});
+  try{
+    const {error}=await withinTime(db().auth.signOut());
+    if(error)throw error;
+    session=null;
+    location.replace('/?access=collaborator&status='+(reason==='inactive'?'inactive':'signed_out'));
+  }catch{
+    accessStatus('No se pudo confirmar el cierre de sesión. Reintentá antes de continuar.',{stopped:true});
+    const retry=document.getElementById('opsAccessRetry');
+    retry.hidden=false;
+    retry.onclick=()=>logout(reason);
+    document.getElementById('appModal').hidden=true;
+    signingOut=false;
+  }
 }
 function showExpiryWarning(){
   away=true; updatePresence('away').catch(()=>{});
@@ -71,9 +104,9 @@ async function forcePasswordChange(){
     const verified=await db().auth.getUser();
     session=(await db().auth.getSession()).data.session;
     if(session?.user)session.user={...session.user,...(verified.data?.user||data.user||{}),user_metadata:{...(session.user.user_metadata||{}),must_change_password:false}};
-    const row=await ownCollaborator();
+    const row=await ownCollaborator().catch(()=>null);
     if(row){
-      if(String(session?.user?.email||'').toLowerCase()==='pablexe@cvstudio.com.ar'){
+      if(emailOf(session?.user)===OWNER_EMAIL){
         row.payload={...row.payload,mustChangePassword:false,authStatus:'Activo'};
         const saved=await db().from(TABLE).update({payload:row.payload,updated_at:new Date().toISOString()}).eq('workspace_id',WORKSPACE).eq('id',row.id);
         if(saved.error)console.warn('[CVStudio] Perfil pendiente de sincronizar',saved.error.message);
@@ -84,32 +117,42 @@ async function forcePasswordChange(){
   };
 }
 async function bootstrapSession(){
-  const client=db();if(!client)return;
-  session=(await client.auth.getSession()).data.session;
-  if(!session?.user){location.href='/?access=collaborator';return;}
-  const profile=document.getElementById('profileMenu');
-  // getSession puede conservar el metadata antiguo en el navegador.
-  // getUser consulta el servidor de Auth y evita volver a pedir contraseñas ya cambiadas.
-  const verified=await client.auth.getUser();
-  if(verified.data?.user)session.user=verified.data.user;
-  const row=await ownCollaborator(); const collab=row?.payload;
-  const blocked=collab&&(['suspendido','archivado','inactivo'].includes(String(collab.status||'').toLowerCase())||['suspendido','archivado','inactivo'].includes(String(collab.authStatus||'').toLowerCase()));
-  const email=session.user.email||'colaborador@cvstudio.com.ar'; const name=collab?.name||session.user.user_metadata?.full_name||email.split('@')[0];
-  const normalizedEmail=String(email).toLowerCase();
-  const ownerEmails=['pablexe@cvstudio.com.ar'];
-  const rawRole=collab?.role||session.user.user_metadata?.role||'Aprendiz';
-  const roleMap={'Administrador':'Director','Coordinador':'Líder','Producción':'Operario','Diseñador':'Operario','Redactor':'Operario','Corrector':'Operario','Editor LinkedIn':'Operario','Portfolio':'Operario','Marketing':'Operario','Atención al cliente':'Operario'};
-  // Salvaguarda del propietario: evita que una ficha heredada vuelva a degradar al Director.
-  const accessLevel=ownerEmails.includes(normalizedEmail)?'Director':(roleMap[rawRole]||rawRole);
-  if((!collab&&!ownerEmails.includes(normalizedEmail))||blocked){
-    await client.auth.signOut();
-    sessionStorage.setItem('cvstudio_logout_reason','profile_missing');
-    location.href='/?access=collaborator&error=profile_missing';
+  const client=db();
+  if(!client)throw new Error('No se pudo cargar la conexión segura del Centro.');
+  if(!window.CVStudioAccess)throw new Error('El Centro no terminó de cargar. Reintentá.');
+  accessStatus('Recuperando la sesión guardada…');
+  const stored=await withinTime(client.auth.getSession());
+  if(stored.error&&!isExpired(stored.error))throw new Error('No se pudo recuperar la sesión del servicio de acceso.');
+  if(!stored.data?.session?.user||stored.error){
+    accessStatus('No hay una sesión activa. Si ya habías ingresado, la sesión pudo haber vencido.',{stopped:true});
     return;
   }
-  window.CVStudioAccess?.set(accessLevel,collab,ownerEmails.includes(normalizedEmail));
+  accessStatus('Verificando la sesión con el servicio de acceso…');
+  const verified=await withinTime(client.auth.getUser());
+  if(isExpired(verified.error)){
+    accessStatus('La sesión venció o se cerró. Volvé a ingresar.',{stopped:true});
+    return;
+  }
+  if(verified.error||!verified.data?.user)throw new Error('El servicio de acceso no pudo confirmar la sesión.');
+  if(verified.data.user.id!==stored.data.session.user.id)throw new Error('La cuenta activa cambió durante el acceso. Volvé a cargar el Centro.');
+  session={...stored.data.session,user:verified.data.user};
+  accessStatus('Validando el perfil y los permisos…');
+  const row=await ownCollaborator(); const collab=row?.payload;
+  const blocked=collab&&(['suspendido','archivado','inactivo'].includes(String(collab.status||'').toLowerCase())||['suspendido','archivado','inactivo'].includes(String(collab.authStatus||'').toLowerCase()));
+  const isOwner=emailOf(session.user)===OWNER_EMAIL;
+  const name=collab?.name||session.user.user_metadata?.full_name||emailOf(session.user).split('@')[0]||'Colaborador';
+  const rawRole=collab?.role||'Aprendiz';
+  const roleMap={'Administrador':'Director','Coordinador':'Líder','Producción':'Operario','Diseñador':'Operario','Redactor':'Operario','Corrector':'Operario','Editor LinkedIn':'Operario','Portfolio':'Operario','Marketing':'Operario','Atención al cliente':'Operario'};
+  const accessLevel=isOwner?'Director':(roleMap[rawRole]||rawRole);
+  if((!collab&&!isOwner)||blocked){
+    accessStatus(blocked?'El perfil de esta cuenta está inactivo.':'La cuenta no tiene un perfil habilitado para el Centro de Operaciones.',{stopped:true});
+    return;
+  }
+  window.CVStudioAccess.set(accessLevel,collab,isOwner);
+  const profile=document.getElementById('profileMenu');
   if(profile){profile.querySelector('strong').textContent=name;profile.querySelector('.avatar').textContent=name.charAt(0).toUpperCase();profile.querySelector('small').textContent=accessLevel==='Director'?'Administrador':accessLevel;profile.onclick=()=>{if(confirm('¿Cerrar sesión del Centro de Operaciones?'))logout('manual');};}
-  await updatePresence('online').catch(()=>{});
+  updatePresence('online').catch(()=>{});
+  lastActivity=Date.now();
   ['pointerdown','keydown','touchstart','scroll'].forEach(type=>window.addEventListener(type,()=>registerActivity(),{passive:true,capture:true}));
   armTimers(); presenceTimer=setInterval(()=>updatePresence(away?'away':'online').catch(()=>{}),60000);
   // Solo solicitar cambio de contraseña si NO hay confirmación explícita de que se
@@ -118,11 +161,27 @@ async function bootstrapSession(){
   const profileFlag=collab?.mustChangePassword;
   const passwordComplete=authFlag===false||profileFlag===false;
   if(!passwordComplete&&(authFlag===true||profileFlag===true))await forcePasswordChange();
+  document.querySelector('[data-ops-access]').hidden=true;
   document.body.classList.remove('auth-pending');
+  client.auth.onAuthStateChange(event=>{
+    if(event==='SIGNED_OUT'&&!signingOut){
+      session=null;
+      clearTimeout(warningTimer);clearTimeout(logoutTimer);clearInterval(presenceTimer);
+      document.getElementById('appModal').hidden=true;
+      accessStatus('La sesión se cerró. Volvé a ingresar.',{stopped:true});
+    }
+  });
 }
-window.CVStudioAuthReady=bootstrapSession().catch(error=>{
-  console.error('[CVStudio Auth]',error);
-  location.href='/?access=collaborator&error=session';
+function isExpired(error){
+  return Boolean(error&&(error.name==='AuthSessionMissingError'||error.status===401||
+    ['session_not_found','session_expired','refresh_token_not_found','refresh_token_already_used','bad_jwt'].includes(error.code)));
+}
+const ready=window.CVStudioAccess||document.readyState==='complete'
+  ? Promise.resolve()
+  : new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+window.CVStudioAuthReady=ready.then(bootstrapSession).catch(error=>{
+  accessStatus(error.message||'No se pudo completar el acceso al Centro.',{stopped:true,retry:true});
+  document.getElementById('opsAccessRetry').onclick=()=>location.reload();
 });
 window.addEventListener('pagehide',()=>{updatePresence('offline').catch(()=>{});});
 })();

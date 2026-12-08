@@ -49,7 +49,21 @@
 <link rel="stylesheet" href="./cv-ai.css?build=20261122-siwc-prep-v1">
 </head>
 <body class="auth-pending">
-  <style>body.auth-pending .app-shell{visibility:hidden}body.auth-pending{background:#07111f}</style>
+  <style>
+    body.auth-pending,body.auth-denied{background:#07111f}
+    .auth-pending .app-shell,.auth-denied .app-shell,[data-ops-access][hidden]{display:none}
+    [data-ops-access]{max-width:36rem;margin:12vh auto 0;padding:1.5rem;width:calc(100% - 2rem);color:#e9effa}
+    [data-ops-access] a{display:inline-block;margin:.75rem .5rem 0 0}
+  </style>
+  <section data-ops-access class="panel" aria-labelledby="opsAccessTitle">
+    <h1 id="opsAccessTitle">Centro de Operaciones</h1>
+    <p id="opsAccessMessage" role="status">Cargando la sesión segura…</p>
+    <div id="opsAccessActions" hidden>
+      <a class="button primary" href="/?access=collaborator">Ir al formulario de acceso</a>
+      <button class="button secondary" type="button" id="opsAccessRetry" hidden>Reintentar</button>
+    </div>
+    <noscript>Activá JavaScript para verificar tu sesión e ingresar al Centro.</noscript>
+  </section>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="brand institutional-brand-sidebar"><img class="brand-mark brand-mark-image" src="../assets/brand/cvstudio-isotipo-oficial.webp" alt=""><span class="brand-copy"><span class="brand-name" data-brand-name>CVStudio Argentina</span><small>Centro de Operaciones</small></span></div>
@@ -94,14 +108,14 @@
   <script src="./version-check.js?build=20261123-administracion-financiera-v200" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" defer></script>
   <script src="../js/supabase-config.js?v=2.9.1" defer></script>
-  <script src="./access-session.js?build=20261123-administracion-financiera-v200" defer></script>
+  <script src="./access-session.js?build=20261208-acceso" defer></script>
   <script src="./sync-health.js?build=20261121-capacitaciones-v192" defer></script>
   <script src="./supabase-operational.js?build=20261123-administracion-financiera-v200" defer></script>
   <script src="./settings.js?build=20261121-capacitaciones-v192" defer></script>
   <script src="./collaborators.js?build=20261121-capacitaciones-v192" defer></script>
   <script src="./evaluations.js?build=20261208-identidad" defer></script>
   <script src="./cv-ai.js?build=20261122-siwc-prep-v1" defer></script>
-  <script src="./app.js?build=20261123-administracion-financiera-v200" defer></script>
+  <script src="./app.js?build=20261208-acceso" defer></script>
   <script src="./marketing-insights.js?v=20261116" defer></script>
   <script src="./canva-library.js?build=20261122-canva-direct-v2" defer></script>
   <script src="./operational.js?build=20261208-catalogo" defer></script>
