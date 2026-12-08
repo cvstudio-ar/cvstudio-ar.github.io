@@ -40,21 +40,19 @@
 
 .commercial-home .commercial-hero {
   min-height: 0 !important;
-  padding: clamp(126px, 11vw, 168px) 0 clamp(42px, 6vw, 82px) !important;
+  padding: clamp(142px, 12.5vw, 190px) 0 clamp(62px, 7vw, 100px) !important;
   overflow: clip;
 }
 
 .commercial-home .commercial-hero .hero-container {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) minmax(0, .94fr) !important;
-  align-items: center;
-  gap: clamp(28px, 3.8vw, 64px) !important;
+  display: block !important;
   transform: none !important;
 }
 
 .commercial-home .commercial-hero .hero-content {
-  margin: 0 !important;
-  text-align: left;
+  width: min(100%, 960px) !important;
+  margin: 0 auto !important;
+  text-align: center;
 }
 
 .commercial-home .commercial-eyebrow {
@@ -78,11 +76,20 @@
   content: "";
 }
 
+.commercial-home .commercial-hero .commercial-eyebrow {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.commercial-hero .commercial-eyebrow::before {
+  content: none;
+}
+
 .commercial-home .commercial-hero h1 {
   margin: 0;
-  font-size: clamp(2.85rem, 4.65vw, 5rem) !important;
+  font-size: clamp(3.3rem, 5.75vw, 5.75rem) !important;
   font-weight: 850;
-  line-height: .99;
+  line-height: 1.01;
   letter-spacing: -.06em;
 }
 
@@ -95,20 +102,17 @@
 }
 
 .commercial-home .commercial-hero .hero-description {
-  max-width: 52ch;
-  margin: 23px 0 0;
+  max-width: min(58ch, 100%) !important;
+  margin: 22px auto 0;
   color: var(--commercial-muted);
   font-size: clamp(1rem, 1.45vw, 1.16rem);
   line-height: 1.65;
+  text-wrap: balance;
 }
 
 .commercial-offer {
   width: fit-content;
-  margin: 22px 0 0;
-  padding: 8px 12px;
-  border: 1px solid rgb(247 207 114 / .32);
-  border-radius: 8px;
-  background: rgb(247 207 114 / .09);
+  margin: 23px auto 0;
   color: #ffe3a1;
   font-size: clamp(.65rem, 1vw, .78rem);
   font-weight: 850;
@@ -123,15 +127,15 @@
 
 .commercial-home .commercial-hero .hero-actions {
   flex-flow: row wrap;
-  justify-content: flex-start;
-  gap: 11px;
+  justify-content: center;
+  gap: 12px;
   margin: 24px 0 0;
 }
 
 .commercial-home .commercial-hero .hero-actions .button {
   width: auto !important;
   min-height: 48px;
-  padding: 10px 15px;
+  padding: 10px 19px;
   font-size: .83rem;
   text-align: center;
 }
@@ -143,75 +147,6 @@
   background: linear-gradient(135deg, #ffe5a1, #eebb5f);
   color: #142034;
 }
-
-.commercial-hero-visual {
-  position: relative;
-  min-width: 0;
-  padding: 0 12px 22px 0;
-  isolation: isolate;
-}
-
-.commercial-preview {
-  overflow: hidden;
-  border: 1px solid rgb(126 183 255 / .42);
-  border-radius: clamp(15px, 2vw, 26px);
-  background: linear-gradient(145deg, rgb(23 53 97 / .82), #0a1426 72%);
-  box-shadow: 0 28px 66px rgb(1 7 19 / .50), 0 0 42px rgb(54 127 229 / .13);
-}
-
-.commercial-preview-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 15px;
-  border-bottom: 1px solid var(--commercial-line);
-  color: #c1d7f3;
-}
-
-.commercial-preview-bar span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #7092be;
-}
-
-.commercial-preview-bar span:first-child {
-  background: #efc46f;
-}
-
-.commercial-preview-bar b {
-  margin-inline-start: auto;
-  font: 600 .67rem/1.2 ui-monospace, Consolas, monospace;
-}
-
-.commercial-preview img {
-  display: block;
-  width: 100%;
-  height: auto;
-  padding: clamp(8px, 1.55vw, 25px);
-}
-
-.commercial-code {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  padding: 9px 14px 11px;
-  border: 1px solid rgb(126 183 255 / .43);
-  border-radius: 12px;
-  background: #0a182c;
-  box-shadow: 0 12px 30px rgb(0 6 16 / .5);
-  color: #c4d9f4;
-  font: .67rem/1.43 ui-monospace, Consolas, monospace;
-}
-
-.commercial-code span {
-  display: block;
-  margin-bottom: 5px;
-  color: #9ac1f8;
-}
-
-.commercial-code b { color: #c8a5ff; }
-.commercial-code em { color: #f7cf72; font-style: normal; }
 
 .commercial-home .commercial-trust .conversion-trust-inner {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -421,15 +356,11 @@
 
 @media (max-width: 900px) {
   .commercial-home .commercial-hero {
-    padding: 111px 0 34px !important;
-  }
-
-  .commercial-home .commercial-hero .hero-container {
-    gap: 22px !important;
+    padding: clamp(112px, 16vw, 143px) 0 clamp(46px, 8vw, 72px) !important;
   }
 
   .commercial-home .commercial-hero h1 {
-    font-size: clamp(2.35rem, 6vw, 4.4rem) !important;
+    font-size: clamp(2.13rem, 8vw, 4.3rem) !important;
   }
 
   .commercial-home .navigation > a:is(:hover, .is-active) {
@@ -438,26 +369,25 @@
 }
 
 @media (max-width: 680px) {
-  .commercial-home .commercial-hero .hero-container,
   .commercial-proposal-inner {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
-  .commercial-home .commercial-hero h1 {
-    text-wrap: initial;
+  .commercial-home .commercial-hero .commercial-eyebrow {
+    margin-bottom: 16px;
   }
 
   .commercial-home .commercial-hero .hero-description {
     margin-top: 15px;
   }
 
-  .commercial-hero-visual {
-    padding: 0 6px 13px 0;
+  .commercial-home .commercial-hero .hero-actions {
+    max-width: 380px;
+    margin-inline: auto;
   }
 
-  .commercial-code {
-    padding: 6px 9px;
-    font-size: .57rem;
+  .commercial-home .commercial-hero .hero-actions .button {
+    width: 100% !important;
   }
 
   .commercial-home .commercial-trust .conversion-trust-inner {
@@ -509,16 +439,5 @@
 
   .commercial-home .footer {
     padding-bottom: calc(70px + env(safe-area-inset-bottom)) !important;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .commercial-code {
-    animation: commercial-code-entry .6s ease-out both;
-  }
-
-  @keyframes commercial-code-entry {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
   }
 }
