@@ -26,6 +26,7 @@ const ICONS={
  refresh:'M20 11a8 8 0 1 0 2 5 M20 4v7h-7',
  gift:'M20 12v10H4V12 M2 7h20v5H2z M12 7v15 M12 7H7.5A2.5 2.5 0 1 1 10 4.5z M12 7h4.5A2.5 2.5 0 1 0 14 4.5z',
  shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+ 'shield-lock':'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 11h6v5H9z M10 11V9a2 2 0 0 1 4 0v2',
  database:'M20 5c0 1.66-3.58 3-8 3S4 6.66 4 5s3.58-3 8-3 8 1.34 8 3z M4 5v7c0 1.66 3.58 3 8 3s8-1.34 8-3V5 M4 12v7c0 1.66 3.58 3 8 3s8-1.34 8-3v-7',
  copy:'M8 8h12v12H8z M4 16H3V3h13v1',
  external:'M14 3h7v7 M21 3l-9 9 M19 13v8H3V5h8',
@@ -63,6 +64,7 @@ window.CVStudioAccess={
   level:'Aprendiz',collaborator:null,ready:false,owner:false,
   canModule(id){
     if(!this.ready)return false;
+    if(id==='seguridad-marca')return this.owner&&window.CVStudioBrandSecurity?.hasAccess()===true;
     if(this.owner&&this.level==='Director')return true;
     const permitted=(CVSTUDIO_LEVELS[this.level]||CVSTUDIO_LEVELS.Aprendiz).modules;
     const required=id==='clientes'&&this.level==='Aprendiz'?'Producción CV:registrar':CVSTUDIO_MODULE_PERMISSIONS[id];
@@ -97,6 +99,7 @@ const modules = [
   ['integraciones','plug','Integraciones','Conectá y controlá las herramientas externas de CVStudio.'],
   ['colaboradores','users','Colaboradores','Administrá usuarios, roles, comisiones y beneficios del equipo.'],
   ['generador-url','link','Espacios de clientes',''],
+  ['seguridad-marca','shield-lock','Seguridad y Protección de Marca','Expediente, privacidad y documentación institucional.'],
   ['configuracion','settings','Configuración','Gestioná el sistema, licencias, respaldos y reglas internas.']
 ];
 
@@ -111,6 +114,7 @@ const clients = [
 ];
 let selectedClient = clients[0];
 let currentModule = 'inicio';
+let brandLinkPending = location.hash === '#seguridad-marca';
 
 const money = n => new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n);
 const statusColor = s => ({'En proceso':'#9b5de5','Esperando pago':'#ff8a1f','Entregado':'#35d07f','Nuevo':'#ffd23f','En revisión':'#3b82f6','Pausado':'#ff5d73','Activo':'#35d07f','Pendiente':'#ffb800','Pagado':'#35d07f'})[s] || '#28c2d8';
@@ -272,6 +276,7 @@ function bindModuleActions(id){
   if(id==='configuracion')window.CVStudioSettings?.bind(document.getElementById('appMain'));
   if(id==='colaboradores')window.CVStudioCollaborators?.bind(document.getElementById('appMain'));
   if(id==='evaluaciones')window.CVStudioEvaluations?.bind(document.getElementById('appMain'));
+  if(id==='seguridad-marca')window.CVStudioBrandSecurity?.bind(document.getElementById('appMain'));
 }
 
 function handleAction(action,el){
@@ -310,6 +315,12 @@ document.getElementById('quickActions').onclick=()=>{if(!window.CVStudioAccess?.
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('globalSearch').focus()}if(e.key==='Escape')closeModal()});
 
 renderers['asistente-ia']=()=>window.CVStudioCVAI?.render?.() || '<section class="panel"><h2>Asistente CV</h2><p>Recargá para abrir el módulo.</p></section>';
+renderers['seguridad-marca']=()=>window.CVStudioBrandSecurity.render();
+document.addEventListener('cvstudio:brand-access',()=>{
+  nav();
+  if(brandLinkPending&&window.CVStudioAccess.canModule('seguridad-marca')&&currentModule==='inicio')openModule('seguridad-marca');
+  brandLinkPending=false;
+});
 document.addEventListener('cvstudio:access-ready',()=>{
   const quick=document.getElementById('quickActions');
   const requested=location.hash.slice(1);
