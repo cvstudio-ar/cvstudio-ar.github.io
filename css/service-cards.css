@@ -1,0 +1,128 @@
+#servicios [data-service-id="cv-profesional"] {
+  --service-art: url("../assets/services/CV Profesional con Laptop Neón.webp");
+}
+
+#servicios [data-service-id="cv-freelance"] {
+  --service-art: url("../assets/services/CV Freelance_ Diseño Digital Neón.webp");
+}
+
+#servicios [data-service-id="linkedin"] {
+  --service-art: url("../assets/services/Portátil con logo de LinkedIn y ondas azules.webp");
+}
+
+#servicios [data-service-id="combo-2-cv"] {
+  --service-art: url("../assets/services/Combo 2 CV Profesionales en Neón Azul.webp");
+}
+
+#servicios [data-service-id="combo-cv-linkedin"] {
+  --service-art: url("../assets/services/Laptop neón con CV y LinkedIn.webp");
+}
+
+#servicios [data-service-id="entrevistas"] {
+  --service-art: url("../assets/services/Entrevista virtual futurista en neón.webp");
+}
+
+#servicios .service-card-web {
+  --service-art: url("../assets/services/Web personalizada con diseño futurista.webp");
+}
+
+#servicios .service-card {
+  --service-art-position: right 38%;
+  --service-art-shade: linear-gradient(90deg, #041027 0%, rgb(4 16 39 / .92) 32%, rgb(4 16 39 / .42) 68%, rgb(4 16 39 / .06) 100%);
+  isolation: isolate;
+  background: #041027;
+  border-color: rgb(68 148 255 / .38);
+  box-shadow: 0 10px 28px rgb(0 5 20 / .34), 0 0 14px rgb(48 127 255 / .10);
+  transition: opacity .5s ease, transform .35s ease, border-color .28s ease, box-shadow .28s ease;
+}
+
+#servicios .service-card::before,
+#servicios .service-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+#servicios .service-card::before {
+  display: block;
+  z-index: -2;
+  bottom: 12%;
+  background: var(--service-art) var(--service-art-position) / cover no-repeat;
+  opacity: 1;
+  animation: none;
+  transform: none;
+  transform-origin: right top;
+}
+
+#servicios .service-card::after {
+  z-index: -1;
+  background:
+    linear-gradient(180deg, transparent 10%, rgb(4 16 39 / .42) 27%, rgb(4 16 39 / .91) 55%, #041027 86%),
+    var(--service-art-shade);
+  box-shadow: inset 0 0 16px rgb(80 158 255 / .08);
+  opacity: 1;
+  animation: none;
+  transform: none;
+}
+
+#servicios .service-card h3 {
+  color: #fff;
+}
+
+#servicios .service-card p {
+  color: #e1edff;
+}
+
+#servicios .service-card .service-icon {
+  background: rgb(4 16 39 / .9);
+  border-color: rgb(100 174 255 / .48);
+}
+
+#servicios .service-card:hover {
+  transform: none;
+}
+
+#servicios .service-card:focus-within {
+  border-color: #72b8ff;
+  box-shadow: 0 12px 30px rgb(0 5 20 / .42), 0 0 19px rgb(51 137 255 / .22);
+}
+
+#servicios .service-card > a:focus-visible {
+  outline: 2px solid #a5d3ff;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+@media (max-width: 900px) {
+  #servicios .service-card {
+    --service-art-position: right 32%;
+    --service-art-shade: linear-gradient(90deg, #041027 0%, rgb(4 16 39 / .95) 41%, rgb(4 16 39 / .53) 72%, rgb(4 16 39 / .18) 100%);
+  }
+}
+
+@media (min-width: 651px) and (max-width: 900px) {
+  #servicios .service-card::before {
+    left: 30%;
+    mask-image: linear-gradient(90deg, transparent, #000 28%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #servicios .service-card:hover {
+    border-color: #72b8ff;
+    box-shadow: 0 12px 30px rgb(0 5 20 / .42), 0 0 19px rgb(51 137 255 / .22);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #servicios .service-card::before {
+    transition: transform .45s ease;
+  }
+
+  #servicios .service-card:hover::before {
+    transform: scale(1.035);
+  }
+}
