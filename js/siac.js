@@ -37,8 +37,16 @@
     linkedin: { label: 'Perfil de LinkedIn', total: 7 },
     social: { label: 'Redes sociales', total: 7 },
     brand: { label: 'Logos e identidad visual', total: 7 },
-    website: { label: 'Sitio web', total: 7 }
+    website: { label: 'Proyecto digital', total: 7 }
   };
+
+  const websiteTypes = [
+    'Sitio institucional', 'Tienda online', 'Catálogo de productos o servicios',
+    'Software a medida', 'Sistema de gestión', 'Landing page de una sola página',
+    'Portfolio profesional', 'Blog o sitio de contenidos', 'No estoy seguro/a'
+  ];
+  const businessWhatsApp = '5492964652318';
+  const employmentWhatsApp = '5492964654938';
 
   function saveSession() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -148,6 +156,7 @@
 
   function open() {
     shell.hidden = false;
+    shell.querySelector('[role="dialog"]').removeAttribute('aria-hidden');
     document.body.style.overflow = 'hidden';
     render();
     setTimeout(() => shell.querySelector('button,input,textarea,select')?.focus(), 40);
@@ -155,6 +164,7 @@
 
   function close() {
     shell.hidden = true;
+    shell.querySelector('[role="dialog"]').setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     saveSession();
   }
@@ -272,14 +282,34 @@
 
     if (state.screen === 'welcome') {
       setProgress('Bienvenida', 0, 0);
-      content.innerHTML = `<div class="siac-message"><h2>👋 ¡Hola! Te damos la bienvenida a CVStudio Argentina.</h2><p>Soy el asistente virtual de CVStudio. Voy a hacerte unas preguntas breves para conocer tu necesidad y agilizar la atención.</p><p>Podés solicitar atención personal en cualquier momento.</p><h2>¿En qué podemos ayudarte?</h2>${options([
+      content.innerHTML = `<div class="siac-message"><h2>¿Qué querés desarrollar?</h2><p>Elegí una opción y te orientamos sobre el próximo paso. También podés pedir una demostración sin compromiso.</p>${options([
+        { label: 'Página web', next: 'website-start', value: 'Sitio institucional', key: 'websiteType' },
+        { label: 'Tienda online', next: 'website-start', value: 'Tienda online', key: 'websiteType' },
+        { label: 'Catálogo digital', next: 'website-start', value: 'Catálogo de productos o servicios', key: 'websiteType' },
+        { label: 'Software personalizado', next: 'website-start', value: 'Software a medida', key: 'websiteType' },
+        { label: 'Sistema de gestión', next: 'website-start', value: 'Sistema de gestión', key: 'websiteType' },
+        { label: 'Solicitar una demo', next: 'demo' },
+        { label: 'Servicios de CV y LinkedIn', next: 'employment' },
+        { label: 'Otras consultas', next: 'other' }
+      ])}</div>`;
+    } else if (state.screen === 'employment') {
+      setProgress('Servicios profesionales', 0, 0);
+      content.innerHTML = `<div class="siac-message"><h2>CV, LinkedIn y entrevistas</h2><p>Elegí una solicitud guiada o consultá los demás servicios y combos.</p>${options([
         { label: 'CV profesional', icon: '📄 ', next: 'cv-start', value: 'CV profesional', key: 'service' },
-        { label: 'Perfil de LinkedIn', icon: '💼 ', next: 'linkedin-start', value: 'Perfil de LinkedIn', key: 'service' },
+        { label: 'Perfil de LinkedIn', icon: '💼 ', next: 'linkedin-start', value: 'Perfil de LinkedIn', key: 'service' }
+      ])}<div class="siac-actions"><a class="siac-secondary" href="/#servicios" data-siac-home-link>Ver servicios, combos y precios</a><a class="siac-primary" data-cro-event="siac_cv_whatsapp" href="https://wa.me/${employmentWhatsApp}?text=${encodeURIComponent('Hola CVStudio, quiero consultar por CV, LinkedIn o preparación para entrevistas.')}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></div></div>`;
+      content.querySelector('[data-siac-home-link]').addEventListener('click', close);
+    } else if (state.screen === 'other') {
+      setProgress('Otras consultas', 0, 0);
+      content.innerHTML = `<div class="siac-message"><h2>¿Con qué más te podemos ayudar?</h2>${options([
         { label: 'Redes sociales', icon: '📱 ', next: 'social-start', value: 'Redes sociales', key: 'service' },
         { label: 'Logos e identidad visual', icon: '🎨 ', next: 'brand-start', value: 'Logos e identidad visual', key: 'service' },
-        { label: 'Sitio web', icon: '🌐 ', next: 'website-start', value: 'Sitio web', key: 'service' },
         { label: 'Hablar con un asesor', icon: '👤 ', next: 'advisor' }
       ])}</div>`;
+    } else if (state.screen === 'demo') {
+      setProgress('Demostración', 0, 0);
+      const text = 'Hola CVStudio, quiero solicitar una demo sin compromiso para mi proyecto web.';
+      content.innerHTML = `<div class="siac-message"><h2>Pedí una demo sin compromiso</h2><p>Contanos el rubro de tu negocio y qué funciones te gustaría ver. También podés explorar las demos interactivas disponibles.</p><div class="siac-actions"><a class="siac-primary" data-cro-event="siac_demo" href="https://wa.me/${businessWhatsApp}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">Solicitar demo por WhatsApp</a><a class="siac-secondary" href="/otros-servicios/#demos-title">Explorar las demos</a></div></div>`;
     }
 
     // CV PROFESIONAL
@@ -437,37 +467,37 @@
     // SITIO WEB
     else if (state.screen === 'website-start') {
       state.answers.serviceKey = 'website';
-      setProgress('Sitio web', 1, 7);
-      formScreen({ title: '🌐 Información inicial del proyecto web', fields: [
+      state.answers.service = 'Sitio web';
+      formScreen({ title: 'Contanos sobre tu proyecto digital', text: 'Te orientamos sobre el alcance y las funciones. El desarrollo se paga una vez e incluye hosting. El dominio propio se renueva cada año.', fields: [
         { name: 'brandName', label: 'Nombre del negocio, marca o proyecto', required: true },
         { name: 'businessCategory', label: 'Rubro o actividad', required: true },
         { type: 'textarea', name: 'businessDescription', label: '¿Qué ofrecés y a quién?', required: true }
-      ], next: 'website-type', progress: ['Sitio web', 1, 7] });
+      ], next: 'website-type', progress: ['Proyecto digital', 1, 7] });
     } else if (state.screen === 'website-type') {
-      formScreen({ title: 'Tipo y situación del sitio', fields: [
-        { type: 'select', name: 'websiteCurrentState', label: 'Situación actual', required: true, options: ['Necesito una web desde cero', 'Ya tengo una web y quiero rediseñarla', 'Necesito corregir o ampliar una web existente'] },
-        { type: 'select', name: 'websiteType', label: 'Tipo de sitio', required: true, options: ['Landing page de una sola página', 'Sitio institucional', 'Portfolio profesional', 'Catálogo de productos o servicios', 'Tienda online', 'Blog o sitio de contenidos', 'No estoy seguro/a'] },
-        { name: 'currentWebsiteUrl', label: 'Enlace del sitio actual, si existe', placeholder: 'https://...' }
-      ], next: 'website-objective', progress: ['Sitio web', 2, 7] });
+      formScreen({ title: 'Tipo de desarrollo y punto de partida', fields: [
+        { type: 'select', name: 'websiteCurrentState', label: 'Situación actual', required: true, options: ['Necesito una web desde cero', 'Ya tengo una web y quiero rediseñarla', 'Necesito corregir o ampliar una web existente', 'Quiero crear un sistema desde cero', 'Ya uso un sistema y quiero mejorarlo o reemplazarlo'] },
+        { type: 'select', name: 'websiteType', label: 'Tipo de desarrollo', required: true, options: websiteTypes },
+        { name: 'currentWebsiteUrl', label: 'Enlace de tu sitio o sistema actual, si existe', placeholder: 'https://...' }
+      ], next: 'website-objective', progress: ['Proyecto digital', 2, 7] });
     } else if (state.screen === 'website-objective') {
       formScreen({ title: 'Objetivo y funciones', fields: [
-        { type: 'textarea', name: 'websiteObjective', label: '¿Qué debería lograr principalmente la web?', required: true, placeholder: 'Conseguir consultas, vender, mostrar trabajos, presentar servicios…' },
-        { type: 'checkboxes', name: 'websiteFeatures', label: 'Funciones necesarias', options: ['Botón de WhatsApp', 'Formulario de contacto', 'Galería o portfolio', 'Catálogo', 'Pagos online', 'Reservas o turnos', 'Mapa', 'Redes sociales', 'Blog', 'Panel de administración', 'Otra'] },
-        { type: 'textarea', name: 'websitePages', label: 'Secciones o páginas que imaginás', placeholder: 'Inicio, servicios, nosotros, portfolio, preguntas, contacto…' }
-      ], next: 'website-content', progress: ['Sitio web', 3, 7] });
+        { type: 'textarea', name: 'websiteObjective', label: '¿Qué necesitás que resuelva el desarrollo?', required: true, placeholder: 'Vender online, recibir consultas, administrar inventario o automatizar una tarea…' },
+        { type: 'checkboxes', name: 'websiteFeatures', label: 'Funciones necesarias', options: ['Botón de WhatsApp', 'Formulario de contacto', 'Galería o portfolio', 'Catálogo', 'Pagos online', 'Reservas o turnos', 'Mapa', 'Redes sociales', 'Blog', 'Panel de administración', 'Inventario', 'Usuarios y permisos', 'Reportes', 'Integraciones', 'Otra'] },
+        { type: 'textarea', name: 'websitePages', label: 'Páginas o módulos que imaginás', placeholder: 'Servicios, productos, pedidos, usuarios, reportes o contacto' }
+      ], next: 'website-content', progress: ['Proyecto digital', 3, 7] });
     } else if (state.screen === 'website-content') {
       formScreen({ title: 'Contenido e identidad', fields: [
         { type: 'select', name: 'websiteContentStatus', label: '¿Contás con textos e imágenes?', required: true, options: ['Sí, tengo todo', 'Tengo una parte', 'Necesito ayuda para crear el contenido'] },
         { type: 'select', name: 'websiteBrandStatus', label: '¿Contás con logo e identidad visual?', required: true, options: ['Sí', 'Parcialmente', 'No, también necesito identidad visual'] },
         { type: 'textarea', name: 'websiteStyle', label: 'Estilo, colores y sitios de referencia' }
-      ], next: 'website-technical', progress: ['Sitio web', 4, 7] });
+      ], next: 'website-technical', progress: ['Proyecto digital', 4, 7] });
     } else if (state.screen === 'website-technical') {
       formScreen({ title: 'Dominio, archivos y requisitos', fields: [
         { type: 'select', name: 'domainStatus', label: '¿Ya tenés dominio y alojamiento?', required: true, options: ['Sí, tengo ambos', 'Tengo dominio pero no alojamiento', 'No tengo ninguno', 'No sé'] },
         { type: 'file', name: 'websiteFiles', label: 'Logo, textos, fotos, catálogo o referencias' },
         { type: 'textarea', name: 'websiteDeadline', label: 'Fecha deseada, urgencia o lanzamiento previsto' },
-        { type: 'textarea', name: 'preferences', label: 'Observaciones o funciones especiales' }
-      ], next: 'client-data', progress: ['Sitio web', 5, 7] });
+        { type: 'textarea', name: 'preferences', label: 'Observaciones o pedido de demo', placeholder: 'Si querés una demostración, contanos qué te gustaría ver.' }
+      ], next: 'client-data', progress: ['Proyecto digital', 5, 7] });
     }
 
     // DATOS, RESUMEN Y CIERRE COMPARTIDOS
@@ -499,7 +529,10 @@
       content.querySelector('[data-new-request]').addEventListener('click', reset);
     } else if (state.screen === 'advisor') {
       setProgress('Atención personal', 0, 0);
-      content.innerHTML = `<div class="siac-message"><h2>Hablar con un asesor</h2><p>Podés continuar la atención personalizada por WhatsApp. Ninguna ficha será enviada automáticamente a colaboradores.</p><div class="siac-actions"><a class="siac-primary" href="https://wa.me/5492964652318?text=Hola%20CVStudio,%20quiero%20hablar%20con%20un%20asesor." target="_blank" rel="noopener">Abrir WhatsApp</a></div></div>`;
+      const employment = ['cv', 'linkedin'].includes(state.answers.serviceKey) && !state.history.includes('other');
+      const number = employment ? employmentWhatsApp : businessWhatsApp;
+      const text = employment ? 'Hola CVStudio, quiero consultar por CV o LinkedIn.' : 'Hola CVStudio, quiero hacer una consulta y hablar con un asesor.';
+      content.innerHTML = `<div class="siac-message"><h2>Hablar con un asesor</h2><p>Escribinos por WhatsApp para recibir atención personalizada.</p><div class="siac-actions"><a class="siac-primary" href="https://wa.me/${number}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a></div></div>`;
     }
 
     bindOptions();
@@ -683,7 +716,8 @@
       'linkedin': { key: 'linkedin', label: 'Perfil de LinkedIn', screen: 'linkedin-start' },
       'perfil-de-linkedin': { key: 'linkedin', label: 'Perfil de LinkedIn', screen: 'linkedin-start' },
       'portfolio': { key: 'website', label: 'Sitio web', screen: 'website-start' },
-      'sitio-web': { key: 'website', label: 'Sitio web', screen: 'website-start' }
+      'sitio-web': { key: 'website', label: 'Sitio web', screen: 'website-start' },
+      'diseno-web': { key: 'website', label: 'Sitio web', screen: 'website-start' }
     };
     const selected = serviceMap[service] || serviceMap['cv-profesional'];
 

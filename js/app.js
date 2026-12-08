@@ -113,7 +113,44 @@
     }
 
     const sections = [...document.querySelectorAll("main section[id]")];
-    if (!mobile && "IntersectionObserver" in window && sections.length) {
+    if (document.body.classList.contains("commercial-home") && navigation) {
+      const localLinks = navigationLinks.filter((link) => link.hash && link.getAttribute("href").startsWith("#"));
+      const targets = localLinks.map((link) => ({
+        link,
+        anchor: document.getElementById(link.hash.slice(1))
+      })).filter(({ anchor }) => anchor).reverse();
+      const contactStart = document.getElementById("propuesta");
+      let activeLink;
+
+      function updateActiveLink() {
+        const readingLine = Math.max(header?.getBoundingClientRect().bottom || 0, window.innerHeight * .28);
+        const current = targets.find(({ anchor }) => {
+          const section = anchor.id === "contacto" && contactStart ? contactStart : anchor;
+          return section.getBoundingClientRect().top <= readingLine + 2;
+        }) || targets[targets.length - 1];
+        if (!current || current.link === activeLink) return;
+        activeLink = current.link;
+        localLinks.forEach((link) => {
+          link.classList.toggle("is-active", link === activeLink);
+          if (link === activeLink) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+      }
+
+      function redirectLegacySection() {
+        const aliases = { "#portfolio": "#desarrollo-web", "#proceso": "#sobre-cvstudio" };
+        const hash = aliases[location.hash];
+        if (!hash) return;
+        history.replaceState(history.state, "", hash);
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+      }
+
+      addEventListener("scroll", updateActiveLink, { passive: true });
+      addEventListener("resize", updateActiveLink);
+      addEventListener("hashchange", redirectLegacySection);
+      redirectLegacySection();
+      updateActiveLink();
+    } else if (!mobile && "IntersectionObserver" in window && sections.length) {
       const sectionObserver = new IntersectionObserver(
         (entries) => {
           const visible = entries
@@ -1192,14 +1229,14 @@
       ]
     },
     'diseno-web': {
-      title: 'Formulario · Diseño Web', service: 'Diseño Web',
-      intro: 'Contanos qué tipo de web necesitás y qué debe poder hacer.',
+      title: 'Solicitud de desarrollo web o software', service: 'Diseño Web',
+      intro: 'Contanos qué querés desarrollar, qué funciones necesitás y si querés coordinar una demo sin compromiso.',
       fields: [
         ['proyecto','Nombre del proyecto o marca','text','Nombre comercial'],
-        ['tipo','Tipo de sitio','text','Landing, portfolio, catálogo, institucional'],
-        ['secciones','Secciones necesarias','textarea','Inicio, servicios, trabajos, contacto, etc.'],
-        ['funciones','Funciones requeridas','textarea','WhatsApp, formularios, pagos, galería, reservas'],
-        ['referencias','Estilo y referencias','textarea','Colores, webs de ejemplo y material disponible']
+        ['tipo','Tipo de desarrollo','text','Web, tienda, catálogo, software a medida o sistema de gestión'],
+        ['secciones','Secciones o módulos','textarea','Servicios, productos, inventario, usuarios o reportes'],
+        ['funciones','Funciones requeridas','textarea','WhatsApp, pagos, reservas, panel de administración o integraciones'],
+        ['referencias','Referencias y pedido de demo','textarea','Compartí ideas y contanos qué te gustaría ver en una demo']
       ],
       smartFields: `
         <fieldset class="guided-smart wide">

@@ -23,9 +23,11 @@
   }
   function loadSIAC() {
     if (!loadingPromise) {
-      loadingPromise = loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
-        .then(() => loadScript('js/supabase-config.js?v=2.9.1'))
-        .then(() => loadScript('js/siac.js?v=1.8.2-security'));
+      const storageReady = window.cvstudioSupabaseReady
+        ? Promise.resolve()
+        : loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
+          .then(() => loadScript('js/supabase-config.js?v=2.9.1'));
+      loadingPromise = storageReady.then(() => loadScript('js/siac.js?v=20261208-comercial'));
     }
     return loadingPromise;
   }
