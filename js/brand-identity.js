@@ -2,27 +2,20 @@
 (() => {
   'use strict';
 
-  // Completar la resolución oficial solo después de verificarla y autorizar su publicación.
-  const registration = null; // { resolutionNumber: '…', grantedOn: 'AAAA-MM-DD' }
+  // Activar solo después de verificar la concesión y autorizar el uso público del símbolo.
+  const publishRegisteredMark = false;
   const previewOfGrantedIdentity = false;
 
   function resolveIdentity(preview = false) {
     const name = 'CVStudio Argentina';
-    const registered = preview || Boolean(
-      registration && typeof registration.resolutionNumber === 'string' &&
-      registration.resolutionNumber.trim() && /^\d{4}-\d{2}-\d{2}$/.test(registration.grantedOn)
-    );
+    const registered = preview || publishRegisteredMark;
     const displayName = name + (registered ? '®' : '');
     return Object.freeze({
       name,
       displayName,
       registered,
       website: 'https://cvstudio.com.ar/',
-      act: '4841169',
-      classLabel: 'Clase 42 — Desarrollo web, software y soluciones tecnológicas.',
-      officeLabel: 'Instituto Nacional de la Propiedad Industrial — INPI.',
       registeredLabel: 'Marca registrada en Argentina.',
-      lookup: 'https://portaltramites.inpi.gob.ar/MarcasConsultas/Busqueda',
       signatureLead: 'Diseño y desarrollo tecnológico por',
     });
   }

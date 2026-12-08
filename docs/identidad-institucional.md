@@ -1,8 +1,8 @@
 # Identidad institucional de CVStudio Argentina
 
-La configuración reside en [js/brand-identity.js](../js/brand-identity.js). El identificador 4841169 corresponde al acta del expediente ante el INPI. La resolución de concesión, cuando esté disponible, es un dato separado.
+La configuración pública reside en [js/brand-identity.js](../js/brand-identity.js). El expediente, la resolución y los demás documentos administrativos se conservan en almacenamiento privado con acceso autorizado, fuera de este repositorio y del artefacto de publicación.
 
-Para habilitar la denominación registrada, primero verificá la resolución oficial y obtené la autorización para publicar. Luego completá `registration` con su número (`resolutionNumber`) y la fecha de concesión en formato `AAAA-MM-DD` (`grantedOn`). El sitio, los textos comerciales y los documentos que usan la configuración adoptarán la denominación correspondiente. El despliegue de GitHub Pages aplica la misma configuración a los metadatos de las páginas institucionales.
+Para habilitar la denominación registrada, primero verificá la resolución oficial y obtené la autorización para publicar el símbolo. Luego activá `publishRegisteredMark`. El sitio, los textos comerciales y los documentos que usan la configuración adoptarán la denominación correspondiente. El despliegue de GitHub Pages aplica la misma configuración a los metadatos de las páginas institucionales.
 
 ## Firma de desarrollo
 
