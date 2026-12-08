@@ -4,7 +4,6 @@ const INACTIVITY_MS=10*60*1000;
 const WARNING_MS=60*1000;
 const TABLE='cvstudio_ops_stage_collaborators';
 const WORKSPACE='centro-operaciones-prueba';
-const OWNER_EMAIL='pablexe@cvstudio.com.ar';
 let session=null, lastActivity=Date.now(), warningTimer=null, logoutTimer=null, presenceTimer=null, away=false, signingOut=false;
 const db=()=>window.cvstudioSupabase;
 const emailOf=user=>String(user?.email||'').trim().toLowerCase();
@@ -46,7 +45,7 @@ async function ownCollaborator(){
 async function updatePresence(status){
   // Sólo Dirección modifica fichas del personal. La presencia del colaborador
   // no puede reescribir su propio rol ni permisos desde el navegador.
-  if(emailOf(session?.user)!==OWNER_EMAIL)return;
+  if(window.CVStudioAccess?.owner!==true)return;
   const row=await ownCollaborator(); if(!row)return;
   // Si Auth confirma que la contraseña ya fue cambiada, jamás reinstaurar el aviso
   // desde datos atrasados del perfil al registrar presencia.
@@ -106,7 +105,7 @@ async function forcePasswordChange(){
     if(session?.user)session.user={...session.user,...(verified.data?.user||data.user||{}),user_metadata:{...(session.user.user_metadata||{}),must_change_password:false}};
     const row=await ownCollaborator().catch(()=>null);
     if(row){
-      if(emailOf(session?.user)===OWNER_EMAIL){
+      if(window.CVStudioAccess?.owner===true){
         row.payload={...row.payload,mustChangePassword:false,authStatus:'Activo'};
         const saved=await db().from(TABLE).update({payload:row.payload,updated_at:new Date().toISOString()}).eq('workspace_id',WORKSPACE).eq('id',row.id);
         if(saved.error)console.warn('[CVStudio] Perfil pendiente de sincronizar',saved.error.message);
@@ -137,15 +136,23 @@ async function bootstrapSession(){
   if(verified.data.user.id!==stored.data.session.user.id)throw new Error('La cuenta activa cambió durante el acceso. Volvé a cargar el Centro.');
   session={...stored.data.session,user:verified.data.user};
   accessStatus('Validando el perfil y los permisos…');
-  const row=await ownCollaborator(); const collab=row?.payload;
+  const [authority,row]=await Promise.all([
+    withinTime(client.rpc('cvstudio_ops_is_director')),
+    ownCollaborator()
+  ]);
+  if(authority.error||typeof authority.data!=='boolean')throw new Error('No se pudo verificar la autorización de Dirección. Reintentá en unos instantes.');
+  const collab=row?.payload;
   const blocked=collab&&(['suspendido','archivado','inactivo'].includes(String(collab.status||'').toLowerCase())||['suspendido','archivado','inactivo'].includes(String(collab.authStatus||'').toLowerCase()));
-  const isOwner=emailOf(session.user)===OWNER_EMAIL;
+  const isOwner=authority.data;
   const name=collab?.name||session.user.user_metadata?.full_name||emailOf(session.user).split('@')[0]||'Colaborador';
   const rawRole=collab?.role||'Aprendiz';
   const roleMap={'Administrador':'Director','Coordinador':'Líder','Producción':'Operario','Diseñador':'Operario','Redactor':'Operario','Corrector':'Operario','Editor LinkedIn':'Operario','Portfolio':'Operario','Marketing':'Operario','Atención al cliente':'Operario'};
   const accessLevel=isOwner?'Director':(roleMap[rawRole]||rawRole);
   if((!collab&&!isOwner)||blocked){
-    accessStatus(blocked?'El perfil de esta cuenta está inactivo.':'La cuenta no tiene un perfil habilitado para el Centro de Operaciones.',{stopped:true});
+    accessStatus(blocked
+      ? 'El perfil de esta cuenta está inactivo.'
+      : 'Confirmamos tu identidad, pero esta cuenta no está vinculada a un perfil habilitado para el Centro de Operaciones. Si usás más de un correo, ingresá con el que tiene acceso al Centro.',{stopped:true});
+    document.getElementById('opsAccessLogin').textContent='Usar otra cuenta';
     return;
   }
   window.CVStudioAccess.set(accessLevel,collab,isOwner);

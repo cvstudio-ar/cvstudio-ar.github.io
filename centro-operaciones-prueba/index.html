@@ -54,12 +54,16 @@
     .auth-pending .app-shell,.auth-denied .app-shell,[data-ops-access][hidden]{display:none}
     [data-ops-access]{max-width:36rem;margin:12vh auto 0;padding:1.5rem;width:calc(100% - 2rem);color:#e9effa}
     [data-ops-access] a{display:inline-block;margin:.75rem .5rem 0 0}
+    [data-ops-access] .button.primary{background:#315ca7;border:1px solid #688fdb;color:#f1f5ff;box-shadow:none}
+    [data-ops-access] .button.primary:hover{background:#3a68b7;border-color:#8aacef}
+    [data-ops-access] .button.secondary{background:#212e43;border:1px solid #455a79;color:#e9effa}
+    [data-ops-access] .button:focus-visible{outline:2px solid #a4c2ff;outline-offset:3px}
   </style>
   <section data-ops-access class="panel" aria-labelledby="opsAccessTitle">
     <h1 id="opsAccessTitle">Centro de Operaciones</h1>
     <p id="opsAccessMessage" role="status">Cargando la sesión segura…</p>
     <div id="opsAccessActions" hidden>
-      <a class="button primary" href="/?access=collaborator">Ir al formulario de acceso</a>
+      <a class="button primary" id="opsAccessLogin" href="/?access=collaborator">Ir al formulario de acceso</a>
       <button class="button secondary" type="button" id="opsAccessRetry" hidden>Reintentar</button>
     </div>
     <noscript>Activá JavaScript para verificar tu sesión e ingresar al Centro.</noscript>
@@ -108,7 +112,7 @@
   <script src="./version-check.js?build=20261123-administracion-financiera-v200" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" defer></script>
   <script src="../js/supabase-config.js?v=2.9.1" defer></script>
-  <script src="./access-session.js?build=20261208-acceso" defer></script>
+  <script src="./access-session.js?build=20261208-perfil" defer></script>
   <script src="./sync-health.js?build=20261121-capacitaciones-v192" defer></script>
   <script src="./supabase-operational.js?build=20261123-administracion-financiera-v200" defer></script>
   <script src="./settings.js?build=20261121-capacitaciones-v192" defer></script>
