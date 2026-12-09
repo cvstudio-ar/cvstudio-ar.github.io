@@ -156,8 +156,22 @@
           panel.dataset.running='1';
           try {
             const started=new Date(Date.now()-2000).toISOString();
-            const queued=unwrap(await store().rpc('cvstudio_web_analyze',{target:id||null}));
-            if(!queued){note(panel,'Ya hay una verificación en proceso o se realizó un análisis manual en el último minuto.');return;}
+            const args={target:id||null};
+            let queued=unwrap(await store().rpc('cvstudio_web_analyze',args));
+            if(!queued){
+              note(panel,'No se inició la comprobación. Reintentando…');
+              await new Promise(done=>setTimeout(done,4000));
+              if(!panel.isConnected)return;
+              queued=unwrap(await store().rpc('cvstudio_web_analyze',args));
+            }
+            if(!queued){
+              const targets=await load(panel);
+              const target=targets.find(row=>row.id===id);
+              if(action==='recheck'&&target&&panel.isConnected)detail.innerHTML=results(target);
+              await refreshAlerts();
+              note(panel,'No se inició una nueva comprobación. Se muestran los últimos resultados guardados.');
+              return;
+            }
             note(panel,'Comprobaciones en curso…');
             for(let attempt=0;attempt<36&&panel.isConnected;attempt++){
               await new Promise(done=>setTimeout(done,3000));

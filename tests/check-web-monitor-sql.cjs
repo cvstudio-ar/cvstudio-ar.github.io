@@ -47,6 +47,7 @@ async function verify() {
     assert.equal((await rows("select count(*)::int n from cvstudio_web_checks where state='complete'"))[0].n,6);
     await db.exec(fs.readFileSync(path.join(__dirname,'../docs/supabase/SEGURIDAD_MARCA_CONTROLES.sql'),'utf8'));
     await db.exec(fs.readFileSync(path.join(__dirname,'../docs/supabase/SEGURIDAD_MARCA_CSP_EVALUACION.sql'),'utf8'));
+    await db.exec(fs.readFileSync(path.join(__dirname,'../docs/supabase/SEGURIDAD_MARCA_EVIDENCIA_CSP.sql'),'utf8'));
     async function finishControl(state,key='dmarc',label='DMARC ausente o irregular') {
       const job=(await rows("insert into cvstudio_web_checks(target_id,security,scheduled,state) values ($1,true,true,'running') returning id",[target]))[0].id;
       await rows('select cvstudio_brand_private.finish_web($1,$2)',[job,{web:{state:'online'},security:{state,
@@ -66,8 +67,11 @@ async function verify() {
     await finishControl('warning','csp','CSP no observada');
     await finishControl('monitoring','csp','CSP de aplicación ausente');
     assert.deepEqual(await cspAlerts(),[{status:'Pendiente'}]);
+    const evaluated=(await rows("select data from cvstudio_brand_records where data->>'heading'='CSP en evaluación · monitor.example'"))[0];
+    assert.match(evaluated.data.notes,/Muestra aislada.*protección|Muestra aislada.*aplicación/);
     await finishControl('ok','csp','CSP de aplicación ausente');
     assert.deepEqual(await cspAlerts(),[{status:'Resuelta'}]);
+    assert.ok((await labels()).includes('CSP activa · monitor.example'));
     await finishControl('monitoring','csp','CSP de aplicación ausente');
     await finishControl('monitoring','csp','CSP de aplicación ausente');
     assert.deepEqual(await cspAlerts(),[{status:'Resuelta'},{status:'Pendiente'}]);
