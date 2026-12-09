@@ -25,10 +25,11 @@
   let history = [];
   let reviews = [];
   const draftKey = 'cvstudio-brand-inpi-draft-v2';
-  const emptyDraft = () => ({ source:'Expediente INPI', fields:{}, ambiguous:[], absent:[], unparsed:[], outcome:'observed', error:'', manual:false, reviewId:null });
+  const emptyDraft = () => ({ source:'Expediente INPI', fields:{}, ambiguous:[], absent:[], unparsed:[], format:'', outcome:'observed', error:'', manual:false, reviewId:null });
   let inpiDraft = emptyDraft();
   let activeReview = null;
   let inpiRaw = '';
+  let inpiRich = null;
   function keepDraft() {
     try { sessionStorage.setItem(draftKey, JSON.stringify(inpiDraft)); } catch {}
   }
@@ -36,6 +37,7 @@
     inpiDraft = emptyDraft();
     activeReview = null;
     inpiRaw = '';
+    inpiRich = null;
     try { sessionStorage.removeItem(draftKey); } catch {}
   }
   let tab = 'dashboard';
@@ -190,8 +192,9 @@
     const extracted = Object.entries(inpiDraft.fields);
     const comparison = extracted.length ? '<div class="bs-inpi-results"><h4>Datos extraídos o ingresados para confirmar</h4>' +
       extracted.map(([key,value]) => {
-        const prior = previousInpi(key);
-        const changed = prior !== value;
+        const prior = String(previousInpi(key)).trim();
+        const comparable = text => key === 'title' ? text.toLocaleLowerCase('es-AR') : text;
+        const changed = comparable(prior) !== comparable(value);
         return '<div class="bs-inpi-result"><strong>' + esc(reviewLabels[key]) + '</strong><span>' + esc(value) +
           '</span><span class="bs-muted">' + esc(changed ? 'Anterior: ' + (prior || 'Sin verificar') : 'Sin cambios') +
           '</span>' + (changed ? pill('Novedad') : '') + '</div>';
@@ -205,7 +208,8 @@
       return keys.length ? '<p class="bs-notice"><strong>' + esc(label) + '</strong> · ' +
         esc(keys.map(key => reviewLabels[key]).join(', ')) + '</p>' : '';
     }).join('');
-    return comparison + findings;
+    const format = inpiDraft.format ? '<p class="bs-muted">' + esc(inpiDraft.format) + '</p>' : '';
+    return format + comparison + findings;
   }
   function tracking() {
     const brand = group('brand')[0]?.data;
@@ -217,7 +221,7 @@
       '</select></label>' + button('Consultar ahora', 'bs-inpi-start') + button('Actualizar bitácora', 'bs-inpi-refresh') + '</div>' +
       '<div class="bs-inpi-import"><label>Contenido del expediente<textarea data-bs-inpi-excerpt rows="5" maxlength="250000" placeholder="Pegá el texto completo copiado del portal">' + esc(inpiRaw) +
       '</textarea></label><div class="bs-actions">' + button('Extraer del texto', 'bs-inpi-extract') +
-      '<label class="bs-file-picker">Importar PDF o TXT<input data-bs-inpi-file type="file" accept=".pdf,.txt,application/pdf,text/plain"></label></div>' +
+      '<label class="bs-file-picker">Importar HTML, PDF o TXT<input data-bs-inpi-file type="file" accept=".html,.htm,.pdf,.txt,text/html,application/pdf,text/plain"></label></div>' +
       '<p class="bs-muted">El texto se procesa en este navegador. Al guardar se envían únicamente los campos confirmados. Los PDF necesitan texto seleccionable.</p></div>' +
       '<div data-bs-inpi-results>' + inpiExtraction() + '</div><details class="bs-inpi-manual"' + (inpiDraft.manual ? ' open' : '') + '><summary>Editar o completar campos</summary><div class="bs-fields">' +
       model.inpiFields.map(schema => field(schema, inpiDraft.fields)).join('') + '</div></details>' +
@@ -328,13 +332,19 @@
       const result = root.querySelector('[data-bs-inpi-results]');
       if (result) result.innerHTML = inpiExtraction();
     }
-    function applyExtraction(form, text) {
+    function applyExtraction(form, text, html = '') {
       if (text.length > 250000) throw new Error('El contenido supera el límite de 250.000 caracteres.');
-      const result = model.parseInpiExcerpt(text, group('brand')[0]?.data.act);
-      if (!Object.keys(result.fields).length && !result.ambiguous.length) throw new Error('No se encontraron campos administrativos verificables.');
+      const act = group('brand')[0]?.data.act;
+      const fromHtml = html && model.parseInpiHtml(html, act);
+      if (!fromHtml && !text.trim()) throw new Error('No se reconoció la estructura del expediente en este HTML. Pegá la página completa del INPI.');
+      const result = fromHtml || model.parseInpiExcerpt(text, act);
+      if (!Object.keys(result.fields).some(key=>key !== 'act') && !result.ambiguous.length && !result.absent?.length) {
+        throw new Error('No se encontraron datos administrativos. Copiá también los paneles desplegados del expediente.');
+      }
       inpiDraft.ambiguous = result.ambiguous;
       inpiDraft.absent = result.absent || [];
       inpiDraft.unparsed = result.unparsed || [];
+      inpiDraft.format = fromHtml ? 'Origen de los datos · HTML del expediente' : 'Origen de los datos · Texto del expediente';
       for (const key of inpiDraft.absent) {
         delete inpiDraft.fields[key];
         form.elements[key].value = '';
@@ -349,6 +359,7 @@
         form.elements[key].value = value;
       }
       inpiRaw = '';
+      inpiRich = null;
       form.querySelector('[data-bs-inpi-excerpt]').value = '';
       form.querySelector('[data-bs-form-error]').textContent = '';
       keepDraft();
@@ -394,7 +405,8 @@
       if ('bsInpiExtract' in d) {
         const form = hit.form, feedback = form.querySelector('[data-bs-form-error]');
         try {
-          applyExtraction(form, form.querySelector('[data-bs-inpi-excerpt]').value);
+          const text = form.querySelector('[data-bs-inpi-excerpt]').value;
+          applyExtraction(form, text, inpiRich?.text === text ? inpiRich.html : '');
         } catch (error) { feedback.textContent = error.message; }
         return;
       }
@@ -473,10 +485,11 @@
         target.disabled = true;
         note('Leyendo el documento en este navegador…');
         try {
-          const { inpiDocumentText } = await import('./brand-inpi-document.mjs?v=20261209-importar');
-          const text = await inpiDocumentText(file);
+          const { inpiDocumentText } = await import('./brand-inpi-document.mjs?v=20261209-portapapeles');
+          const content = await inpiDocumentText(file);
           if (!form.isConnected || !allowed()) return;
-          applyExtraction(form, text);
+          if (/\.html?$/i.test(file.name)) applyExtraction(form, '', content);
+          else applyExtraction(form, content);
           note('Documento procesado. Revisá los datos antes de confirmar.');
         } catch (error) { if (form.isConnected) { feedback.textContent = error.message; note(''); } }
         finally { target.disabled = false; target.value = ''; }
@@ -506,9 +519,22 @@
         } catch (error) { note(error.message); }
       }
     });
+    root.addEventListener('paste', ev => {
+      const target = ev.target;
+      if (!target.matches('[data-bs-inpi-excerpt]')) return;
+      inpiRich = null;
+      if (target.selectionStart !== 0 || target.selectionEnd !== target.value.length) return;
+      const text = ev.clipboardData?.getData('text/plain').replace(/\r\n?/g,'\n');
+      const html = ev.clipboardData?.getData('text/html');
+      if (text && html && html.length <= 2000000) inpiRich = {text,html};
+    });
     root.addEventListener('input', ev => {
       const target = ev.target;
-      if (target.matches('[data-bs-inpi-excerpt]')) { inpiRaw = target.value; return; }
+      if (target.matches('[data-bs-inpi-excerpt]')) {
+        inpiRaw = target.value;
+        if (inpiRich?.text !== target.value) inpiRich = null;
+        return;
+      }
       if (target.form?.matches('[data-bs-inpi-finish]') && Object.hasOwn(reviewLabels,target.name)) {
         if (target.value) inpiDraft.fields[target.name] = target.value;
         else delete inpiDraft.fields[target.name];
@@ -538,7 +564,8 @@
         if (form.hasAttribute('data-bs-inpi-finish')) {
           const outcome = fields.get('outcome');
           const observed = Object.fromEntries(model.inpiFields.map(([key]) => [key, String(fields.get(key) || '').trim()])
-            .filter(([key,value]) => value && !inpiDraft.ambiguous.includes(key)));
+            .filter(([key,value]) => value && !inpiDraft.ambiguous.includes(key) &&
+              (!['notices','observations'].includes(key) || !model.inpiPlaceholder(value))));
           if (outcome === 'observed' && !Object.keys(observed).length) throw new Error('Importá o completá al menos un campo verificable.');
           if (outcome === 'error' && !fields.get('error')) throw new Error('Seleccioná el motivo del error.');
           const reviewId = await selectReview(inpiDraft.source);
@@ -621,7 +648,9 @@
           const saved = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
           if (saved) {
             inpiDraft = {...emptyDraft(),...saved};
-            if (/^otro$/i.test(inpiDraft.fields.observations?.trim() || '')) delete inpiDraft.fields.observations;
+            for (const key of ['notices','observations']) {
+              if (inpiDraft.fields[key] && model.inpiPlaceholder(inpiDraft.fields[key])) delete inpiDraft.fields[key];
+            }
             activeReview = inpiDraft.reviewId;
           }
         } catch {}

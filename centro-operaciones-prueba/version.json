@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "build": "20261209-inpi-expediente",
+  "build": "20261209-inpi-portapapeles",
   "date": "2026-12-09",
   "description": "Importación del expediente INPI y edición estable"
 }

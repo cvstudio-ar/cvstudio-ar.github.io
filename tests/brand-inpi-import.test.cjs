@@ -26,6 +26,19 @@ test('rejects a different expediente and excludes conflicting observations or in
     {fields:{},ambiguous:['status']});
 });
 
+test('accepts a copied expediente heading concatenated with its navigation and ignores table headers', () => {
+  const text = [
+    'Resultado de acta 1234567Inicio Resultado de Marcas',
+    'DATOS GENERALES', 'PRESENTACIÓN: 07/12/2026 01:03:17',
+    'TITULARIDAD', 'CLASE: 42', 'VISTAS Y NOTIFICACIONES',
+    'CONTESTACIÓN', 'FECHA', 'FEC NOTIF', 'TIPO', 'EXTRAS', 'No se encontraron registros'
+  ].join('\r\n');
+  const result = parseInpiExcerpt(text, '1234567');
+  assert.deepEqual(result.fields, {act:'1234567',filed:'2026-12-07',class:'42'});
+  assert.deepEqual(result.absent, ['notices']);
+  assert.throws(() => parseInpiExcerpt(text,'7654321'), /expediente de esta acta/);
+});
+
 test('does not interpret a resolution date and number as a grant', () => {
   assert.deepEqual(parseInpiExcerpt('Acta: 1234567\nResolución\nFecha: 09/12/2026\nNúmero: 1234567\nTipo: Denegada','1234567'),
     {fields:{status:'Denegada'},ambiguous:[]});

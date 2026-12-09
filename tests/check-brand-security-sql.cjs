@@ -99,10 +99,15 @@ async function verify() {
       await rows("update cvstudio_brand_records set data=data || $1 where kind='brand'",
         [{title:fields.title, act, class:fields.class}]);
       const officialReview = await start();
+      const alertsBefore = (await rows(alertCount))[0].total;
       assert.equal((await finish(officialReview.id,'observed',fields)).outcome,'changed');
+      assert.equal((await rows(alertCount))[0].total,alertsBefore + 1);
       assert.equal((await finish((await start()).id,'observed',fields)).outcome,'unchanged');
+      assert.equal((await rows(alertCount))[0].total,alertsBefore + 1);
       assert.deepEqual((await rows('select observed from cvstudio_brand_inpi_reviews where id=$1',[officialReview.id]))[0].observed,fields);
       const saved = (await rows("select data from cvstudio_brand_records where kind='brand'"))[0].data;
+      assert.equal(saved.location,fields.location);
+      assert.equal(saved.filed,fields.filed);
       assert.equal(saved.published,'2026-12-09');
       assert.equal(saved.status,'Estado de prueba');
     }

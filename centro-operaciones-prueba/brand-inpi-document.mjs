@@ -1,13 +1,14 @@
 export async function inpiDocumentText(file) {
   if (!file || file.size === 0 || file.size > 10 * 1024 * 1024) {
-    throw new Error('Elegí un archivo TXT o PDF de hasta 10 MB.');
+    throw new Error('Elegí un archivo HTML, TXT o PDF de hasta 10 MB.');
   }
-  if (/\.txt$/i.test(file.name)) {
+  if (/\.(?:txt|html?)$/i.test(file.name)) {
+    if (/\.html?$/i.test(file.name) && file.size > 2000000) throw new Error('El archivo HTML supera el límite de 2 MB.');
     const bytes = await file.arrayBuffer();
     try { return new TextDecoder('utf-8', {fatal:true}).decode(bytes); }
     catch { return new TextDecoder('windows-1252').decode(bytes); }
   }
-  if (!/\.pdf$/i.test(file.name)) throw new Error('El archivo debe ser TXT o PDF.');
+  if (!/\.pdf$/i.test(file.name)) throw new Error('El archivo debe ser HTML, TXT o PDF.');
   const data = new Uint8Array(await file.arrayBuffer());
   if (new TextDecoder().decode(data.slice(0, 5)) !== '%PDF-') throw new Error('El archivo no tiene una cabecera PDF válida.');
   const lib = await import('./vendor/pdfjs-6.5.438/pdf.min.mjs');

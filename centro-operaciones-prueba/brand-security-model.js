@@ -83,26 +83,79 @@
     new Date(value).toISOString().slice(0, 10) === value;
   const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
 
-  function parseInpiPortal(lines, act) {
-    const norm = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim().replace(/[:\s]+$/,'');
-    const captions = new Set([
+  const inpiCaption = text => text.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim()
+    .replace(/\s+/g,' ').replace(/[:\s]+$/,'');
+  const inpiEmpty = text => /^no se encontraron registros\.?$/i.test(text.trim());
+  const inpiPlaceholder = text => /^(?:contestacion|fec notif|fec venc|presentacion|oponente|agente|fecha|tipo|numero|observacion|otro|extras|ninguno|sin registros)$/.test(inpiCaption(text)) || inpiEmpty(text);
+  const inpiCaptions = new Set([
       'datos generales','titularidad','gestion del tramite','reglamento de uso','prioridades','publicacion','oposiciones',
       'vistas y notificaciones','resolucion','dictamenes de recursos y nulidad y caducidad administrativa','renuncias',
       'ubicacion del expediente','llamados de atencion','reservas por acta','transferencia','cambio de rubro',
       'pedidos de reconsideracion','demandas','caducidades / nulidades','observaciones','inpi web institucional','contacto'
-    ]);
+  ]);
+  function textInpiSections(lines) {
     const blocks = new Map();
     let active;
     for (const line of lines) {
-      const caption = norm(line);
-      if (captions.has(caption) && !(caption === 'observaciones' && active === blocks.get('pedidos de reconsideracion'))) {
-        active = [];
+      const caption = inpiCaption(line);
+      if (inpiCaptions.has(caption) && !(caption === 'observaciones' && active === blocks.get('pedidos de reconsideracion') && !active.lines.some(inpiEmpty))) {
+        active = { lines:[], tables:[] };
         blocks.set(caption, active);
-      } else if (active) active.push(line);
+      } else if (active) active.lines.push(line);
     }
-    const hasEmpty = block => block?.some(line => /^no se encontraron registros\.?$/i.test(line.trim()));
-    const safe = value => value && value.length <= 240 && !/^(?:[-.\s]+|no se encontraron registros)$/i.test(value) &&
-      !/\b(?:dni|cuit|cuil|domicili?o|apellido|titular|correo)\b|@|\b\d{2}-\d{8}-\d\b/i.test(value);
+    for (const block of blocks.values()) block.empty = block.lines.some(inpiEmpty);
+    return blocks;
+  }
+
+  // Chromium can concatenate the breadcrumb directly after the number when copying a selection.
+  const inpiActHeadings = text => [...text.matchAll(/^resultado de acta[ \t]+(\d+)(?=\D|$)/gim)].map(match => match[1]);
+  function verifyInpiAct(ids, expected) {
+    if (!expected || ids.length !== 1 || ids[0] !== String(expected)) {
+      throw new Error('El contenido debe incluir únicamente el expediente de esta acta.');
+    }
+  }
+  function parseInpiHtml(html, act) {
+    // A template keeps pasted HTML inert and detached. Its nodes are only read, never rendered.
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    const clean = text => text?.replace(/\s+/g,' ').trim() || '';
+    const headings = [...template.content.querySelectorAll('.panel-heading')];
+    if (!headings.some(heading => inpiCaption(heading.textContent) === 'datos generales')) return null;
+    verifyInpiAct(inpiActHeadings([...template.content.querySelectorAll('h1,h2')].map(node=>clean(node.textContent)).join('\n')),act);
+    const blocks = new Map();
+    for (const heading of headings) {
+      const caption = inpiCaption(heading.textContent);
+      if (!inpiCaptions.has(caption)) continue;
+      const body = heading.nextElementSibling;
+      if (!body?.classList.contains('panel-collapse')) continue;
+      const owns = node => node.closest('.panel-collapse') === body;
+      const tables = [];
+      let empty = inpiEmpty(clean(body.textContent));
+      for (const grid of [...body.querySelectorAll('table')].filter(owns)) {
+        const header = [...grid.querySelectorAll('thead tr')].find(row=>row.closest('table')===grid);
+        if (!header) continue;
+        const keys = [...header.cells].map(cell=>inpiCaption(cell.textContent));
+        const rows = [];
+        for (const row of grid.querySelectorAll('tbody tr')) {
+          if (row.closest('table') !== grid) continue;
+          const cells = [...row.cells];
+          if (cells.length === 1 && inpiEmpty(clean(cells[0].textContent))) { empty = true; continue; }
+          if (cells.length !== keys.length || cells.some(cell=>cell.tagName !== 'TD' || cell.colSpan !== 1)) continue;
+          rows.push(Object.fromEntries(keys.map((key,index)=>[key,clean(cells[index].textContent)])));
+        }
+        tables.push({keys,rows});
+      }
+      const lines = [...body.querySelectorAll('label')].filter(node=>owns(node) && !node.closest('table')).map(node=>clean(node.textContent));
+      blocks.set(caption,{lines,tables,empty:empty && tables.every(table=>!table.rows.length)});
+    }
+    if (!blocks.get('datos generales')?.lines.length) return null;
+    return parseInpiPortal(blocks,act);
+  }
+
+  function parseInpiPortal(blocks, act) {
+    const norm = inpiCaption;
+    const safe = value => value && value.length <= 240 && !/^[-.\s]+$/.test(value) && !inpiPlaceholder(value) &&
+      !/\b(?:dni|cuit|cuil|domicili?o|apellido|titular|correo)\b|@|\b\d{2}-?\d{8}-?\d\b/i.test(value);
     function date(value) {
       const local = value?.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);
       const candidate = local ? [local[3],local[2].padStart(2,'0'),local[1].padStart(2,'0')].join('-') : value?.split(/[ T]/)[0];
@@ -116,7 +169,7 @@
       else fields[key] = value;
     }
     function pairs(block) {
-      return (block || []).flatMap(line => line.split(/\t+| {2,}/)).flatMap(line => {
+      return block.lines.flatMap(line => line.split(/\t+/)).flatMap(line => {
         const pair = line.match(/^([^:]{2,55}):\s*(.+)$/);
         return pair ? [[norm(pair[1]), pair[2].trim()]] : [];
       });
@@ -125,7 +178,8 @@
       return pairs(block).filter(([label]) => labels.includes(label)).map(([,text]) => text);
     }
     function table(block, headings) {
-      const cells = block.flatMap(line => line.split(/\t+/).map(cell=>cell.trim()).filter(Boolean));
+      if (block.tables.length) return block.tables.filter(grid=>headings.every(key=>grid.keys.includes(key))).flatMap(grid=>grid.rows);
+      const cells = block.lines.flatMap(line => line.split('\t').map(cell=>cell.trim()));
       const start = cells.findIndex((_,index) => headings.every((label,offset)=>norm(cells[index+offset] || '')===label));
       if (start < 0) return [];
       const data = cells.slice(start + headings.length);
@@ -138,10 +192,11 @@
     }
     function section(caption, keys, read) {
       const block = blocks.get(caption);
-      if (hasEmpty(block)) { keys.forEach(key => absent.add(key)); return; }
-      if (block?.length) read(block);
+      if (block?.empty) { keys.forEach(key => absent.add(key)); return; }
+      const hasContent = block && (block.lines.length || block.tables.some(grid=>grid.rows.length));
+      if (hasContent) read(block);
       for (const key of keys) {
-        if (!fields[key] && !ambiguous.has(key)) (block?.length && key !== 'location' ? ambiguous : unparsed).add(key);
+        if (!fields[key] && !ambiguous.has(key)) (hasContent && key !== 'location' ? ambiguous : unparsed).add(key);
       }
     }
     section('datos generales',['title','type','filed'],block=>{
@@ -203,12 +258,10 @@
     const lines = text.split(/\r?\n/).map(clean).filter(Boolean);
     const evidence = lines.join('\n');
     const expected = String(act || '');
-    const portalHeadings = [...evidence.matchAll(/^resultado de acta[ \t]+(\d+)[ \t]*$/gim)];
-    if (lines.some(line=>/^datos generales:?$/i.test(line)) && portalHeadings.length) {
-      if (!expected || portalHeadings.length !== 1 || portalHeadings[0][1] !== expected) {
-        throw new Error('El contenido debe incluir únicamente el expediente de esta acta.');
-      }
-      return parseInpiPortal(lines, expected);
+    const portalHeadings = inpiActHeadings(evidence);
+    if (portalHeadings.length) {
+      verifyInpiAct(portalHeadings, expected);
+      return parseInpiPortal(textInpiSections(lines), expected);
     }
     const actNumbers = [...evidence.matchAll(/\bacta(?:\s*\/\s*expediente)?\s*(?:n(?:ro|umero|úmero)?[.°ºo]*\s*)?[:–-]?\s*((?:\d[. ]?){6,10})(?![\d/])/giu)]
       .map(match => digits(match[1]));
@@ -231,7 +284,8 @@
     function collect(key, raw) {
       if (!key || typeof raw !== 'string') return;
       let value = clean(raw).replace(/\s+/g,' ');
-      if (/^(?:[-–—.]+|s\/d|n\/?a|sin datos|no informado|sin verificar|pendiente de verificacion|no se encontraron registros|otro|extras)$/i.test(normal(value))) return;
+      if (inpiPlaceholder(value) || /^(?:[-–—.]+|s\/d|n\/?a|sin datos|no informado|sin verificar|pendiente de verificacion)$/i.test(normal(value))) return;
+      if (key === 'notices' && !/^(?:notificaci[oó]n:\s*)?\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}$/i.test(value)) return;
       if (key === 'act' && value !== expected) return;
       if (key === 'class' && !/^(?:[1-9]|[1-3]\d|4[0-5])$/.test(value)) return;
       if (expectedDates.has(key)) {
@@ -365,7 +419,7 @@
     return checks.map(([label, pattern]) => ({ label, count: [...text.matchAll(pattern)].length })).filter(row => row.count);
   }
 
-  const model = { sections, statuses, reminders, inpiFields, parseInpiExcerpt, safeFilename, validate, today, daysUntil, oppositionEstimate, reminderLevel, assess, reviewSource };
+  const model = { sections, statuses, reminders, inpiFields, parseInpiExcerpt, parseInpiHtml, inpiPlaceholder, safeFilename, validate, today, daysUntil, oppositionEstimate, reminderLevel, assess, reviewSource };
   if (typeof module !== 'undefined') module.exports = model;
   else window.CVStudioBrandSecurityModel = model;
 })();
