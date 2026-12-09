@@ -118,7 +118,7 @@
     '</header><p data-wm-message role="status" class="bs-muted">Consultando monitoreo…</p><div data-wm-cards></div><section data-wm-detail></section></section>';
   const unwrap = result => {if(result.error)throw Error('No se pudo completar la operación de monitoreo.');return result.data;};
   async function load(panel) {
-    const targets=unwrap(await store().from('cvstudio_web_targets').select('*').order('hostname'));
+    const targets=unwrap(await store().from('cvstudio_web_targets').select('*').is('site_url',null).order('hostname'));
     if(panel.isConnected)panel.querySelector('[data-wm-cards]').innerHTML=targets.map(card).join('') ||
       '<p class="bs-muted">Todavía no hay dominios autorizados para el motor. Los registros de inventario siguen disponibles abajo.</p>';
     return targets;
@@ -176,7 +176,7 @@
             for(let attempt=0;attempt<36&&panel.isConnected;attempt++){
               await new Promise(done=>setTimeout(done,3000));
               if(!panel.isConnected)break;
-              let query=store().from('cvstudio_web_checks').select('state').gte('requested_at',started).eq('scheduled',false);
+              let query=store().from('cvstudio_web_checks').select('state').is('site_url',null).gte('requested_at',started).eq('scheduled',false);
               if(id)query=query.eq('target_id',id);
               const rows=unwrap(await query);
               if(rows.length<queued||rows.some(row=>['queued','running'].includes(row.state)))continue;

@@ -9,8 +9,15 @@ async function verify() {
   try {
     await db.exec(`
       create role anon; create role authenticated; create role service_role;
-      create schema cvstudio_brand_private; create schema vault;
-      create function cvstudio_brand_private.is_owner() returns boolean language sql as 'select false';
+      create schema cvstudio_brand_private; create schema vault; create schema net; create schema auth; create schema storage;
+      grant usage on schema cvstudio_brand_private to authenticated;
+      create function auth.uid() returns uuid language sql as 'select null::uuid';
+      create function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds integer) returns bigint language sql as 'select 1::bigint';
+      create table storage.buckets(id text primary key,name text,public boolean,file_size_limit integer,allowed_mime_types text[]);
+      create table storage.objects(bucket_id text,name text);
+      alter table storage.objects enable row level security;
+      create table public.cvstudio_brand_log(actor uuid,action text,record_id uuid,kind text);
+      create function cvstudio_brand_private.is_owner() returns boolean language sql as 'select coalesce(current_setting(''fixture.owner'',true)=''true'',false)';
       create table vault.decrypted_secrets(name text, decrypted_secret text);
       create function vault.create_secret(token text, label text) returns void language sql as
         'insert into vault.decrypted_secrets values(label,token)';
@@ -77,6 +84,48 @@ async function verify() {
     assert.deepEqual(await cspAlerts(),[{status:'Resuelta'},{status:'Pendiente'}]);
     await finishControl('warning','permissions','Permissions-Policy no observada');
     assert.ok((await labels()).includes('Permissions-Policy no observada · monitor.example'));
+    await db.exec(fs.readFileSync(path.join(__dirname,'../docs/supabase/CLIENTES_MONITOREO_WEB.sql'),'utf8'));
+    const save = (id, payload, cmd='save') => rows('select cvstudio_web_client_save($1,$2,$3) result',[id,payload,cmd]);
+    const values = {client:{name:'Control aislado'},site_url:'https://team.example.org/',enabled:true,authorized:true};
+    await db.exec('set role authenticated');
+    await assert.rejects(save(null,values),{code:'42501'});
+    await db.exec("set fixture.owner='true'");
+    await assert.rejects(save(null,{...values,site_url:'https://127.0.0.1/'}),{code:'22023'});
+    await assert.rejects(save(null,{...values,site_url:'https://example.org/a%0a'}),{code:'22023'});
+    const client = (await save(null,values))[0].result.id;
+    assert.equal((await rows('select count(*)::int n from cvstudio_web_targets where site_url is not null'))[0].n,1);
+    await assert.rejects(rows("select cvstudio_web_project_item($1,null,'access',$2,'save',null)",[client,
+      {title:'Panel',status:'Activo',reference:'ID de gestor',password:'fixture'}]),{code:'22023'});
+    const item = (await rows("select cvstudio_web_project_item($1,null,'access',$2,'save',null) id",[client,
+      {title:'Panel',status:'Activo',reference:'ID de gestor',login:'user@example.org'}]))[0].id;
+    await rows("select cvstudio_web_project_item($1,$2,'access','{}','open',1)",[client,item]);
+    await rows("select cvstudio_web_project_item($1,null,'reminder',$2,'save',null)",[client,
+      {title:'Revisión',status:'Pendiente',due:'2099-01-01',custom:(await rows("select (now() at time zone 'America/Argentina/Buenos_Aires')::date::text date"))[0].date}]);
+    await db.exec('reset role');
+    await rows('select cvstudio_brand_private.project_reminders()');
+    await rows('select cvstudio_brand_private.project_reminders()');
+    assert.equal((await rows("select count(*)::int n from cvstudio_brand_records where data->>'heading' like 'Revisión%'"))[0].n,1);
+    assert.equal((await rows('select count(*)::int n from cvstudio_brand_log where record_id=$1',[item]))[0].n,2);
+    const token=(await rows("select decrypted_secret from vault.decrypted_secrets where name='cvstudio_web_monitor_worker'"))[0].decrypted_secret;
+    async function clientFinish(state,attempt=1) {
+      let job=(await rows("select id from cvstudio_web_checks where target_id=$1 and state='queued'",[client]))[0]?.id;
+      if(!job) job=(await rows("insert into cvstudio_web_checks(target_id,security,scheduled,site_url) values($1,false,true,$2) returning id",[client,values.site_url]))[0].id;
+      assert.equal((await rows('select cvstudio_brand_private.claim_web($1,$2) result',[job,token]))[0].result.clientUrl,values.site_url);
+      await rows('select cvstudio_brand_private.finish_web($1,$2)',[job,{web:{state,attempts:attempt,apex:{http:state==='down'?503:state==='warning'?403:200,ms:450}}}]);
+    }
+    await clientFinish('online');
+    await clientFinish('warning');
+    await clientFinish('down',2);
+    await clientFinish('down',2);
+    await clientFinish('online');
+    assert.deepEqual((await rows("select online,down,warning from cvstudio_web_stats where target_id=$1",[client]))[0],{online:2,down:2,warning:1});
+    assert.equal((await rows("select count(*)::int n from cvstudio_web_client_events where target_id=$1 and ended_at is not null",[client]))[0].n,1);
+    assert.deepEqual((await rows("select data->>'heading' label from cvstudio_brand_records where data->>'clientTarget'=$1::text and data->>'webCheck' is not null order by label",[client])).map(x=>x.label),
+      ['Caída confirmada · Control aislado · team.example.org','Servicio restablecido · Control aislado · team.example.org']);
+    await db.exec("set role authenticated;set fixture.owner='false';");
+    assert.equal((await rows('select * from cvstudio_web_project_items')).length,0);
+    assert.equal((await rows('select * from cvstudio_web_stats')).length,0);
+    await db.exec('reset role');
     await db.exec('set role anon');
     await assert.rejects(rows('select * from cvstudio_web_checks'),{code:'42501'});
     await assert.rejects(rows('select cvstudio_web_analyze()'),{code:'42501'});

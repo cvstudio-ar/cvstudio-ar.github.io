@@ -80,3 +80,26 @@ test('distinguishes report-only, active, mixed, missing and unverified coverage'
   assert.equal(summarizeBrowserPolicies([page('Portada',active),page('Centro',absent)]).permissions,'warning');
   assert.equal(summarizeBrowserPolicies([page('Portada',active),{name:'Centro',probe:{http:503}}]).csp,'pending');
 });
+test('client probes keep approved redirects and reject all other destinations', async () => {
+  const {clientChain,clientUrl,clientOutcome}=await engine;
+  const primary='https://project.example.org/';
+  const alias='https://www.project.example.org/site';
+  const allowed=new Set(['project.example.org','www.project.example.org']);
+  const redirect=location=>({http:302,location,tls:{valid:true}});
+  assert.equal((await clientChain(primary,allowed,async u=>u.href===primary?redirect(alias):{http:200,tls:{valid:true}})).finalUrl,alias);
+  for(const location of ['http://project.example.org/','https://neighbor.example.org/','http://169.254.169.254/',
+    'https://project.example.org/private?secret=x','https://www.project.example.org:8443/']){
+    let visits=0;
+    const result=await clientChain(primary,allowed,async()=>{visits++;return redirect(location);});
+    assert.equal(visits,1,location);
+    assert.equal(result.error,'redirect_blocked',location);
+  }
+  for(const invalid of ['https://127.0.0.1/','https://localhost/','https://project.example.org/test%0a','https://u:p@project.example.org/'])
+    assert.throws(()=>clientUrl(invalid));
+  assert.equal(clientOutcome({http:503}),'failed');
+  assert.equal(clientOutcome({http:403}),'warning');
+  assert.equal(clientOutcome({http:429}),'warning');
+  assert.equal(clientOutcome({error:'resolver'}),'warning');
+  assert.equal(clientOutcome({http:200,tls:{valid:false}}),'warning');
+  assert.equal(clientOutcome({http:200,tls:{valid:true}}),'online');
+});

@@ -12,6 +12,86 @@ export function publicIPv4(address) {
     a===169&&b===254 || a===172&&b>=16&&b<=31 || a===192&&(b===168||b===0&&(c===0||c===2)||b===88&&c===99) ||
     a===198&&(b===18||b===19||b===51&&c===100) || a===203&&b===0&&c===113);
 }
+export function clientUrl(input) {
+  const url=new URL(input);
+  if(!['http:','https:'].includes(url.protocol)||url.port||url.username||url.password||url.search||url.hash||
+    !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(url.hostname)||
+    /(?:^|\.)(?:localhost|local|internal|lan|test|example|invalid|onion)$/.test(url.hostname)||
+    url.pathname.length>600||/%(?:0[0-9a-f]|1[0-9a-f]|7f|2f|5c)/i.test(url.pathname)) throw new Error('URL pública no permitida');
+  return url;
+}
+
+export async function clientChain(start,hosts,probe) {
+  let url=clientUrl(start);
+  const visited=new Set(), hops=[];
+  const started=performance.now();
+  let last;
+  for(let hop=0;hop<5;hop++){
+    visited.add(url.href);
+    last=await probe(url);
+    const entry={url:url.href,http:last.http??null};
+    hops.push(entry);
+    if(last.error)break;
+    if(![301,302,303,307,308].includes(last.http))break;
+    if(!last.location){last={...last,error:'redirect_no_location'};break;}
+    let next;
+    try{next=clientUrl(new URL(last.location,url).href);}catch{last={...last,error:'redirect_blocked'};break;}
+    if(!hosts.has(next.hostname)||(url.protocol==='https:'&&next.protocol!=='https:')){
+      last={...last,error:'redirect_blocked'};break;
+    }
+    entry.location=next.href;
+    if(visited.has(next.href)||hop===4){last={...last,error:'redirect_loop'};break;}
+    url=next;
+  }
+  const {location,headers,policies,...safe}=last;
+  return {...safe,hops,finalUrl:last.http?url.href:null,ms:Math.round(performance.now()-started)};
+}
+
+export function clientOutcome(probe) {
+  if(!probe.error&&probe.http>=200&&probe.http<300&&probe.tls?.valid!==false)return 'online';
+  if(['network','timeout'].includes(probe.error)||(!probe.error&&probe.http>=500&&probe.http<600))return 'failed';
+  return 'warning';
+}
+
+async function runClient(target) {
+  const initial=clientUrl(target.clientUrl);
+  const alias=initial.hostname.startsWith('www.')?initial.hostname.slice(4):'www.'+initial.hostname;
+  const hosts=new Set([initial.hostname,...(target.checkWww?[alias]:[])]);
+  async function scan(start,attempt) {
+    const addresses=new Map();
+    const chain=await clientChain(start,hosts,async url=>{
+      const answer=await dns(url.hostname,'A');
+      if(answer.records.some(ip=>!publicIPv4(ip)))return failure('address_blocked');
+      if(!answer.records.length)return failure(answer.status===-1?'resolver':'dns');
+      const ip=answer.records[attempt%answer.records.length];
+      addresses.set(url.hostname,ip);
+      const head=await request(url,ip);
+      return [403,405,501].includes(head.http)?request(url,ip,'GET'):head;
+    });
+    if(target.security&&chain.tls?.valid&&!chain.tls.expires&&chain.finalUrl){
+      const host=new URL(chain.finalUrl).hostname;
+      const ip=addresses.get(host);
+      if(ip)chain.tls.expires=await tls12Expiry(host,ip);
+    }
+    return chain;
+  }
+  let attempts=1;
+  let probe=await scan(initial.href,0);
+  const firstFailureAt=new Date().toISOString();
+  let state=clientOutcome(probe);
+  if(state==='failed'){
+    await new Promise(done=>setTimeout(done,1500));
+    probe=await scan(initial.href,1);
+    state=clientOutcome(probe);
+    attempts=2;
+  }
+  const alternate=new URL(initial);
+  alternate.hostname=alias;
+  const www=target.checkWww?await scan(alternate.href,0):null;
+  return {web:{apex:probe,www,state:state==='failed'?'down':state==='online'&&www&&clientOutcome(www)!=='online'?'warning':state,
+    attempts,...(state==='failed'?{detectedAt:firstFailureAt}:{})},
+    ...(target.security?{security:{tls:probe.tls||null,tlsWww:www?.tls||null}}:{})};
+}
 async function dns(name,type,checkingDisabled=false) {
   try {
     const url = new URL('https://dns.google/resolve');
@@ -235,6 +315,7 @@ function tls12Expiry(host,address) {
   });
 }
 export async function run(target) {
+  if(target.clientUrl)return runClient(target);
   const root=target.hostname;
   if (!approved.has(root)) throw new Error('Target not approved');
   let cache=new Map();

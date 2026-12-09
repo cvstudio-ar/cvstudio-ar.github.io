@@ -742,8 +742,10 @@ Analizá integralmente el perfil del cliente. Redactá un CV profesional claro, 
     task:{label:'Tarea interna',color:'#9b5de5',icon:'briefcase'},
     publication:{label:'Publicación en redes',color:'#e1306c',icon:'upload'},
     followup:{label:'Seguimiento de cliente',color:'#28c2d8',icon:'message'},
-    reminder:{label:'Recordatorio',color:'#ffb800',icon:'clock'}
+    reminder:{label:'Recordatorio',color:'#ffb800',icon:'clock'},
+    projectDeadline:{label:'Vencimiento de proyecto web',color:'#679cfa',icon:'clock'}
   };
+  let projectDeadlines=[],projectDeadlinesLoaded=0,projectDeadlinesPromise;
   let calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
   const localDateKey=date=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
   const parseLocalDate=value=>{const [year,month,day]=String(value||'').split('-').map(Number);return new Date(year,month-1,day);};
@@ -754,7 +756,8 @@ Analizá integralmente el perfil del cliente. Redactá un CV profesional claro, 
     const first=localDateKey(new Date(year,month,1)),last=localDateKey(new Date(year,month+1,0));
     const manual=calendarItems().filter(item=>item.startDate<=last&&(item.endDate||item.startDate)>=first).map(item=>({...item,source:'manual'}));
     const jobs=state.jobs.filter(job=>job.due&&job.due>=first&&job.due<=last).map(job=>({id:`job-${job.id}`,title:`${job.client} · ${job.service}`,type:'delivery',startDate:job.due,endDate:job.due,status:job.stage,notes:`Responsable: ${job.responsible}`,source:'job'}));
-    return [...manual,...jobs].sort((a,b)=>String(a.startDate).localeCompare(String(b.startDate)));
+    const webProjects=window.CVStudioAccess?.canModule('monitoreo-clientes')?projectDeadlines.filter(item=>item.startDate>=first&&item.startDate<=last):[];
+    return [...manual,...jobs,...webProjects].sort((a,b)=>String(a.startDate).localeCompare(String(b.startDate)));
   }
   function fullMonthCalendar(events,year,month){
     const first=new Date(year,month,1),days=new Date(year,month+1,0).getDate(),leading=(first.getDay()+6)%7,today=localDateKey(new Date());
@@ -906,6 +909,13 @@ Analizá integralmente el perfil del cliente. Redactá un CV profesional claro, 
   const originalBind = bindModuleActions;
   bindModuleActions = function(id) {
     originalBind(id);
+    if(id==='calendario'&&window.CVStudioAccess?.canModule('monitoreo-clientes')&&window.CVStudioClientProjects&&!projectDeadlinesPromise&&Date.now()-projectDeadlinesLoaded>30000){
+      projectDeadlinesPromise=window.CVStudioClientProjects.calendarEntries().then(entries=>{
+        projectDeadlines=entries;
+        projectDeadlinesLoaded=Date.now();
+        if(currentModule==='calendario')openModule('calendario');
+      }).catch(()=>{}).finally(()=>{projectDeadlinesPromise=null;});
+    }
     if(id==='asistente-ia')window.CVStudioCVAI?.bind?.(document.getElementById('appMain'));
     if(id==='colaboradores'){
       const btn=document.querySelector('[data-action="new-collaborator"]');
@@ -1041,7 +1051,7 @@ Analizá integralmente el perfil del cliente. Redactá un CV profesional claro, 
     const existing=id?calendarItems().find(item=>item.id===Number(id)):null;
     const today=presetDate||localDateKey(new Date()),item=existing||{title:'',type:'campaign',startDate:today,endDate:today,startTime:'09:00',status:'Planificada',platform:'Facebook / Instagram',objective:'Mensajes por WhatsApp',dailyBudget:'',totalBudget:'',reminder:'1 día antes',notes:''};
     const body=input('title','Título de la actividad','text',item.title)+
-      select('type','Tipo de actividad',Object.entries(calendarTypeMeta).map(([value,meta])=>({value,label:meta.label})),item.type)+
+      select('type','Tipo de actividad',Object.entries(calendarTypeMeta).filter(([value])=>value!=='projectDeadline').map(([value,meta])=>({value,label:meta.label})),item.type)+
       input('startDate','Fecha de inicio','date',item.startDate)+input('endDate','Fecha de finalización','date',item.endDate||item.startDate)+
       input('startTime','Hora','time',item.startTime||'09:00',false)+select('status','Estado',['Planificada','Activa','Pausada','Completada','Cancelada'],item.status||'Planificada')+
       `<div class="calendar-campaign-fields span-2"><div class="form-grid">${select('platform','Plataforma',['Facebook / Instagram','Facebook','Instagram','Google','WhatsApp','Otra'],item.platform||'Facebook / Instagram')}${input('objective','Objetivo','text',item.objective||'',false)}${input('dailyBudget','Presupuesto diario','number',item.dailyBudget||'',false)}${input('totalBudget','Presupuesto total estimado','number',item.totalBudget||'',false)}</div><div class="calendar-budget-preview"><span>Duración: <b id="calendarDuration">1 día</b></span><span>Total calculado: <b id="calendarCalculatedTotal">$ 0</b></span></div></div>`+
@@ -1619,7 +1629,7 @@ Analizá integralmente el perfil del cliente. Redactá un CV profesional claro, 
       syncLegacyClients();
       updateFormNotificationBadge(true);
       filesLoaded=false;
-      if(currentModule!=='seguridad-marca')openModule(currentModule);
+      if(!['seguridad-marca','monitoreo-clientes'].includes(currentModule))openModule(currentModule);
     }, 80);
   });
 

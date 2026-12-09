@@ -64,7 +64,7 @@ window.CVStudioAccess={
   level:'Aprendiz',collaborator:null,ready:false,owner:false,
   canModule(id){
     if(!this.ready)return false;
-    if(id==='seguridad-marca')return this.owner&&window.CVStudioBrandSecurity?.hasAccess()===true;
+    if(['seguridad-marca','monitoreo-clientes'].includes(id))return this.owner&&window.CVStudioBrandSecurity?.hasAccess()===true;
     if(this.owner&&this.level==='Director')return true;
     const permitted=(CVSTUDIO_LEVELS[this.level]||CVSTUDIO_LEVELS.Aprendiz).modules;
     const required=id==='clientes'&&this.level==='Aprendiz'?'Producción CV:registrar':CVSTUDIO_MODULE_PERMISSIONS[id];
@@ -99,6 +99,7 @@ const modules = [
   ['integraciones','plug','Integraciones','Conectá y controlá las herramientas externas de CVStudio.'],
   ['colaboradores','users','Colaboradores','Administrá usuarios, roles, comisiones y beneficios del equipo.'],
   ['generador-url','link','Espacios de clientes',''],
+  ['monitoreo-clientes','users','Clientes','Administración técnica de proyectos y monitoreo web.'],
   ['seguridad-marca','shield-lock','Seguridad y Protección de Marca','Expediente, privacidad y documentación institucional.'],
   ['configuracion','settings','Configuración','Gestioná el sistema, licencias, respaldos y reglas internas.']
 ];
@@ -114,7 +115,7 @@ const clients = [
 ];
 let selectedClient = clients[0];
 let currentModule = 'inicio';
-let brandLinkPending = location.hash === '#seguridad-marca';
+let brandLinkPending = ['#seguridad-marca','#monitoreo-clientes'].includes(location.hash) ? location.hash.slice(1) : '';
 
 const money = n => new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n);
 const statusColor = s => ({'En proceso':'#9b5de5','Esperando pago':'#ff8a1f','Entregado':'#35d07f','Nuevo':'#ffd23f','En revisión':'#3b82f6','Pausado':'#ff5d73','Activo':'#35d07f','Pendiente':'#ffb800','Pagado':'#35d07f'})[s] || '#28c2d8';
@@ -132,7 +133,7 @@ function openModule(id){
   if(id==='produccion') id='clientes';
   if(!window.CVStudioAccess?.ready){document.getElementById('mainNav').innerHTML='';document.getElementById('appMain').innerHTML='<section class="panel"><h2>Verificando permisos…</h2></section>';return;}
   if(!window.CVStudioAccess.canModule(id)){const fallback='inicio';currentModule=fallback;nav();document.getElementById('pageTitle').textContent='Acceso restringido';document.getElementById('pageSubtitle').textContent='Tu nivel no permite acceder a este módulo.';document.getElementById('appMain').innerHTML='<section class="panel access-denied"><h2>Acceso denegado</h2><p>No tenés permisos para acceder a este módulo.</p><button class="button primary" data-module="inicio">Volver al Inicio</button></section>';document.querySelector('[data-module="inicio"]')?.addEventListener('click',()=>openModule('inicio'));history.replaceState(null,'','#inicio');return;}
-  if(id==='seguridad-marca'&&currentModule===id&&document.querySelector('#appMain [data-bs-root]')){
+  if(['seguridad-marca','monitoreo-clientes'].includes(id)&&currentModule===id&&document.querySelector('#appMain [data-bs-root],#appMain [data-cw-root]')){
     document.getElementById('sidebar').classList.remove('is-open');
     return;
   }
@@ -280,6 +281,7 @@ function bindModuleActions(id){
   if(id==='configuracion')window.CVStudioSettings?.bind(document.getElementById('appMain'));
   if(id==='colaboradores')window.CVStudioCollaborators?.bind(document.getElementById('appMain'));
   if(id==='evaluaciones')window.CVStudioEvaluations?.bind(document.getElementById('appMain'));
+  if(id==='monitoreo-clientes')window.CVStudioClientProjects?.bind(document.getElementById('appMain'));
   if(id==='seguridad-marca')window.CVStudioBrandSecurity?.bind(document.getElementById('appMain'));
 }
 
@@ -319,10 +321,11 @@ document.getElementById('quickActions').onclick=()=>{if(!window.CVStudioAccess?.
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('globalSearch').focus()}if(e.key==='Escape')closeModal()});
 
 renderers['asistente-ia']=()=>window.CVStudioCVAI?.render?.() || '<section class="panel"><h2>Asistente CV</h2><p>Recargá para abrir el módulo.</p></section>';
+renderers['monitoreo-clientes']=()=>window.CVStudioClientProjects.render();
 renderers['seguridad-marca']=()=>window.CVStudioBrandSecurity.render();
 document.addEventListener('cvstudio:brand-access',()=>{
   nav();
-  if(brandLinkPending&&window.CVStudioAccess.canModule('seguridad-marca')&&currentModule==='inicio')openModule('seguridad-marca');
+  if(brandLinkPending&&window.CVStudioAccess.canModule(brandLinkPending)&&currentModule==='inicio')openModule(brandLinkPending);
   brandLinkPending=false;
 });
 document.addEventListener('cvstudio:access-ready',()=>{
