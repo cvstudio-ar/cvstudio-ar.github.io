@@ -375,7 +375,7 @@
     function password(form) {
       const pool=[['upper','ABCDEFGHIJKLMNOPQRSTUVWXYZ'],['lower','abcdefghijklmnopqrstuvwxyz'],['number','0123456789'],['special','!#$%&()*+,-.:;<=>?@[]^_{|}~']]
         .filter(([key])=>form.elements[key].checked).map(([,alphabet])=>alphabet);
-      const size=Number(form.elements.length.value);
+      const size=Number(form.elements.namedItem('length').value);
       if (!pool.length||!Number.isInteger(size)||size<8||size>128) throw new Error('Elegí al menos un tipo de carácter y una longitud entre 8 y 128.');
       const random = upper => {
         const array=new Uint32Array(1);
