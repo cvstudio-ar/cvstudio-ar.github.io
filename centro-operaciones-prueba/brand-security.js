@@ -3,10 +3,12 @@
   const model = window.CVStudioBrandSecurityModel;
   const bucketName = 'cvstudio-marca-privada';
   const allowedMime = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'text/plain'];
-  const labels = { dashboard: 'Resumen', ...Object.fromEntries(Object.entries(model.sections).filter(([id]) => id !== 'settings').map(([id, value]) => [id, value[0]])), reports: 'Informes de seguridad', history: 'Historial' };
+  const labels = { dashboard: 'Resumen', ...Object.fromEntries(Object.entries(model.sections).filter(([id]) => !['settings','defenseEvent'].includes(id)).map(([id, value]) => [id, value[0]])), reports: 'Informes de seguridad', history: 'Historial' };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
   const closed = status => ['Resuelta', 'Descartada'].includes(status);
   const official = 'https://portaltramites.inpi.gob.ar/MarcasConsultas/Busqueda';
+  const bulletinCatalog = 'https://portaltramites.inpi.gob.ar/Boletines';
+  const oppositionService = 'https://www.argentina.gob.ar/servicio/oponerse-una-marca';
   const sources = {
     'Expediente INPI': official,
     'Boletín de Marcas': 'https://portaltramites.inpi.gob.ar/Boletines/Index',
@@ -45,6 +47,7 @@
   let available = false;
   let relatedClasses = [];
   let authorized = false;
+  let activeCase = null;
 
   const db = () => window.cvstudioSupabase;
   const allowed = () => window.CVStudioAccess?.canModule('seguridad-marca') === true;
@@ -75,16 +78,32 @@
   }
   const group = kind => records.filter(row => row.kind === kind);
   const openAlerts = () => group('alert').filter(row => !closed(row.data.status));
-  const due = () => group('deadline').filter(row => model.reminderLevel(row.data) !== null);
-  const count = () => allowed() && available ? openAlerts().length + due().length : 0;
+  const unreadAlerts = () => openAlerts().filter(row => row.data.status !== 'Revisada');
+  const caseReminder = row => ({date:row.data.date || row.data.opposition,status:row.data.status,reminders:[30,15,7,1]});
+  const due = () => [...group('deadline'),...group('defense').map(row=>({...row,data:{...row.data,...caseReminder(row)}}))]
+    .filter(row => model.reminderLevel(row.data) !== null);
+  const count = () => allowed() && available ? unreadAlerts().length + due().length : 0;
   const find = id => records.find(row => row.id === id);
   const formatDay = date => date ? date.split('-').reverse().join('/') : 'Sin verificar';
-  const timestamp = value => new Intl.DateTimeFormat('es-AR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date(value));
+  const argentinaTime = new Intl.DateTimeFormat('es-AR', {
+    year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit',
+    hourCycle:'h23', timeZone:'America/Argentina/Buenos_Aires'
+  });
+  function timestamp(value) {
+    const date = new Date(value);
+    if (!value || !Number.isFinite(date.getTime())) return 'Sin verificar';
+    const parts = Object.fromEntries(argentinaTime.formatToParts(date).map(({type,value})=>[type,value]));
+    return parts.day + '/' + parts.month + '/' + parts.year + ' · ' + parts.hour + ':' + parts.minute + ' h';
+  }
   const pill = (label, tone = '') => '<span class="bs-pill ' + tone + '">' + esc(label) + '</span>';
   const button = (label, attr, value = '') => '<button type="button" class="bs-button" data-' + attr + '="' + esc(value) + '">' + esc(label) + '</button>';
 
-  async function save(kind, raw, existing, attachment) {
-    const data = model.validate(kind, raw);
+  async function save(kind, raw, existing, attachment, links = {}) {
+    const input = model.validate(kind, raw);
+    const editable = ['alert','watch','defense','document','defenseEvent'].includes(kind) ? new Set(model.sections[kind][1].map(([key])=>key)) : null;
+    const data = existing && editable ? {...Object.fromEntries(Object.entries(existing.data).filter(([key])=>!editable.has(key))),...input} : input;
+    Object.assign(data,links);
+    if (kind === 'defense' && !data.published) delete data.opposition;
     const id = existing?.id || crypto.randomUUID();
     if (attachment) {
       const path = id + '/original';
@@ -95,12 +114,21 @@
         await db().storage.from(bucketName).remove([path]);
         throw error;
       }
-      return;
+      return id;
     }
     if (existing) {
       const matches = unwrap(await db().from('cvstudio_brand_records').update({ data }).eq('id', id).eq('updated_at', existing.updated_at).select('id'));
       if (!matches.length) throw new Error('El registro cambió en otra sesión. Actualizá la vista antes de volver a guardar.');
     } else unwrap(await db().from('cvstudio_brand_records').insert({ id, kind, data }));
+    return id;
+  }
+  async function setAlertStatus(row, status) {
+    const changes = {...row.data,status};
+    const matches = unwrap(await db().from('cvstudio_brand_records').update({data:changes})
+      .eq('id',row.id).eq('kind','alert').eq('updated_at',row.updated_at).select('id,data,updated_at'));
+    if (!matches.length) throw new Error('La alerta cambió en otra sesión. Volvé a abrir Alertas para actualizarla.');
+    records = records.map(item=>item.id === row.id ? {...item,...matches[0]} : item);
+    window.dispatchEvent(new Event('cvstudio:brand-alerts'));
   }
   async function event(action, id = null) {
     unwrap(await db().rpc('cvstudio_brand_event', { event_action: action, item_id: id }));
@@ -132,8 +160,8 @@
       : '<input' + name + ' type="' + (type || 'text') + '" maxlength="240" value="' + esc(value) + '">';
     return '<label>' + label + input + '</label>';
   }
-  function editor(kind, row) {
-    const data = row?.data || { status: kind === 'brand' ? '' : 'Pendiente', title: kind === 'brand' ? 'CVSTUDIO ARGENTINA' : '', class: kind === 'brand' ? '42' : '', office: kind === 'brand' ? 'Instituto Nacional de la Propiedad Industrial' : '', type: kind === 'brand' ? 'Denominativa' : '' };
+  function editor(kind, row, preset = {}) {
+    const data = row?.data || { status: kind === 'brand' ? '' : 'Pendiente', title: kind === 'brand' ? 'CVSTUDIO ARGENTINA' : '', class: kind === 'brand' ? '42' : '', office: kind === 'brand' ? 'Instituto Nacional de la Propiedad Industrial' : '', type: kind === 'brand' ? 'Denominativa' : '', ...preset };
     return '<form data-bs-form="' + kind + '" data-id="' + esc(row?.id) + '" class="bs-editor"><h3>' + (row ? 'Editar registro' : kind === 'brand' ? 'Completar ficha privada' : 'Nuevo registro') + '</h3><div class="bs-fields">' +
       model.sections[kind][1].map(schema => field(schema, data)).join('') +
       (kind === 'document' && !row ? '<label>Archivo<input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" required></label>' : '') +
@@ -150,14 +178,42 @@
       row.kind === 'document' ? 'Cargado ' + timestamp(row.created_at) : '', data.tags, data.source
     ].filter(Boolean);
     const tone = v => v === 'Crítico' || v === 'vencida' ? 'critical' : v === 'Alto' || v === 'Advertencia' ? 'warning' : v === 'Verificado' || v === 'Resuelta' ? 'verified' : '';
-    return '<article class="bs-row"><div><strong>' + esc(data.title) + '</strong><div class="bs-muted">' + esc(detail.join(' · ')) + '</div>' +
+    return '<article class="bs-row" tabindex="-1" data-bs-record-id="' + esc(row.id) + '"><div><strong>' + esc(data.title) + '</strong><div class="bs-muted">' + esc(detail.join(' · ')) + '</div>' +
       (row.file ? '<div class="bs-hash">SHA-256 ' + esc(row.file.sha256) + '</div>' : '') +
       (score ? '<div class="bs-muted">Similitud textual ' + score.text + '% · fonética ' + score.sound + '%</div>' : '') +
       '</div><div class="bs-actions">' + (data.status ? pill(data.status, tone(data.status)) : '') +
       (data.risk || score ? pill(data.risk || score.risk, tone(data.risk || score.risk)) : '') +
       (level !== null ? pill(typeof level === 'number' ? 'Aviso de ' + level + ' días' : level, tone(level)) : '') +
       button('Editar', 'bs-edit', row.id) + (row.file ? button('Vista previa', 'bs-preview', row.id) + button('Descargar', 'bs-download', row.id) : '') +
+      (row.kind === 'incident' ? button('Gestionar en Defensa de marca','bs-case-from-incident',row.id) : '') +
       (row.kind === 'privacy' && data.letter ? button('Exportar borrador', 'bs-print-item', row.id) : '') + '</div></article>';
+  }
+  const displayChange = value => value == null || value === '' ? 'Sin dato previo' :
+    String(value).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g,'$3/$2/$1');
+  function alertCard(row) {
+    const data = row.data;
+    const changes = Object.entries(data.changes || {}).filter(([key])=>Object.hasOwn(reviewLabels,key));
+    const firstLoad = new Set(data.firstLoad || []);
+    const firstOnly = changes.length > 0 && changes.every(([key])=>firstLoad.has(key));
+    const title = data.reviewId ? firstOnly ? 'Primera carga del expediente' : 'Novedad del INPI' :
+      String(data.title).replace(/^(Cambios en el expediente INPI) · \d{4}-\d{2}-\d{2} .+$/,'$1');
+    const status = data.status || 'Pendiente';
+    const icon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s7-3.4 7-10V6l-7-3-7 3v6c0 6.6 7 10 7 10Z"/><path d="M12 8v5m0 3v1"/></svg>';
+    const detail = changes.length ? '<dl class="bs-alert-changes">' + changes.map(([key,values]) =>
+      '<div><dt>' + esc(reviewLabels[key]) + (firstLoad.has(key) ? ' ' + pill('Primera carga') : '') + '</dt>' +
+      '<dd><span>Anterior</span>' + esc(displayChange(values.before)) + '</dd><dd><span>Nuevo</span>' +
+      esc(displayChange(values.after)) + '</dd></div>').join('') + '</dl>' : '';
+    return '<article class="bs-row bs-alert-card' + (!closed(status) && status !== 'Revisada' ? ' bs-alert-unread' : '') + '">' +
+      '<header><span class="bs-alert-icon">' + icon + '</span><div><h3>' + esc(title) + '</h3><p class="bs-muted">' +
+      (data.source ? esc(data.source) + ' · ' : '') + '<time datetime="' + esc(data.occurredAt || row.created_at) + '">' +
+      esc(timestamp(data.occurredAt || row.created_at)) + '</time></p></div><div class="bs-actions">' +
+      pill(status, closed(status) || status === 'Revisada' ? 'verified' : '') + (data.risk ? pill(data.risk, data.risk === 'Alto' ? 'warning' : '') : '') +
+      '</div></header>' + detail + (data.notes && !changes.length ? '<p class="bs-alert-notes">' + esc(data.notes) + '</p>' : '') +
+      '<footer class="bs-actions">' + (data.reviewId ? button('Ver expediente', 'bs-alert-review', data.reviewId) :
+        data.caseId ? button('Ver expediente', 'bs-case', data.caseId) : '') +
+      (!closed(status) && status !== 'Revisada' ? button('Marcar como revisada', 'bs-alert-seen', row.id) : '') +
+      (!closed(status) ? button('Resolver alerta', 'bs-alert-resolve', row.id) : '') +
+      button('Editar', 'bs-edit', row.id) + '</footer></article>';
   }
   function summary() {
     const brand = group('brand')[0]?.data;
@@ -233,15 +289,135 @@
       '<section class="bs-tools bs-inpi-history"><header class="bs-block-head"><h3>Bitácora de consultas</h3></header><div data-bs-inpi-history>' + inpiHistory() + '</div></section></div>';
   }
   function inpiHistory() {
-    return reviews.map(row => '<article class="bs-row"><div><strong>' + esc(reviewOutcomes[row.outcome]) + '</strong><div class="bs-muted">' +
+    return reviews.map(row => '<article class="bs-row" tabindex="-1" data-bs-review-id="' + esc(row.id) + '"><div><strong>' + esc(reviewOutcomes[row.outcome]) + '</strong><div class="bs-muted">' +
       esc(row.source + ' · ' + timestamp(row.started_at) + (row.completed_at ? ' · Confirmada ' + timestamp(row.completed_at) : '')) + '</div>' +
       (row.error_type ? '<p>' + esc(row.error_type) + '</p>' : '') +
-      Object.entries(row.changes || {}).map(([key,values]) => '<p>' + esc((reviewLabels[key] || key) + ' · ' + (values.before || 'Sin verificar') + ' → ' + values.after) + '</p>').join('') +
+      Object.entries(row.changes || {}).map(([key,values]) => '<p>' + esc((reviewLabels[key] || key) + ' · ' + displayChange(values.before) + ' → ' + displayChange(values.after)) + '</p>').join('') +
       '</div>' + (row.outcome === 'pending' && row.id !== activeReview ? button('Retomar', 'bs-inpi-resume', row.id) : '') + '</article>').join('') ||
       '<p class="bs-muted">Todavía no hay consultas asistidas registradas.</p>';
   }
+  const watchConfig = () => model.watchConfig(group('settings')[0]?.data);
+  const externalLink = (label,url) => '<a class="bs-button" target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">' + esc(label) + ' ↗</a>';
+  const officialCase = act => /^\d{6,10}$/.test(act || '') ?
+    'https://portaltramites.inpi.gob.ar/MarcasConsultas/Resultado?acta=' + act : official;
+  const linkedCase = (key,id) => group('defense').find(row=>row.data[key] === id);
+  function watchSummary() {
+    const config = watchConfig();
+    const issues = group('bulletin');
+    const issuesLatest = issues[0];
+    const stats = [
+      ['Denominaciones',config.variants.join(' · ')], ['Clases','42 prioritaria' + (config.classes.length > 1 ? ' · ' + config.classes.slice(1).join(', ') : '')],
+      ['Boletines analizados',issues.length], ['Coincidencias de boletines',group('watch').filter(row=>row.data.origin === 'inpi-bulletin').length],
+      ['Alertas pendientes',unreadAlerts().filter(row=>row.data.watchId).length], ['Última revisión',issuesLatest ? timestamp(issuesLatest.updated_at) : 'Sin boletines analizados'],
+      ['Próxima revisión','Al importar un boletín'], ['Integración','PDF local · Consulta diaria sin programar']
+    ];
+    return '<section class="bs-tools bs-watch-panel"><header class="bs-block-head"><div><h3>Analizar un Boletín de Marcas Nuevas</h3>' +
+      '<p class="bs-muted">Descargá el PDF del portal oficial y analizalo en esta pestaña. Se guardan el resumen y las coincidencias.</p></div>' +
+      externalLink('Abrir boletines del INPI',bulletinCatalog) + '</header><dl class="bs-details bs-watch-stats">' +
+      stats.map(([label,value])=>'<div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>').join('') + '</dl>' +
+      '<form data-bs-bulletin><div class="bs-actions bs-toolbar"><label>Boletín PDF<input name="bulletin" type="file" accept=".pdf,application/pdf" required></label>' +
+      '<button class="bs-button bs-primary">Ejecutar vigilancia marcaria</button>' + button('Configurar vigilancia','bs-watch-settings') +
+      '</div><p class="bs-error" data-bs-form-error role="alert"></p></form></section>' +
+      '<section class="bs-tools"><h3>Historial de boletines</h3>' + (issues.length ? issues.map(row=>'<article class="bs-row"><div><strong>' + esc(row.data.title) + '</strong>' +
+      '<p class="bs-muted">Publicado ' + esc(formatDay(row.data.date)) + ' · Analizado ' + esc(timestamp(row.updated_at)) + '</p></div>' +
+      '<p>' + esc(row.data.pages + ' páginas · ' + row.data.entries + ' solicitudes · ' + row.data.matches + ' coincidencias') + '</p>' +
+      (row.data.unnamed || row.data.readable < row.data.pages ? '<p class="bs-muted">' + esc(row.data.unnamed + ' solicitudes de clases vigiladas sin denominación legible') +
+      (row.data.readable < row.data.pages ? esc(' · ' + (row.data.pages - row.data.readable) + ' páginas sin texto suficiente') : '') + '</p>' : '') + '</article>').join('') :
+      '<p class="bs-muted">Todavía no se analizó ningún boletín.</p>') + '</section>' +
+      '<details class="bs-tools"><summary>Importación manual de registros</summary><form data-bs-import><label>Denominación;Clase;Fuente<textarea name="rows" rows="4" maxlength="12000" required></textarea></label><button class="bs-button">Importar</button></form></details>';
+  }
+  function watchRow(row) {
+    const data = row.data;
+    const defense = linkedCase('watchId',row.id);
+    return '<article class="bs-row bs-alert-card"><header><div><h3>' + esc(data.title) + '</h3><p class="bs-muted">' +
+      esc([data.class ? 'Clase ' + data.class : '',data.act ? 'Acta ' + data.act : '',data.source].filter(Boolean).join(' · ')) +
+      '</p></div><div class="bs-actions">' + (data.risk ? pill(data.risk,data.risk === 'Crítico' ? 'critical' : '') : '') + '</div></header>' +
+      (data.reason ? '<p>' + esc(data.reason) + '</p>' : '') + (data.opposition ? '<p class="bs-muted">Publicación ' + esc(formatDay(data.published)) +
+      ' · Oposición estimada hasta ' + esc(formatDay(data.opposition)) + '</p>' : '') +
+      '<footer class="bs-actions">' + (defense ? button('Ver caso de defensa','bs-case',defense.id) :
+        button('Crear caso de defensa','bs-case-from-watch',row.id)) + button('Editar','bs-edit',row.id) + '</footer></article>';
+  }
+  const draftTypes = ['Fundamentos de oposición','Comunicación','Solicitud de retirada','Intimación'];
+  function defenseDraft(row,type) {
+    const data = row.data;
+    const summary = [
+      'BORRADOR PRELIMINAR PARA REVISIÓN PROFESIONAL',
+      type + ' · CVStudio Argentina',
+      'Referencia: ' + data.title + (data.act ? ' · Acta ' + data.act : ''),
+      'Hechos y evidencia: [completar con documentos, titularidad, fechas y alcance verificados].'
+    ];
+    if (type === 'Fundamentos de oposición') {
+      return [...summary, 'Publicación: ' + formatDay(data.published) + ' · Plazo: ' + defenseStatus(row),
+        'Análisis de denominaciones y servicios: [desarrollar alcance, similitudes, diferencias y eventual confusión].',
+        'Fundamento jurídico y petición: [validar la norma aplicable, legitimación, alcance y trámite antes de presentar].'].join('\n\n');
+    }
+    return [...summary, 'Destinatario y canal: [verificar].',
+      type === 'Comunicación' ? 'Motivo y aclaración solicitada: [describir].' :
+        'Contenido a revisar y medida solicitada: [identificar el uso, las URLs, el fundamento y un plazo razonable].',
+      'Firma y revisión: [identificar responsable y someter el texto a revisión antes de comunicarlo].'].join('\n\n');
+  }
+  function defenseStatus(row) {
+    const data = row.data, deadline = caseReminder(row).date;
+    const days = model.daysUntil(deadline);
+    if (!deadline || days === null) return 'Sin vencimiento registrado';
+    const state = days < 0 ? 'Plazo pasado hace ' + Math.abs(days) + ' d' : days === 0 ? 'Vence hoy' : 'Quedan ' + days + ' d';
+    return formatDay(deadline) + ' · ' + (data.date ? 'Fecha confirmada' : 'Fecha estimada') + (closed(data.status) ? '' : ' · ' + state);
+  }
+  function defenseDetail(row) {
+    const data = row.data;
+    const own = group('brand')[0]?.data || {};
+    const config = watchConfig();
+    const log = group('defenseEvent').filter(item=>item.data.caseId === row.id)
+      .sort((a,b)=>b.data.date.localeCompare(a.data.date) || b.created_at.localeCompare(a.created_at));
+    const evidence = group('document').filter(item=>item.data.caseId === row.id);
+    const availableEvidence = group('document').filter(item=>!item.data.caseId);
+    const incident = find(data.incidentId);
+    const shared = model.sharedServiceTerms(config.services,data.notes || '');
+    return '<section class="bs-tools bs-case-panel"><header class="bs-block-head"><div><h3>' + esc(data.title) + '</h3><p class="bs-muted">' +
+      esc([data.type,data.act ? 'Acta ' + data.act : '',data.class ? 'Clase ' + data.class : '',data.source].filter(Boolean).join(' · ')) +
+      '</p></div><div class="bs-actions">' + pill(data.status) + button('Editar caso','bs-edit',row.id) + button('Todos los casos','bs-case-list') + '</div></header>' +
+      '<dl class="bs-details bs-watch-stats"><div><dt>Publicación oficial</dt><dd>' + esc(formatDay(data.published)) +
+      '</dd></div><div><dt>Plazo de oposición</dt><dd>' + esc(defenseStatus(row)) +
+      '</dd></div><div><dt>Recordatorios</dt><dd>' + (caseReminder(row).date ? '30, 15, 7 y 1 día antes · campana del Centro' : 'Disponibles al registrar un vencimiento') +
+      '</dd></div></dl><div class="bs-actions">' + (data.act ? externalLink('Ver expediente oficial',officialCase(data.act)) : '') +
+      externalLink('Trámite oficial de oposición',oppositionService) +
+      (/^https?:\/\//i.test(data.url || '') ? externalLink('Abrir referencia del uso observado',data.url) : '') +
+      (incident ? button('Ver incidente vinculado','bs-case-incident',incident.id) : '') +
+      button('Informe comparativo PDF','bs-case-report',row.id) + '</div></section>' +
+      '<section class="bs-tools"><h3>Comparación preliminar</h3><p class="bs-muted">Requiere revisión profesional antes de usarla en una actuación.</p>' +
+      '<dl class="bs-details"><div><dt>' + esc(own.title || 'CVStudio Argentina') + (own.class ? ' · Clase ' + esc(own.class) : '') +
+      '</dt><dd>' + esc(config.services) + '</dd></div><div><dt>' + esc(data.title) + '</dt><dd>' +
+      esc(data.notes || 'Servicios o descripción pendientes de documentar.') + (data.servicesPartial ? ' · El boletín abrevia este listado.' : '') + '</dd></div></dl>' +
+      (data.reason ? '<p>' + esc(data.reason) + ' · Variante: ' + esc(data.variant) + '</p>' : '') +
+      '<p class="bs-muted">' + esc(shared.length ? 'Términos compartidos: ' + shared.join(', ') : 'Sin términos compartidos identificados en los servicios informados.') +
+      '</p>' + (data.assessment ? '<p class="bs-case-text">' + esc(data.assessment) + '</p>' : '') + '</section>' +
+      '<section class="bs-tools"><header class="bs-block-head"><h3>Documentación y evidencias</h3>' +
+      button('Agregar evidencia a la bóveda','bs-case-evidence',row.id) + '</header>' +
+      (availableEvidence.length ? '<form data-bs-case-link="' + esc(row.id) + '" class="bs-actions bs-toolbar">' +
+      '<label>Documento existente<select name="document" required><option value="">Seleccionar documento</option>' +
+      availableEvidence.map(doc=>'<option value="' + esc(doc.id) + '">' + esc(doc.data.title) + '</option>').join('') +
+      '</select></label><button class="bs-button">Vincular documento</button><p class="bs-error" data-bs-form-error role="alert"></p></form>' : '') +
+      (evidence.map(rowSummary).join('') || '<p class="bs-muted">Todavía no hay documentos vinculados.</p>') + '</section>' +
+      '<section class="bs-tools"><header class="bs-block-head"><h3>Actuaciones, aranceles y borradores</h3>' +
+      button('Registrar actuación','bs-case-action',row.id) + '</header><div class="bs-actions bs-watch-stats">' +
+      draftTypes.map(type=>button('Preparar ' + type.toLowerCase(),'bs-case-draft',type)).join('') + '</div>' +
+      (log.map(item=>'<article class="bs-row"><div><strong>' + esc(item.data.title) + '</strong><p class="bs-muted">' +
+      esc([formatDay(item.data.date),item.data.type,item.data.amount,draftTypes.includes(item.data.type) ? 'Borrador preliminar para revisión' : ''].filter(Boolean).join(' · ')) +
+      '</p><p class="bs-case-text">' + esc(item.data.notes) + '</p></div>' + button('Editar','bs-edit',item.id) + '</article>').join('') ||
+      '<p class="bs-muted">Todavía no hay actuaciones registradas.</p>') + '</section>';
+  }
+  function defenseList() {
+    const row = find(activeCase);
+    if (row?.kind === 'defense') return defenseDetail(row);
+    return '<div class="bs-actions">' + button('Nuevo caso','bs-add','defense') + '</div><div data-bs-list>' +
+      (group('defense').map(item=>'<article class="bs-row bs-alert-card"><header><div><h3>' + esc(item.data.title) +
+      '</h3><p class="bs-muted">' + esc(item.data.type + ' · ' + defenseStatus(item)) + '</p></div>' + pill(item.data.status) +
+      '</header><footer class="bs-actions">' + button('Abrir caso','bs-case',item.id) + '</footer></article>').join('') ||
+      '<p class="bs-muted">Todavía no hay expedientes internos de defensa.</p>') + '</div>';
+  }
   function section() {
     if (tab === 'dashboard') return summary();
+    if (tab === 'defense') return defenseList();
     if (tab === 'reports') {
       const kinds = ['dashboard','brand','movement','watch','privacy','infrastructure','incident','deadline','document','audit'];
       const volume = kinds.filter(id => id !== 'dashboard').map(id => [labels[id], group(id).length]);
@@ -263,16 +439,18 @@
     }
     const additional = {
       movement: tracking(),
-      deadline: '<p class="bs-muted">Los avisos se basan en las fechas verificadas registradas. Se muestran al abrir el Centro.</p>',
-      alert: '<p class="bs-muted">Campana del Centro disponible. Correo y push sin configurar.</p>' + due().map(rowSummary).join(''),
+      deadline: '<p class="bs-muted">Los avisos se muestran al abrir el Centro. Los plazos estimados de defensa se identifican hasta que se confirme la fecha.</p>' +
+        group('defense').filter(row=>caseReminder(row).date).map(row=>'<article class="bs-row"><div><strong>' + esc(row.data.title) + '</strong>' +
+        '<p class="bs-muted">' + esc(defenseStatus(row)) + '</p></div>' + button('Ver expediente de defensa','bs-case',row.id) + '</article>').join(''),
+      alert: '<p class="bs-muted">' + unreadAlerts().length + ' sin revisar · Horario de Argentina</p>' + due().map(rowSummary).join(''),
       document: '<p class="bs-muted">Documentos privados de hasta 10 MB. Buscá por título, categoría o etiqueta.</p>',
-      watch: '<p class="bs-muted">Clasificación orientativa. Consultá el <a href="https://portaltramites.inpi.gob.ar/Boletines/Index" target="_blank" rel="noreferrer noopener">Boletín de Marcas</a> y registrá o importá las denominaciones seleccionadas.</p><label>Otras clases relacionadas <input data-bs-classes placeholder="Ej. 35, 41" value="' + esc(relatedClasses.join(', ')) + '"></label><details class="bs-tools"><summary>Importar filas separadas por punto y coma</summary><form data-bs-import><label>Denominación;Clase;Fuente<textarea name="rows" rows="4" maxlength="12000" required></textarea></label><button class="bs-button">Importar</button></form></details>',
+      watch: watchSummary(),
       infrastructure: '<p class="bs-muted">Inventario y evidencias manuales. Los controles sin evidencia se mantienen pendientes.</p>',
       audit: '<p class="bs-muted">Revisá texto o código de tus propios recursos. El contenido se procesa localmente en esta pestaña y el informe solo guarda categorías y recuentos.</p><form data-bs-scan class="bs-tools"><label>URL propia<input name="url" type="url" placeholder="https://cvstudio.com.ar/" required></label><label>Código o texto público<textarea name="source" rows="4" maxlength="500000" required></textarea></label><button class="bs-button">Revisar y registrar</button></form>',
       privacy: '<p class="bs-muted">Prepará borradores editables con los modelos de acceso, rectificación, supresión o cese de comunicaciones. <a href="https://www.argentina.gob.ar/aaip/datospersonales/derechos" target="_blank" rel="noreferrer noopener">Derechos y modelos de la AAIP</a>.</p>'
     }[tab] || '';
     return additional + '<div class="bs-actions bs-toolbar"><label>Buscar<input type="search" data-bs-filter></label>' + button('Nuevo registro', 'bs-add', tab) + '</div><div data-bs-list>' +
-      (entries.map(rowSummary).join('') || '<p class="bs-muted">Todavía no hay registros en este apartado.</p>') + '</div>';
+      (entries.map(tab === 'alert' ? alertCard : tab === 'watch' ? watchRow : rowSummary).join('') || '<p class="bs-muted">Todavía no hay registros en este apartado.</p>') + '</div>';
   }
   function printPage(title, lines, popup) {
     const doc = popup.document;
@@ -306,6 +484,7 @@
   function bind(main) {
     const root = main.querySelector('[data-bs-root]');
     if (!root || !allowed()) return;
+    const formLinks = new WeakMap();
     function draw(message = '') {
       if (!root.isConnected || !allowed()) return;
       root.innerHTML = '<nav class="bs-tabs" aria-label="Apartados de protección">' + Object.entries(labels).map(([id, label]) => '<button data-bs-tab="' + id + '"' + (tab === id ? ' aria-current="page"' : '') + '>' + esc(label) + '</button>').join('') +
@@ -313,9 +492,11 @@
         (!['history','reports'].includes(tab) ? button('Imprimir / guardar PDF', 'bs-print') : '') + '</header><p data-bs-message role="status">' + esc(message) + '</p><div data-bs-editor></div>' + section() + '</section>';
     }
     const note = message => { const target = root.querySelector('[data-bs-message]'); if (target) target.textContent = message; };
-    function openEditor(kind, row) {
-      root.querySelector('[data-bs-editor]').innerHTML = editor(kind, row);
-      root.querySelector('[data-bs-editor] input')?.focus();
+    function openEditor(kind, row, preset, links) {
+      const host = root.querySelector('[data-bs-editor]');
+      host.innerHTML = editor(kind, row, preset);
+      if (links) formLinks.set(host.querySelector('form'),links);
+      host.querySelector('input')?.focus();
     }
     async function selectReview(source) {
       const current = reviews.find(row => row.id === activeReview && row.source === source);
@@ -369,6 +550,99 @@
       const hit = ev.target.closest('button');
       if (!hit || !allowed()) return;
       const d = hit.dataset;
+      if (d.bsCase || 'bsCaseList' in d) {
+        activeCase = d.bsCase || null;
+        tab = 'defense';
+        draw();
+        return;
+      }
+      if (d.bsWatchSettings !== undefined) {
+        openEditor('settings',group('settings')[0],{title:'Configuración de vigilancia',phonetic:'Activa'});
+        return;
+      }
+      if (d.bsCaseFromWatch || d.bsCaseFromIncident) {
+        const watch = Boolean(d.bsCaseFromWatch);
+        const reference = find(d.bsCaseFromWatch || d.bsCaseFromIncident);
+        if (reference?.kind !== (watch ? 'watch' : 'incident')) return;
+        const key = watch ? 'watchId' : 'incidentId';
+        const existing = linkedCase(key,reference.id);
+        tab = 'defense';
+        activeCase = existing?.id || null;
+        draw();
+        if (existing) return;
+        const item = reference.data;
+        const details = Object.fromEntries(['risk','reason','variant'].filter(field=>item[field]).map(field=>[field,item[field]]));
+        const type = watch ? 'Oposición marcaria' : item.type === 'Dominio similar' ? 'Dominio' :
+          item.type === 'Uso de logo' ? 'Uso de logo' : 'Identidad digital';
+        openEditor('defense',null,{title:item.title,type,notes:item.notes || '',url:item.url || '',
+          act:item.act,class:item.class,published:item.published,source:item.source},{[key]:reference.id,...details});
+        return;
+      }
+      if (d.bsCaseIncident) {
+        tab = 'incident';
+        draw();
+        [...root.querySelectorAll('[data-bs-record-id]')].find(el=>el.dataset.bsRecordId === d.bsCaseIncident)?.focus();
+        return;
+      }
+      if (d.bsCaseEvidence || d.bsCaseAction || d.bsCaseDraft) {
+        const row = find(d.bsCaseEvidence || d.bsCaseAction || activeCase);
+        if (row?.kind !== 'defense') return;
+        const links = {caseId:row.id};
+        if (d.bsCaseEvidence) openEditor('document',null,{type:'Comunicación'},links);
+        else if (d.bsCaseAction) openEditor('defenseEvent',null,{date:model.today()},links);
+        else if (draftTypes.includes(d.bsCaseDraft)) openEditor('defenseEvent',null,
+          {title:d.bsCaseDraft,type:d.bsCaseDraft,date:model.today(),notes:defenseDraft(row,d.bsCaseDraft)},links);
+        return;
+      }
+      if (d.bsCaseReport) {
+        const reportCase = find(d.bsCaseReport);
+        if (reportCase?.kind !== 'defense') return;
+        const popup = window.open('', '_blank', 'popup');
+        if (!popup) { note('Habilitá la ventana de impresión para guardar el informe como PDF.'); return; }
+        popup.opener = null;
+        try {
+          await event('Exportación de informe',reportCase.id);
+          const data = reportCase.data;
+          const own = group('brand')[0]?.data || {};
+          const items = records.filter(row=>row.data.caseId === reportCase.id && ['document','defenseEvent'].includes(row.kind));
+          printPage('Informe comparativo preliminar',[
+            'Preparado para revisión profesional · ' + timestamp(new Date()),
+            'CVStudio Argentina · Clase ' + (own.class || '42') + '\n' + watchConfig().services,
+            data.title + (data.class ? ' · Clase ' + data.class : '') + (data.act ? ' · Acta ' + data.act : '') + '\n' + (data.notes || ''),
+            'Motivos: ' + (data.reason || 'Pendientes de evaluación') + '\nPublicación: ' + formatDay(data.published) +
+              '\nPlazo: ' + defenseStatus(reportCase),
+            'Estado: ' + data.status + '\n' + (data.assessment || ''),
+            'Evidencias y actuaciones registradas:\n' + items.map(item=>item.data.title).join('\n')
+          ].join('\n\n'),popup);
+        } catch (error) { popup.close(); note(error.message); }
+        return;
+      }
+      if (d.bsAlertReview) {
+        tab = 'movement';
+        draw();
+        const review = [...root.querySelectorAll('[data-bs-review-id]')].find(element=>element.dataset.bsReviewId === d.bsAlertReview);
+        if (review) review.focus();
+        else root.querySelector('[data-bs-inpi-excerpt]')?.focus();
+        return;
+      }
+      if (d.bsAlertSeen || d.bsAlertResolve) {
+        const row = find(d.bsAlertSeen || d.bsAlertResolve);
+        if (row?.kind !== 'alert' || closed(row.data.status)) return;
+        const status = d.bsAlertSeen ? 'Revisada' : 'Resuelta';
+        const controls = [...hit.closest('footer').querySelectorAll('button')];
+        controls.forEach(control=>{control.disabled=true;});
+        try {
+          await setAlertStatus(row,status);
+          if (tab === 'alert') {
+            draw(status === 'Revisada' ? 'Alerta marcada como revisada.' : 'Alerta resuelta.');
+            const message = root.querySelector('[data-bs-message]');
+            message.tabIndex = -1;
+            message.focus({preventScroll:true});
+          }
+        } catch (error) { note(error.message); }
+        finally { controls.forEach(control=>{control.disabled=false;}); }
+        return;
+      }
       if ('bsInpiStart' in d) {
         const source = inpiDraft.source;
         const url = sources[source];
@@ -506,18 +780,6 @@
         target.form.querySelector('[data-bs-inpi-error]').hidden = inpiDraft.outcome !== 'error';
         keepDraft();
       }
-      if (ev.target.matches('[data-bs-classes]')) {
-        const classes = parseClasses(ev.target.value);
-        if (classes.length !== new Set(ev.target.value.split(',').map(value => value.trim()).filter(Boolean)).size) {
-          note('Ingresá clases del 1 al 45 separadas por comas.');
-          return;
-        }
-        try {
-          await save('settings', { title: 'Clases relacionadas', classes: classes.join(', ') }, group('settings')[0]);
-          await load();
-          draw('Clases relacionadas guardadas.');
-        } catch (error) { note(error.message); }
-      }
     });
     root.addEventListener('paste', ev => {
       const target = ev.target;
@@ -552,7 +814,7 @@
     });
     root.addEventListener('submit', async ev => {
       const form = ev.target;
-      if (!form.matches('[data-bs-form], [data-bs-scan], [data-bs-import], [data-bs-inpi-finish]')) return;
+      if (!form.matches('[data-bs-form], [data-bs-scan], [data-bs-import], [data-bs-inpi-finish], [data-bs-bulletin], [data-bs-case-link]')) return;
       ev.preventDefault();
       if (!allowed() || form.dataset.busy) return;
       form.dataset.busy = '1';
@@ -561,7 +823,25 @@
       try {
         const fields = new FormData(form);
         let message = 'Registro guardado.';
-        if (form.hasAttribute('data-bs-inpi-finish')) {
+        if (form.hasAttribute('data-bs-bulletin')) {
+          const {readBulletinPdf} = await import('./brand-inpi-document.mjs?v=20261209-vigilancia');
+          const scanner = window.CVStudioInpiBulletin.createBulletinScanner(watchConfig(),group('brand')[0]?.data.act);
+          const result = await readBulletinPdf(fields.get('bulletin'),scanner,(page,total)=>{
+            if (form.isConnected) note('Analizando página ' + page + ' de ' + total + '…');
+          });
+          if (!form.isConnected || !allowed()) return;
+          const {matches,...bulletin} = result;
+          const candidates = matches.map(({reasons,opposition,...match})=>({...match,reason:reasons.join(' · ')}));
+          const saved = unwrap(await db().rpc('cvstudio_brand_save_bulletin',{bulletin,candidates}));
+          message = 'Boletín ' + saved.number + ' analizado. ' + saved.matches + ' coincidencias orientativas · ' +
+            saved.cases + ' expedientes internos nuevos.';
+        } else if (form.hasAttribute('data-bs-case-link')) {
+          const document = find(fields.get('document'));
+          const defense = find(form.dataset.bsCaseLink);
+          if (defense?.kind !== 'defense' || document?.kind !== 'document' || document.data.caseId) throw new Error('El documento ya está vinculado o no está disponible.');
+          await save('document',document.data,document,null,{caseId:defense.id});
+          message = 'Documento vinculado a la defensa.';
+        } else if (form.hasAttribute('data-bs-inpi-finish')) {
           const outcome = fields.get('outcome');
           const observed = Object.fromEntries(model.inpiFields.map(([key]) => [key, String(fields.get(key) || '').trim()])
             .filter(([key,value]) => value && !inpiDraft.ambiguous.includes(key) &&
@@ -601,15 +881,24 @@
         } else {
           const kind = form.dataset.bsForm;
           const raw = Object.fromEntries(fields);
+          if (kind === 'settings') {
+            const classes = String(raw.classes || '').split(',').map(value=>value.trim()).filter(Boolean);
+            if (parseClasses(classes.join(',')).length !== new Set(classes).size) throw new Error('Ingresá clases del 1 al 45 separadas por comas.');
+            const variants = String(raw.variants || '').split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+            if (variants.length > 20 || variants.some(value=>value.length > 100 || value.replace(/[^\p{L}\p{N}]/gu,'').length < 5)) {
+              throw new Error('Ingresá hasta 20 variantes, una por línea y entre 5 y 100 caracteres.');
+            }
+          }
           if (kind === 'deadline') raw.reminders = fields.getAll('reminders').map(Number);
           const file = kind === 'document' && !form.dataset.id ? await attachment(fields.get('file')) : null;
-          await save(kind, raw, find(form.dataset.id), file);
+          const id = await save(kind, raw, find(form.dataset.id), file, formLinks.get(form));
+          if (kind === 'defense' && tab === 'defense') activeCase = id;
         }
         await load();
         draw(message);
       } catch (error) {
         const host = form.querySelector('[data-bs-form-error]');
-        if (host) host.textContent = error.message;
+        if (host) { host.textContent = error.message; if (form.hasAttribute('data-bs-bulletin')) note(''); }
         else note(error.message);
       } finally {
         delete form.dataset.busy;
@@ -637,6 +926,7 @@
       records = [];
       history = [];
       reviews = [];
+      activeCase = null;
       clearDraft();
       available = false;
       sequence++;

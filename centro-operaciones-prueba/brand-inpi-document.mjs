@@ -1,3 +1,32 @@
+async function pdfTask(file) {
+  const data = new Uint8Array(await file.arrayBuffer());
+  if (new TextDecoder().decode(data.slice(0, 5)) !== '%PDF-') throw new Error('El archivo no tiene una cabecera PDF válida.');
+  const lib = await import('./vendor/pdfjs-6.5.438/pdf.min.mjs');
+  lib.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdfjs-6.5.438/pdf.worker.min.mjs', import.meta.url).href;
+  return lib.getDocument({data, isEvalSupported:false, useSystemFonts:false, useWasm:false, disableFontFace:true});
+}
+
+export async function readBulletinPdf(file, scanner, progress) {
+  if (!file?.size || !/\.pdf$/i.test(file.name) || file.size > 100 * 1024 * 1024) {
+    throw new Error('Elegí un PDF del Boletín del INPI de hasta 100 MB.');
+  }
+  const task = await pdfTask(file);
+  try {
+    const doc = await task.promise;
+    if (doc.numPages > 450) throw new Error('El boletín supera el límite de 450 páginas.');
+    for (let index=1;index<=doc.numPages;index++) {
+      const page = await doc.getPage(index);
+      const {items} = await page.getTextContent();
+      scanner.readPage(items.filter(item=>typeof item.str === 'string').map(item=>item.str + (item.hasEOL?'\n':' ')).join(''));
+      page.cleanup();
+      if (index === 1 || index % 5 === 0 || index === doc.numPages) progress?.(index,doc.numPages);
+    }
+    return scanner.finish();
+  } finally {
+    await task.destroy();
+  }
+}
+
 export async function inpiDocumentText(file) {
   if (!file || file.size === 0 || file.size > 10 * 1024 * 1024) {
     throw new Error('Elegí un archivo HTML, TXT o PDF de hasta 10 MB.');
@@ -9,11 +38,7 @@ export async function inpiDocumentText(file) {
     catch { return new TextDecoder('windows-1252').decode(bytes); }
   }
   if (!/\.pdf$/i.test(file.name)) throw new Error('El archivo debe ser HTML, TXT o PDF.');
-  const data = new Uint8Array(await file.arrayBuffer());
-  if (new TextDecoder().decode(data.slice(0, 5)) !== '%PDF-') throw new Error('El archivo no tiene una cabecera PDF válida.');
-  const lib = await import('./vendor/pdfjs-6.5.438/pdf.min.mjs');
-  lib.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdfjs-6.5.438/pdf.worker.min.mjs', import.meta.url).href;
-  const task = lib.getDocument({data, isEvalSupported:false, useSystemFonts:false, useWasm:false, disableFontFace:true});
+  const task = await pdfTask(file);
   try {
     const doc = await task.promise;
     if (doc.numPages > 40) throw new Error('El PDF debe tener como máximo 40 páginas.');

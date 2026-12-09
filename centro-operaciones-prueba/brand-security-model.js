@@ -37,7 +37,7 @@
       ['reminders', 'Avisos', 'reminders'], ['status', 'Estado', statuses], ['notes', 'Observaciones', 'textarea']
     ]],
     alert: ['Alertas', [
-      ['title', 'Alerta', 'text', true], ['risk', 'Nivel', risks], ['status', 'Estado', statuses],
+      ['title', 'Alerta', 'text', true], ['risk', 'Nivel', risks], ['status', 'Estado', [...statuses, 'Revisada']],
       ['notes', 'Detalle', 'textarea']
     ]],
     document: ['Bóveda documental', [
@@ -64,6 +64,22 @@
       ['resolved', 'Fecha de resolución', 'date'], ['source', 'Referencia a evidencia en la bóveda'],
       ['notes', 'Descripción, acciones y comunicaciones', 'textarea']
     ]],
+    defense: ['Defensa de marca', [
+      ['title','Denominación o identificación del conflicto','text',true],
+      ['type','Tipo de conflicto',['Oposición marcaria','Uso de denominación','Uso de logo','Identidad digital','Dominio','Otro'],true],
+      ['status','Estado',['Pendiente','En revisión','En seguimiento','Resuelta','Descartada'],true],
+      ['act','Acta de la contraparte'], ['class','Clase de la contraparte'], ['published','Fecha oficial de publicación','date'],
+      ['source','Fuente de la publicación'],
+      ['date','Vencimiento confirmado en el expediente','date'],
+      ['url','URL de la evidencia o del uso observado','url'],
+      ['notes','Servicios de la contraparte o descripción del conflicto','textarea'],
+      ['assessment','Evaluación y próximos pasos','textarea']
+    ]],
+    defenseEvent: ['Actuaciones de defensa', [
+      ['title','Referencia','text',true], ['date','Fecha','date',true],
+      ['type','Tipo de actuación',['Arancel','Actuación','Respuesta','Resolución','Fundamentos de oposición','Comunicación','Solicitud de retirada','Intimación'],true],
+      ['amount','Importe y moneda'], ['notes','Detalle o borrador editable','textarea',true]
+    ]],
     infrastructure: ['Dominios y plataformas', [
       ['title', 'Dominio, servicio o cuenta', 'text', true],
       ['type', 'Tipo', ['Dominio', 'Hosting', 'Cloudflare', 'Repositorio', 'Base de datos', 'Correo', 'Despliegue', 'Autenticación', 'Red social', 'Publicidad'], true],
@@ -75,7 +91,9 @@
       ['notes', 'Hallazgos enmascarados', 'textarea']
     ]],
     settings: ['Configuración de vigilancia', [
-      ['title', 'Configuración', 'text', true], ['classes', 'Clases relacionadas']
+      ['title', 'Configuración', 'text', true], ['classes', 'Clases relacionadas'],
+      ['variants', 'Variantes ortográficas', 'textarea'], ['phonetic', 'Comparación fonética', ['Activa','Desactivada']],
+      ['ourServices','Servicios propios de referencia','textarea']
     ]]
   };
   const safeFilename = name => String(name).split(/[\\/]/).pop().replace(/[\x00-\x1f\x7f]/g, '').slice(0, 160) || 'documento';
@@ -366,6 +384,13 @@
       if (result.status && !result.source) throw new Error('Indicá la fuente que confirma el estado oficial.');
       if (result.oppositionStart && result.oppositionEnd && result.oppositionStart > result.oppositionEnd) throw new Error('El fin de oposiciones debe ser posterior al inicio.');
     }
+    if (kind === 'defense') {
+      if (result.act && !/^\d{6,10}$/.test(result.act)) throw new Error('Ingresá un número de acta válido.');
+      if (result.class && !/^(?:[1-9]|[1-3]\d|4[0-5])$/.test(result.class)) throw new Error('Ingresá una clase del 1 al 45.');
+      if (result.published && !result.source) throw new Error('Indicá la fuente que confirma la publicación.');
+      if (result.date && result.published && result.date < result.published) throw new Error('El vencimiento es anterior a la publicación.');
+      if (result.published) result.opposition = oppositionEstimate(result.published);
+    }
     return result;
   }
 
@@ -408,6 +433,47 @@
     return { text, sound, risk };
   }
 
+  const watchNames = ['CVSTUDIO ARGENTINA','CVSTUDIO','CV STUDIO','CV STUDIO ARGENTINA'];
+  function watchConfig(settings = {}) {
+    const variants = [...new Set([...watchNames, ...String(settings.variants || '').split(/\r?\n/).map(value=>value.trim())
+      .filter(value=>value.length <= 100 && normalize(value).length >= 5).map(value=>value.toUpperCase())])].slice(0,24);
+    const classes = ['42', ...new Set(String(settings.classes || '').split(',').map(value=>value.trim())
+      .filter(value=>value !== '42' && /^(?:[1-9]|[1-3]\d|4[0-5])$/.test(value)))];
+    return {variants,classes,phonetic:settings.phonetic !== 'Desactivada',
+      services:settings.ourServices || 'Diseño, desarrollo y alojamiento de sitios web. Diseño, desarrollo y programación de software. Almacenamiento electrónico de datos.'};
+  }
+  function sharedServiceTerms(ours,theirs) {
+    const terms = ['software','programacion','alojamiento','almacenamiento','desarrollo','sitios web','plataformas','electronico','informatica'];
+    const left = normalize(ours), right = normalize(theirs);
+    return terms.filter(term=>left.includes(normalize(term)) && right.includes(normalize(term)));
+  }
+  function rankWatchMatch(record,config) {
+    if (!config.classes.includes(record.class)) return null;
+    const name = normalize(record.title);
+    let best = null;
+    for (const variant of config.variants) {
+      const target = normalize(variant);
+      const text = similarity(target,name);
+      const sound = config.phonetic ? similarity(phonetic(variant),phonetic(record.title)) : 0;
+      const partial = name !== target && name.includes(target);
+      if (text < 80 && sound < 85 && !partial) continue;
+      const score = Math.max(text,sound,partial ? 90 : 0);
+      if (!best || score > best.score) best = {variant,text,sound,partial,score};
+    }
+    if (!best) return null;
+    const risk = record.class === '42' && best.text === 100 ? 'Crítico' :
+      best.score >= 90 ? 'Alto' : 'Medio';
+    const common = sharedServiceTerms(config.services,record.services || '');
+    const reasons = [
+      best.text === 100 ? 'Coincidencia textual exacta' : 'Similitud textual: ' + best.text + '%',
+      config.phonetic ? 'Similitud fonética: ' + best.sound + '%' : '',
+      best.partial ? 'La denominación contiene la variante monitoreada' : '',
+      record.class === '42' ? 'Clase prioritaria 42' : 'Clase adicional ' + record.class,
+      common.length ? 'Términos de servicios compartidos: ' + common.join(', ') : ''
+    ].filter(Boolean);
+    return {risk, variant:best.variant, reasons};
+  }
+
   function reviewSource(text) {
     const checks = [
       ['Referencia a un expediente', /portaltramites\.inpi\.gob\.ar[^\s"'<>]*|(?:acta|expediente)\s*(?:n[.°º]*\s*)?[:#-]?\s*\d{5,}/gi],
@@ -419,7 +485,7 @@
     return checks.map(([label, pattern]) => ({ label, count: [...text.matchAll(pattern)].length })).filter(row => row.count);
   }
 
-  const model = { sections, statuses, reminders, inpiFields, parseInpiExcerpt, parseInpiHtml, inpiPlaceholder, safeFilename, validate, today, daysUntil, oppositionEstimate, reminderLevel, assess, reviewSource };
+  const model = { sections, statuses, reminders, inpiFields, parseInpiExcerpt, parseInpiHtml, inpiPlaceholder, safeFilename, validate, today, daysUntil, oppositionEstimate, reminderLevel, assess, watchConfig, rankWatchMatch, sharedServiceTerms, reviewSource };
   if (typeof module !== 'undefined') module.exports = model;
   else window.CVStudioBrandSecurityModel = model;
 })();

@@ -93,6 +93,37 @@ body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav [data
 .bs-workspace .bs-file-picker input{width:min(100%,16rem);max-width:100%;min-width:0;padding:.2rem;border:0}
 .bs-workspace .bs-file-picker input::file-selector-button{border:1px solid #5073a6;border-radius:6px;background:#24436d;color:#f1f6ff;padding:.35rem .5rem;cursor:pointer}
 .bs-workspace :is(input,textarea,select):focus{border-color:#80adf9}
+.bs-alert-card{display:grid;gap:.85rem;margin:.75rem 0;padding:clamp(.8rem,2vw,1.2rem);border:1px solid #314866;border-radius:13px;background:linear-gradient(142deg,#17263c,#101b2c);box-shadow:0 7px 17px #060b1560}
+.bs-alert-unread{border-inline-start:3px solid #78aaff}
+.bs-alert-card>header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:.75rem}
+.bs-alert-card>header:not(:has(>.bs-alert-icon)){grid-template-columns:minmax(0,1fr) auto}
+.bs-alert-icon{display:grid;place-items:center;width:2.65rem;height:2.65rem;background:#203b63;color:#9fc4ff;border:1px solid #405e87;border-radius:10px}
+.bs-alert-card h3,.bs-alert-card p{margin:0}
+.bs-alert-card header p{margin-top:.3rem}
+.bs-alert-card>footer{padding-top:.75rem;border-top:1px solid #30425e}
+.bs-alert-card [data-bs-alert-review]{background:#234477;border-color:#5b82b9}
+.bs-alert-card .bs-button:focus-visible{outline:2px solid #9fc4ff;outline-offset:2px}
+.bs-alert-changes{display:grid;gap:.45rem;margin:0}
+.bs-alert-changes>div{display:grid;grid-template-columns:minmax(0,1.05fr) repeat(2,minmax(0,1fr));gap:.65rem;padding:.65rem .75rem;background:#101c2c;border:1px solid #2d415e;border-radius:8px}
+.bs-alert-changes dt{font-weight:650;align-self:center}
+.bs-alert-changes dd{margin:0;min-width:0}
+.bs-alert-changes dd>span{display:block;margin-bottom:.2rem;color:#afc3e0;font-size:.76rem}
+.bs-alert-changes dd:last-child{color:#d7e8ff}
+[data-bs-review-id]:focus{outline:2px solid #84b2ff;outline-offset:4px;border-radius:6px}
+.bs-watch-stats{margin-block:.85rem}
+.bs-watch-stats>div{background:#182a43;border:1px solid #334b6e}
+.bs-watch-stats dd{color:#e3efff;overflow-wrap:anywhere}
+.bs-watch-panel .bs-toolbar{gap:.75rem;align-items:end}
+.bs-watch-panel input::file-selector-button{border:1px solid #5374a6;border-radius:6px;background:#24436d;color:#f1f6ff;padding:.35rem .5rem;cursor:pointer}
+.bs-case-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.bs-case-panel .bs-actions{margin-block:.5rem}
+.bs-case-panel .bs-details dt{color:#a9c2e4}
+@media(max-width:600px){
+  .bs-alert-card>header{grid-template-columns:auto minmax(0,1fr)}
+  .bs-alert-card>header>.bs-actions{grid-column:2}
+  .bs-alert-changes>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bs-alert-changes dt{grid-column:1/-1}
+}
 @media(max-width:1100px){.bs-inpi-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
   body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .app-shell{grid-template-columns:minmax(0,1fr)}
