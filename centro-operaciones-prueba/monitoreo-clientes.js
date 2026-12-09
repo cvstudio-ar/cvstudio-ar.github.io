@@ -6,13 +6,57 @@
   const time = value => value ? stamp.format(new Date(value)) : '—';
   const date = value => value ? value.split('-').reverse().join('/') : '—';
   const local = value => value ? new Date(new Date(value).valueOf()-10800000).toISOString().slice(0,16) : '';
-  const unwrap = result => { if (result.error) throw new Error(result.error.message); return result.data; };
+  const unwrap = result => {
+    if (result.error) throw Object.assign(new Error(result.error.message),{code:result.error.code,status:result.status});
+    return result.data;
+  };
   const url = input => {
     try {
       const value = new URL(input);
       return ['http:','https:'].includes(value.protocol) && !value.username && !value.password && !value.search && !value.hash ? value.href : '';
     } catch { return ''; }
   };
+  const enteredUrl = value => value && url(/^[a-z][a-z0-9+.-]*:\/\//i.test(value)?value:'https://'+value);
+  const siteKey = value => value?.replace(/^https?:\/\/(?:www\.)?/,'').replace(/\/+$/,'');
+  const publicSite = value => {
+    if (!value || value.length>840 || /%(?:0[\da-f]|1[\da-f]|7f|2f|5c)/i.test(value)) return false;
+    const site=new URL(value);
+    return !site.port && site.hostname.length<=253 &&
+      /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(site.hostname) &&
+      !/(?:^|\.)(?:localhost|local|internal|lan|test|example|invalid|onion)$/.test(site.hostname);
+  };
+  function showFieldError(input,message) {
+    const label=input.closest('label');
+    let feedback=label.querySelector('[data-cw-field-error]');
+    if(!message){
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+      feedback?.remove();
+      return;
+    }
+    if(!feedback){
+      feedback=document.createElement('small');
+      feedback.id='cw-client-error-'+input.name;
+      feedback.dataset.cwFieldError='';
+      label.append(feedback);
+    }
+    feedback.textContent=message;
+    input.setAttribute('aria-invalid','true');
+    input.setAttribute('aria-describedby',feedback.id);
+  }
+  function clientFormStatus(form,message,error=false) {
+    const status=form.querySelector('[data-cw-form-status]');
+    status.textContent=message;
+    status.classList.toggle('cw-error',error);
+  }
+  function clientError(error) {
+    if(error.code==='23505') return 'Ya existe un cliente con esa URL pública. Buscalo en el listado, incluidos los archivados.';
+    if(error.code==='42501') return 'Tu sesión actual no tiene permiso para guardar clientes. Ingresá de nuevo con la cuenta de Dirección.';
+    if(error.code==='PGRST301'||error.status===401) return 'Tu sesión venció. Volvé a ingresar antes de guardar.';
+    if(error.status===0||error.name==='TypeError') return 'No se pudo conectar con el servidor. Revisá tu conexión y volvé a intentar.';
+    if(error.code==='22023'||error.code==='22007'||error.code==='23514') return 'El servidor rechazó los datos. Revisá la URL, las fechas y la autorización de monitoreo.';
+    return error.message||'No se pudo guardar el cliente. Volvé a intentar.';
+  }
   const link = (label,value) => url(value) ? '<a class="button secondary small" target="_blank" rel="noopener noreferrer" href="'+esc(url(value))+'">'+esc(label)+'</a>' : '';
   const button = (label,action,value='',primary=false) => '<button type="button" class="button '+(primary?'primary':'secondary')+' small" data-cw="'+action+'" data-value="'+esc(value)+'">'+esc(label)+'</button>';
   const statuses = {online:'En línea',down:'Caída confirmada',warning:'Respuesta irregular',maintenance:'Mantenimiento',pending:'Sin verificar',paused:'Pausado',archive:'Archivado'};
@@ -85,7 +129,7 @@
       '<label><input type="checkbox"'+attrs+' value="'+esc(option)+'"'+(value.split(',').includes(option)?' checked':'')+'> '+esc(option)+'</label>').join('')+'</fieldset>';
     if(Array.isArray(type)) return '<label>'+label+'<select'+attrs+'><option value="">Seleccionar</option>'+type.map(option =>
       '<option'+(option===value?' selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label>';
-    return '<label>'+label+(type==='textarea'?'<textarea'+attrs+' maxlength="2000">'+esc(value)+'</textarea>':'<input type="'+type+'"'+attrs+' maxlength="'+(key==='site_url'?840:300)+'" value="'+esc(value)+'">')+'</label>';
+    return '<label>'+label+(type==='textarea'?'<textarea'+attrs+' maxlength="2000">'+esc(value)+'</textarea>':'<input type="'+type+'"'+attrs+' maxlength="'+(key==='site_url'?840:key==='name'?120:300)+'" value="'+esc(value)+'">')+'</label>';
   };
   const formData = form => {
     const out={};
@@ -164,16 +208,19 @@
         .sort((a,b)=>a.client.name.localeCompare(b.client.name,'es-AR')*(order==='desc'?-1:1));
       grid.innerHTML=filtered.length?filtered.map(rowCard).join(''):'<div class="cw-box"><h3>'+(targets.length?'No hay resultados':'Todavía no hay clientes registrados')+'</h3><p>'+(targets.length?'Probá con otro filtro.':'Agregá un cliente con una URL pública autorizada para iniciar el seguimiento.')+'</p></div>';
     }
-    function dashboard() {
+    function figuresMarkup() {
       const live=targets.filter(row=>!row.archived_at);
       const now=sums(stats.filter(s=>live.some(row=>row.id===s.target_id&&row.enabled)));
       const count=key=>live.filter(row=>status(row)===key).length;
       const figures=[['Clientes registrados',targets.length],['Webs monitoreadas',live.filter(row=>row.enabled).length],['En línea',count('online')],['Caídas',count('down')],
         ['Advertencias',count('warning')],['En mantenimiento',count('maintenance')],['Respuesta promedio',ms(now.ms_count?now.ms_sum/now.ms_count:null)],
         ['Disponibilidad 24 h',uptime(now)],['Alertas pendientes',alerts.filter(pending).length]];
+      return figures.map(([label,value])=>'<dl class="cw-box"><dt>'+label+'</dt><dd>'+value+'</dd></dl>').join('');
+    }
+    function dashboard() {
       return '<header class="cw-box cw-header"><div><h2>Clientes y monitoreo web</h2><p>Proyectos, infraestructura y disponibilidad de sitios públicos autorizados.</p></div><div class="cw-actions">'+
         button('Agregar cliente','new','',true)+button('Comprobar todos los sitios ahora','all')+button('Actualizar','refresh')+'</div></header>'+
-        '<div class="cw-figures">'+figures.map(([label,value])=>'<dl class="cw-box"><dt>'+label+'</dt><dd>'+value+'</dd></dl>').join('')+'</div>'+
+        '<div class="cw-figures">'+figuresMarkup()+'</div>'+
         '<div class="cw-box cw-controls"><label>Buscar<input type="search" data-cw-search value="'+esc(search)+'" placeholder="Nombre o dominio"></label>'+
         '<label>Estado<select data-cw-filter><option value="all">Todos los activos y pausados</option>'+Object.entries(statuses).map(([key,label])=>'<option value="'+key+'"'+(mask===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
         '<label>Orden<select data-cw-order><option value="asc">Nombre A–Z</option><option value="desc"'+(order==='desc'?' selected':'')+'>Nombre Z–A</option></select></label>'+
@@ -183,14 +230,17 @@
       root.innerHTML='<p data-cw-message role="status" class="cw-message">'+esc(message)+'</p>'+(selected()?detail(selected()):dashboard())+'<div data-cw-editor></div>';
       list();
     }
-    async function load() {
+    async function load(apply=()=>true) {
       const start=new Date(Math.floor((Date.now()-23*3600000)/3600000)*3600000).toISOString();
       const [sites, recent, notifications]=await Promise.all([
         db().from('cvstudio_web_targets').select('*').not('site_url','is',null).order('hostname'),
         db().from('cvstudio_web_stats').select('*').gte('bucket',start),
         db().from('cvstudio_brand_records').select('id,data,created_at').eq('kind','alert').not('data->>clientTarget','is',null).order('created_at',{ascending:false}).limit(500)
       ]);
-      targets=unwrap(sites); stats=unwrap(recent); alerts=unwrap(notifications);
+      const snapshot=[unwrap(sites),unwrap(recent),unwrap(notifications)];
+      if(!apply()) return false;
+      [targets,stats,alerts]=snapshot;
+      return true;
     }
     async function readDetail(row) {
       const start=from(days);
@@ -282,7 +332,7 @@
     }
     function edit(row) {
       const values={...row?.client,site_url:row?.site_url};
-      showEditor(row?'Configuración del cliente':'Agregar cliente','<form data-cw-form="client" data-id="'+esc(row?.id)+'"><div class="cw-fields">'+
+      showEditor(row?'Configuración del cliente':'Agregar cliente','<form data-cw-form="client" data-id="'+esc(row?.id)+'" novalidate><div class="cw-fields">'+
         fields.map(def=>field(def,values,['name','site_url'].includes(def[0]))).join('')+
         '<label>Logo<input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp"></label>'+
         '<label>Frecuencia<select name="frequency">'+[5,10,15,30,60].map(m=>'<option value="'+m+'"'+((row?.frequency||5)===m?' selected':'')+'>Cada '+m+' min</option>').join('')+'</select></label>'+
@@ -293,6 +343,7 @@
         (row?.client.logo?'<label class="cw-check"><input type="checkbox" name="remove_logo"> Quitar logo</label>':'')+
         '<label class="cw-check"><input type="checkbox" name="authorized" required> Confirmo que puedo monitorear este sitio público.</label></div>'+
         '<p>Ingresá enlaces sin parámetros ni credenciales. Podés conservar hasta cuatro sitios de clientes activos y 40 registros en total.</p>'+
+        '<p class="cw-form-status" data-cw-form-status role="status" aria-live="polite"></p>'+
         '<div class="cw-actions"><button class="button primary" type="submit">'+(row?.archived_at?'Restaurar cliente':'Guardar cliente')+'</button>'+
         (row&&!row.archived_at?button('Archivar','archive',row.id):'')+(row?button('Eliminar cliente','delete',row.id):'')+'</div></form>');
     }
@@ -307,24 +358,69 @@
     }
     const project = (kind,fields,item=null,operation='save') => db().rpc('cvstudio_web_project_item',
       {target:current,item:item?.id||null,item_kind:kind,fields,operation,expected:item?.revision||null}).then(unwrap);
-    async function saveClient(form) {
-      const row=targets.find(t=>t.id===form.dataset.id);
+    function validateClient(form) {
       const data=formData(form);
-      const website=url(/^https?:\/\//i.test(data.site_url)?data.site_url:'https://'+data.site_url);
-      if (!website) throw new Error('Ingresá una dirección web pública sin credenciales, parámetros ni fragmentos.');
+      const website=enteredUrl(data.site_url);
       const client=Object.fromEntries(fields.filter(([key])=>key!=='site_url'&&data[key]).map(([key])=>[key,data[key]]));
-      for (const key of ['repo','admin']) if (data[key]) {
-        client[key]=url(data[key]);
-        if (!client[key]) throw new Error('Revisá el formato de los enlaces.');
+      const invalid=new Map();
+      for(const control of form.elements){
+        if(!control.name || !control.willValidate) continue;
+        showFieldError(control,'');
+        if(!control.validity.valid){
+          const hint=control.validity.valueMissing?'Completá este campo obligatorio.':
+            control.validity.typeMismatch?'Ingresá un correo electrónico válido.':control.validationMessage;
+          invalid.set(control.name,hint);
+        }
       }
-      if (form.logoFile.files[0]) client.logo=await logo(form.logoFile.files[0]);
-      else if (!data.remove_logo && row?.client.logo) client.logo=row.client.logo;
+      if(!data.name||data.name.length>120) invalid.set('name','Ingresá un nombre comercial de hasta 120 caracteres.');
+      if(!publicSite(website)||/[\\]/.test(data.site_url||'')) invalid.set('site_url','Ingresá una URL pública sin credenciales, parámetros ni fragmentos.');
+      else if(targets.some(t=>t.id!==form.dataset.id&&siteKey(t.site_url)===siteKey(website)))
+        invalid.set('site_url','Ya hay un cliente con esa URL pública, posiblemente archivado.');
+      if(!form.elements.authorized.checked) invalid.set('authorized','Confirmá que tenés autorización para monitorear este sitio.');
+      if(data.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) invalid.set('email','Ingresá un correo electrónico válido.');
+      if(data.admin){
+        client.admin=enteredUrl(data.admin);
+        if(!client.admin||client.admin.includes('@')||client.admin.length>300) invalid.set('admin','Ingresá una URL del panel válida, sin parámetros ni credenciales.');
+      }
+      if(data.repo){
+        client.repo=enteredUrl(data.repo);
+        if(!/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/.test(client.repo||'')||client.repo.length>300)
+          invalid.set('repo','Ingresá la URL HTTPS del repositorio en GitHub, con propietario y nombre.');
+      }
+      const {maintenance_from:start,maintenance_until:end}=data;
+      if(start&&!end) invalid.set('maintenance_until','Indicá cuándo termina la ventana de mantenimiento.');
+      else if(!start&&end) invalid.set('maintenance_from','Indicá cuándo empieza la ventana de mantenimiento.');
+      else if(start&&end&&end<=start) invalid.set('maintenance_until','El fin del mantenimiento debe ser posterior al inicio.');
+      const image=form.elements.logoFile.files[0];
+      if(image&&(!['image/png','image/jpeg','image/webp'].includes(image.type)||!image.size||image.size>4*1024*1024))
+        invalid.set('logoFile','Elegí una imagen PNG, JPG o WebP de hasta 4 MB.');
+      if(invalid.size){
+        for(const [key,message] of invalid) showFieldError(form.elements[key],message);
+        clientFormStatus(form,'Revisá los campos marcados. Tus datos siguen en el formulario.',true);
+        form.elements[invalid.keys().next().value].focus();
+        return null;
+      }
+      return {data,website,client,image};
+    }
+    async function saveClient(form,{data,website,client,image}) {
+      const row=targets.find(t=>t.id===form.dataset.id);
+      if (image){
+        try {client.logo=await logo(image);}
+        catch {
+          showFieldError(form.elements.logoFile,'No pudimos preparar esta imagen. Probá con otro PNG, JPG o WebP.');
+          const error=new Error('Revisá el logo. Tus datos siguen en el formulario.');
+          error.field='logoFile';
+          throw error;
+        }
+      } else if (!data.remove_logo && row?.client.logo) client.logo=row.client.logo;
       const argTime = value => value ? value+'-03:00' : null;
       const result=unwrap(await db().rpc('cvstudio_web_client_save',{target:row?.id||null,command:'save',payload:{
-        site_url:website,client,authorized:true,enabled:!!data.enabled,check_www:!!data.check_www,frequency:Number(data.frequency),
+        site_url:website,client,authorized:data.authorized==='on',enabled:!!data.enabled,check_www:!!data.check_www,frequency:Number(data.frequency),
         maintenance_from:argTime(data.maintenance_from),maintenance_until:argTime(data.maintenance_until)
       }}));
-      return result.queued?'Cliente guardado. Se solicitó la primera comprobación.':'Cliente guardado.';
+      if(!result?.id) throw new Error('El servidor no confirmó el guardado. Actualizá el listado antes de reintentar.');
+      return {queued:Boolean(result.queued),message:(row?'Cambios guardados.':'Cliente registrado correctamente.')+
+        (result.queued?' Se solicitó la primera comprobación.':'')};
     }
     async function saveItem(form) {
       const kind=form.dataset.kind;
@@ -413,6 +509,7 @@
     }
     root.addEventListener('input',event=>{
       if(event.target.matches('[data-cw-search]')) { search=event.target.value; list(); }
+      if(event.target.matches('form[data-cw-form="client"] [aria-invalid="true"]')) showFieldError(event.target,'');
     });
     root.addEventListener('change',async event=>{
       const el=event.target;
@@ -430,32 +527,77 @@
       }
     });
     root.addEventListener('submit',async event=>{
-      event.preventDefault();
       const form=event.target;
-      if(!form.dataset.cwForm||busy) return;
+      if(!form.dataset.cwForm) return;
+      event.preventDefault();
+      if(busy) return;
+      const kind=form.dataset.cwForm;
+      const values=kind==='client'?validateClient(form):null;
+      if(kind==='client'&&!values) return;
       busy=true;
       const submit=form.querySelector('button[type=submit]');
+      const label=submit.textContent;
       submit.disabled=true;
+      if(kind==='client'){
+        submit.textContent='Guardando…';
+        submit.dataset.cwSaving='';
+        form.setAttribute('aria-busy','true');
+        form.querySelector('.cw-fields').inert=true;
+        clientFormStatus(form,'Guardando cliente…');
+      }
       try {
-        if(form.dataset.cwForm==='password') password(form);
+        if(kind==='password') password(form);
+        else if(kind==='item') await refresh(await saveItem(form));
         else {
-          const result=await (form.dataset.cwForm==='item'?saveItem(form):saveClient(form));
-          await refresh(result);
-          if (result.includes('primera comprobación')) {refreshAttempts=0;autoRefresh();}
+          const result=await saveClient(form,values);
+          editor().replaceChildren();
+          say(result.message);
+          try {await refresh(result.message);}
+          catch {say(result.message+' No pudimos actualizar la lista. Usá «Actualizar» para volver a consultarla.');}
+          if(result.queued){refreshAttempts=0;autoRefresh();}
+          root.querySelector('[data-cw="new"]')?.focus({preventScroll:true});
         }
-      } catch(error){say(error.message);}
-      finally{busy=false;submit.disabled=false;}
+      } catch(error){
+        if(kind==='client'){
+          form.querySelector('.cw-fields').inert=false;
+          const field=error.code==='23505'?'site_url':error.field;
+          const detail=clientError(error);
+          if(field){showFieldError(form.elements[field],detail);form.elements[field].focus();}
+          clientFormStatus(form,detail,true);
+        }else say(error.message);
+      }
+      finally{
+        busy=false;
+        submit.disabled=false;
+        if(kind==='client'){
+          submit.textContent=label;
+          delete submit.dataset.cwSaving;
+          form.removeAttribute('aria-busy');
+          form.querySelector('.cw-fields').inert=false;
+        }
+      }
     });
     let refreshTimer;
-    let refreshAttempts=0;
+    let refreshAttempts=4;
     function autoRefresh() {
       clearTimeout(refreshTimer);
       refreshTimer=setTimeout(async ()=>{
         if(!root.isConnected) return;
-        if(busy||editor().childElementCount){autoRefresh();return;}
-        try {await refresh('Estado actualizado.'); if (++refreshAttempts<4) autoRefresh();}
-        catch(error){say(error.message);}
-      },9000);
+        const overview=root.querySelector('.cw-figures');
+        const canApply=()=>overview?.isConnected&&!busy&&!editor()?.childElementCount&&!document.hidden&&
+          !root.querySelector('[data-cw-list]')?.contains(document.activeElement);
+        if(canApply()){
+          try {
+            if(await load(canApply)){
+              overview.innerHTML=figuresMarkup();
+              list();
+            }
+          }
+          catch { /* The last successfully loaded view remains available. */ }
+        }
+        if(refreshAttempts<4)refreshAttempts++;
+        autoRefresh();
+      },refreshAttempts<4?9000:60000);
     }
     root.addEventListener('click',async event=>{
       const control=event.target.closest('[data-cw]');
@@ -509,6 +651,7 @@
       finally{busy=false;}
     });
     root.innerHTML='<p role="status">Cargando clientes y monitoreo…</p>';
+    autoRefresh();
     refresh('').catch(error=>{root.innerHTML='<p role="status">'+esc(error.message)+'</p>'+button('Reintentar','refresh');});
   }
 })();
