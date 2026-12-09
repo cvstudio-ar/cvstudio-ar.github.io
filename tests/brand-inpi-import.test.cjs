@@ -1,18 +1,23 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { parseInpiExcerpt } = require('../centro-operaciones-prueba/brand-security-model.js');
 
-test('extracts administrative fields from a complete pasted expediente without retaining personal fields', () => {
-  const text = [
-    'Resultado de acta 1234567', 'Datos generales', 'Estado del expediente', 'Examen de fondo',
-    'Titular: Dato privado', 'Domicilio legal: Dato privado', 'Publicación',
-    'Fecha\tNúmero\tTipo', '09/12/2026\t1234\tPublicación'
-  ].join('\n');
-  assert.deepEqual(parseInpiExcerpt(text,'1234567'), {
-    fields:{status:'Examen de fondo',published:'2026-12-09',bulletin:'1234'},
-    ambiguous:[]
-  });
+const capturedFile = process.env.CVSTUDIO_INPI_CAPTURE;
+test('reconciles the official case copy with verified facts and retains only administrative fields',
+  { skip:!capturedFile && 'Provide the locally reviewed, redacted official capture' }, () => {
+    const text = fs.readFileSync(capturedFile, 'utf8');
+    const act = process.env.CVSTUDIO_INPI_ACT;
+    const result = parseInpiExcerpt(text, act);
+    assert.deepEqual(result, {
+      fields:{act,title:'CVSTUDIO ARGENTINA',class:'42',type:'Denominativa',filed:'2026-12-07',
+        location:'2026-12-08 Sector Estudio Fondo 583/25'},
+      absent:['administrativeMovements','published','bulletin','oppositions','oppositionStart','oppositionEnd',
+        'notices','resolution','granted','registration','expires','observations'],
+      unparsed:['status','examination'],
+      ambiguous:[]
+    });
 });
 
 test('rejects a different expediente and excludes conflicting observations or invalid dates', () => {

@@ -4,9 +4,12 @@
   const risks = ['Bajo', 'Medio', 'Alto', 'Crítico'];
   const reminders = [90, 60, 30, 15, 7, 1];
   const inpiFields = [
+    ['act','Número de acta'], ['title','Denominación de la marca'], ['class','Clase'], ['type','Tipo de marca'],
+    ['filed','Fecha de presentación','date'], ['location','Ubicación actual del expediente'],
     ['status','Estado del expediente'], ['examination','Examen de fondo'], ['published','Fecha de publicación','date'],
     ['bulletin','Boletín'], ['oppositionStart','Inicio de oposiciones','date'], ['oppositionEnd','Vencimiento de oposiciones','date'],
     ['oppositions','Oposiciones'], ['observations','Observaciones'], ['administrativeMovements','Movimientos administrativos'],
+    ['notices','Vistas y notificaciones'],
     ['resolution','Número de resolución'], ['granted','Fecha de concesión','date'],
     ['registration','Número de registro'], ['expires','Vencimiento del registro','date']
   ];
@@ -21,7 +24,7 @@
       ['resolution', 'Número de resolución'], ['granted', 'Concesión', 'date'], ['registration', 'Número de registro definitivo'],
       ['expires', 'Vencimiento', 'date'], ['declaration', 'Declaración jurada de uso', 'date'], ['renewal', 'Renovación', 'date'],
       ['notes', 'Observaciones y notificaciones', 'textarea'],
-      ...inpiFields.filter(([key]) => ['examination','oppositions','observations','administrativeMovements'].includes(key))
+      ...inpiFields.filter(([key]) => ['examination','oppositions','observations','administrativeMovements','location','notices'].includes(key))
     ]],
     movement: ['Expediente', [
       ['title', 'Movimiento o consulta', 'text', true], ['date', 'Fecha oficial o de consulta', 'date', true],
@@ -80,15 +83,135 @@
     new Date(value).toISOString().slice(0, 10) === value;
   const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
 
+  function parseInpiPortal(lines, act) {
+    const norm = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim().replace(/[:\s]+$/,'');
+    const captions = new Set([
+      'datos generales','titularidad','gestion del tramite','reglamento de uso','prioridades','publicacion','oposiciones',
+      'vistas y notificaciones','resolucion','dictamenes de recursos y nulidad y caducidad administrativa','renuncias',
+      'ubicacion del expediente','llamados de atencion','reservas por acta','transferencia','cambio de rubro',
+      'pedidos de reconsideracion','demandas','caducidades / nulidades','observaciones','inpi web institucional','contacto'
+    ]);
+    const blocks = new Map();
+    let active;
+    for (const line of lines) {
+      const caption = norm(line);
+      if (captions.has(caption) && !(caption === 'observaciones' && active === blocks.get('pedidos de reconsideracion'))) {
+        active = [];
+        blocks.set(caption, active);
+      } else if (active) active.push(line);
+    }
+    const hasEmpty = block => block?.some(line => /^no se encontraron registros\.?$/i.test(line.trim()));
+    const safe = value => value && value.length <= 240 && !/^(?:[-.\s]+|no se encontraron registros)$/i.test(value) &&
+      !/\b(?:dni|cuit|cuil|domicili?o|apellido|titular|correo)\b|@|\b\d{2}-\d{8}-\d\b/i.test(value);
+    function date(value) {
+      const local = value?.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);
+      const candidate = local ? [local[3],local[2].padStart(2,'0'),local[1].padStart(2,'0')].join('-') : value?.split(/[ T]/)[0];
+      return day(candidate || '') ? candidate : '';
+    }
+    const fields = {act:String(act)};
+    const absent = new Set(), unparsed = new Set(), ambiguous = new Set();
+    function add(key,value) {
+      if (!safe(value) || ambiguous.has(key)) return;
+      if (fields[key] && fields[key] !== value) { delete fields[key]; ambiguous.add(key); }
+      else fields[key] = value;
+    }
+    function pairs(block) {
+      return (block || []).flatMap(line => line.split(/\t+| {2,}/)).flatMap(line => {
+        const pair = line.match(/^([^:]{2,55}):\s*(.+)$/);
+        return pair ? [[norm(pair[1]), pair[2].trim()]] : [];
+      });
+    }
+    function value(block, ...labels) {
+      return pairs(block).filter(([label]) => labels.includes(label)).map(([,text]) => text);
+    }
+    function table(block, headings) {
+      const cells = block.flatMap(line => line.split(/\t+/).map(cell=>cell.trim()).filter(Boolean));
+      const start = cells.findIndex((_,index) => headings.every((label,offset)=>norm(cells[index+offset] || '')===label));
+      if (start < 0) return [];
+      const data = cells.slice(start + headings.length);
+      if (data.length % headings.length) return [];
+      const rows = [];
+      for (let i=0; i<data.length; i+=headings.length) {
+        rows.push(Object.fromEntries(headings.map((label,offset)=>[label,data[i+offset]])));
+      }
+      return rows;
+    }
+    function section(caption, keys, read) {
+      const block = blocks.get(caption);
+      if (hasEmpty(block)) { keys.forEach(key => absent.add(key)); return; }
+      if (block?.length) read(block);
+      for (const key of keys) {
+        if (!fields[key] && !ambiguous.has(key)) (block?.length && key !== 'location' ? ambiguous : unparsed).add(key);
+      }
+    }
+    section('datos generales',['title','type','filed'],block=>{
+      value(block,'denominacion','marca').forEach(text=>add('title',text));
+      value(block,'tipo de marca').filter(text=>/denominativa|mixta|figurativa|tridimensional|sonora|colectiva|certificacion/i.test(norm(text))).forEach(text=>add('type',text));
+      value(block,'presentacion','fecha de presentacion','fecha de ingreso').forEach(text=>add('filed',date(text)));
+      value(block,'estado','estado del expediente').filter(text=>/^(?:en tramite|examen de (?:forma|fondo)|concedida|denegada|rechazada|publicada|abandonada|vencida)$/i.test(norm(text))).forEach(text=>add('status',text));
+      value(block,'examen de fondo').filter(text=>/^(?:pendiente|en curso|aprobado|observado|finalizado)$/i.test(norm(text))).forEach(text=>add('examination',text));
+    });
+    section('titularidad',['class'],block=>{
+      value(block,'clase').filter(text=>/^(?:[1-9]|[1-3]\d|4[0-5])$/.test(text)).forEach(text=>add('class',text));
+    });
+    section('ubicacion del expediente',['location'],block=>{
+      value(block,'ubicacion actual').filter(text=>/^\d{4}-\d{2}-\d{2}\s+(?:sector|departamento|direcci[oó]n|mesa|archivo|[aá]rea)\b/i.test(text)).forEach(text=>add('location',text));
+    });
+    section('gestion del tramite',['administrativeMovements'],block=>{
+      const movements=value(block,'movimiento','gestion','actuacion').filter(text=>/^(?:pase|ingreso|publicacion|examen(?: de forma| de fondo)?|notificacion|resolucion)(?:\s*[·-]\s*\d{1,2}\/\d{1,2}\/\d{4})?$/i.test(norm(text)));
+      if (movements.length) add('administrativeMovements', [...new Set(movements)].join(' · '));
+    });
+    const numbered = text => /^\d[\d./-]{0,30}$/.test(text);
+    section('publicacion',['published','bulletin'],block=>{
+      const rows = table(block,['fecha','numero','tipo']).filter(row=>date(row.fecha) && numbered(row.numero));
+      [...value(block,'fecha','fecha de publicacion'),...rows.map(row=>row.fecha)].forEach(text=>add('published',date(text)));
+      [...value(block,'numero','numero de boletin','boletin'),...rows.map(row=>row.numero)].filter(numbered).forEach(text=>add('bulletin',text));
+    });
+    section('oposiciones',['oppositions','oppositionStart','oppositionEnd'],block=>{
+      const rows = table(block,['oponente','presentacion','fec notif','fec venc','numero','agente','caracter','fec levan','extras'])
+        .filter(row=>date(row.presentacion) && numbered(row.numero));
+      const ids=[...value(block,'numero','nro de oposicion','numero de oposicion'),...rows.map(row=>row.numero)].filter(numbered);
+      if (ids.length) add('oppositions', 'N.º ' + [...new Set(ids)].join(', '));
+      value(block,'inicio de oposiciones').forEach(text=>add('oppositionStart',date(text)));
+      value(block,'vencimiento de oposiciones').forEach(text=>add('oppositionEnd',date(text)));
+    });
+    section('vistas y notificaciones',['notices'],block=>{
+      const rows = table(block,['contestacion','fecha','fec notif','tipo','extras']).filter(row=>date(row.fecha));
+      const dates=[...value(block,'fec notif','fecha de notificacion'),...rows.map(row=>row['fec notif'])].map(date).filter(Boolean);
+      if (dates.length) add('notices','Notificación: ' + [...new Set(dates)].join(', '));
+    });
+    section('resolucion',['resolution','granted','registration','expires'],block=>{
+      const types=value(block,'tipo','tipo de resolucion').filter(text=>/^(?:concedida|denegada|rechazada)$/i.test(text));
+      types.forEach(text=>add('status',text));
+      const granted = types.length > 0 && types.every(text=>norm(text)==='concedida');
+      value(block,'numero de resolucion','nro de resolucion').filter(numbered).forEach(text=>add('resolution',text));
+      value(block,'fecha de concesion',...(granted?['fecha']:[])).forEach(text=>add('granted',date(text)));
+      value(block,'numero de registro',...(granted?['numero']:[])).filter(numbered).forEach(text=>add('registration',text));
+      value(block,'vencimiento','fecha de vencimiento').forEach(text=>add('expires',date(text)));
+    });
+    section('observaciones',['observations'],block=>{
+      value(block,'observacion','observaciones').filter(text=>/^(?:observacion formal|observacion de fondo|vista administrativa|falta de documentacion)$/i.test(norm(text))).forEach(text=>add('observations',text));
+    });
+    for (const key of ['status','examination']) if (!fields[key] && !ambiguous.has(key)) unparsed.add(key);
+    return {fields,ambiguous:[...ambiguous],absent:[...absent],unparsed:[...unparsed]};
+  }
+
   function parseInpiExcerpt(text, act) {
     const clean = value => value.normalize('NFKC').replace(/[\u200B-\u200F\uFEFF]/g,'').trim();
     const normal = value => clean(value).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ');
     const digits = value => value.replace(/\D/g,'');
     const lines = text.split(/\r?\n/).map(clean).filter(Boolean);
     const evidence = lines.join('\n');
+    const expected = String(act || '');
+    const portalHeadings = [...evidence.matchAll(/^resultado de acta[ \t]+(\d+)[ \t]*$/gim)];
+    if (lines.some(line=>/^datos generales:?$/i.test(line)) && portalHeadings.length) {
+      if (!expected || portalHeadings.length !== 1 || portalHeadings[0][1] !== expected) {
+        throw new Error('El contenido debe incluir únicamente el expediente de esta acta.');
+      }
+      return parseInpiPortal(lines, expected);
+    }
     const actNumbers = [...evidence.matchAll(/\bacta(?:\s*\/\s*expediente)?\s*(?:n(?:ro|umero|úmero)?[.°ºo]*\s*)?[:–-]?\s*((?:\d[. ]?){6,10})(?![\d/])/giu)]
       .map(match => digits(match[1]));
-    const expected = String(act || '');
     if (!expected || !actNumbers.includes(expected)) throw new Error('El contenido debe incluir el número de acta de este expediente.');
     if (actNumbers.some(number => number !== expected)) throw new Error('Se detectaron varias actas o un acta distinta. Importá solo el expediente correspondiente.');
 
@@ -108,7 +231,9 @@
     function collect(key, raw) {
       if (!key || typeof raw !== 'string') return;
       let value = clean(raw).replace(/\s+/g,' ');
-      if (/^(?:[-–—.]+|s\/d|n\/?a|sin datos|no informado|sin verificar|pendiente de verificacion|no se encontraron registros)$/i.test(normal(value))) return;
+      if (/^(?:[-–—.]+|s\/d|n\/?a|sin datos|no informado|sin verificar|pendiente de verificacion|no se encontraron registros|otro|extras)$/i.test(normal(value))) return;
+      if (key === 'act' && value !== expected) return;
+      if (key === 'class' && !/^(?:[1-9]|[1-3]\d|4[0-5])$/.test(value)) return;
       if (expectedDates.has(key)) {
         const local = value.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
         if (local) value = [local[3],local[2].padStart(2,'0'),local[1].padStart(2,'0')].join('-');
@@ -124,12 +249,13 @@
       publicacion: { fecha:'published', numero:'bulletin','nro.':'bulletin' },
       resolucion: { vencimiento:'expires' }
     };
-    const sections = {'publicacion':'publicacion','publicacion y oposiciones':'publicacion','resolucion':'resolucion','oposiciones':'other','observaciones':'other','datos generales':'other','examen de fondo':'other','titulares':'other','clases':'other','movimientos administrativos':'other'};
+    const sections = {'publicacion':'publicacion','publicacion y oposiciones':'publicacion','resolucion':'resolucion','oposiciones':'other','observaciones':'other','datos generales':'other','examen de fondo':'other','titulares':'private','titularidad':'private','clases':'other','movimientos administrativos':'other'};
     const sectionKey = (label, context) => sectionKeys[context]?.[label] || aliases.get(label);
     const columns = line => line.split(/\t+| {2,}/).map(clean).filter(Boolean);
     for (let i=0;i<lines.length;i++) {
       const line = lines[i], label = normal(line).replace(/:$/,'');
       if (Object.hasOwn(sections,label)) { section=sections[label]; continue; }
+      if (section === 'private') continue;
       const cells = columns(line);
       if (section === 'publicacion' && cells.length >= 2 && cells.every(cell => ['fecha','numero','nro.','tipo'].includes(normal(cell)))) {
         const values = columns(lines[i+1] || '');
@@ -145,7 +271,7 @@
       const next = lines[i+1] || '';
       const nextLabel = normal(next);
       const isStateValue = key === 'status' && /^(?:examen de fondo|examen de forma|en tramite|concedida|denegada|oposiciones?)$/.test(nextLabel);
-      if (key && next && next.length <= 240 && !next.includes(':') &&
+      if (key && next && !/^(?:otro|extras|ninguno|no se encontraron registros)$/i.test(next) && next.length <= 240 && !next.includes(':') &&
         (isStateValue || !sectionKey(nextLabel,section) && !Object.hasOwn(sections,nextLabel))) collect(key,next);
       // Las fechas o números genéricos de la resolución no prueban una concesión.
       if (section === 'resolucion') {

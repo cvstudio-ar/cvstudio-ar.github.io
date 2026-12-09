@@ -31,6 +31,7 @@ async function verify() {
     await db.exec(fs.readFileSync(path.join(__dirname, '../docs/supabase/SEGURIDAD_MARCA_PRIVADA.sql'), 'utf8'));
     await db.exec(fs.readFileSync(path.join(__dirname, '../docs/supabase/SEGURIDAD_MARCA_SEGUIMIENTO_INPI.sql'), 'utf8'));
     await db.exec(fs.readFileSync(path.join(__dirname, '../docs/supabase/SEGURIDAD_MARCA_IMPORTACION_INPI.sql'), 'utf8'));
+    await db.exec(fs.readFileSync(path.join(__dirname, '../docs/supabase/SEGURIDAD_MARCA_FORMATO_PORTAL.sql'), 'utf8'));
     await db.query('insert into cvstudio_brand_private.administrators values ($1)', [owner]);
     async function claims(role, user, session) {
       await db.exec('reset role; set role ' + role);
@@ -77,6 +78,8 @@ async function verify() {
     const review = await start();
     assert.equal(review.outcome,'pending');
     await assert.rejects(finish(review.id,'observed',{owner_name:'dato excluido'}),{code:'22023'});
+    await assert.rejects(finish(review.id,'observed',{observations:'OTRO'}),{code:'22023'});
+    await assert.rejects(finish(review.id,'observed',{title:'Otra marca'}),{code:'22023'});
     await assert.rejects(finish(review.id,'observed',{published:'2026-02-31'}),{code:'22008'});
     assert.equal((await finish(review.id,'observed',{status:'Estado de prueba',published:'2026-12-09'})).outcome,'changed');
     assert.equal((await finish(review.id,'observed',{status:'Reenvío'})).outcome,'changed');
@@ -88,6 +91,21 @@ async function verify() {
     assert.equal((await rows(alertCount))[0].total,2);
     assert.deepEqual((await rows("select data from cvstudio_brand_records where kind='brand'"))[0].data,
       {title:'Prueba aislada',fee:'100',status:'Estado de prueba',source:'Expediente INPI',published:'2026-12-09'});
+    if (process.env.CVSTUDIO_INPI_CAPTURE) {
+      const { parseInpiExcerpt } = require('../centro-operaciones-prueba/brand-security-model.js');
+      const act = process.env.CVSTUDIO_INPI_ACT;
+      const capture = fs.readFileSync(process.env.CVSTUDIO_INPI_CAPTURE,'utf8');
+      const { fields } = parseInpiExcerpt(capture,act);
+      await rows("update cvstudio_brand_records set data=data || $1 where kind='brand'",
+        [{title:fields.title, act, class:fields.class}]);
+      const officialReview = await start();
+      assert.equal((await finish(officialReview.id,'observed',fields)).outcome,'changed');
+      assert.equal((await finish((await start()).id,'observed',fields)).outcome,'unchanged');
+      assert.deepEqual((await rows('select observed from cvstudio_brand_inpi_reviews where id=$1',[officialReview.id]))[0].observed,fields);
+      const saved = (await rows("select data from cvstudio_brand_records where kind='brand'"))[0].data;
+      assert.equal(saved.published,'2026-12-09');
+      assert.equal(saved.status,'Estado de prueba');
+    }
     await assert.rejects(rows("update cvstudio_brand_inpi_reviews set outcome='error'"),{code:'42501'});
     await db.exec('reset role');
     await rows('delete from auth.sessions where id=$1', [ownerSession]);

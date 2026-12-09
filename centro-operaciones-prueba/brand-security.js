@@ -25,7 +25,7 @@
   let history = [];
   let reviews = [];
   const draftKey = 'cvstudio-brand-inpi-draft-v2';
-  const emptyDraft = () => ({ source:'Expediente INPI', fields:{}, ambiguous:[], outcome:'observed', error:'', manual:false, reviewId:null });
+  const emptyDraft = () => ({ source:'Expediente INPI', fields:{}, ambiguous:[], absent:[], unparsed:[], outcome:'observed', error:'', manual:false, reviewId:null });
   let inpiDraft = emptyDraft();
   let activeReview = null;
   let inpiRaw = '';
@@ -188,7 +188,7 @@
   }
   function inpiExtraction() {
     const extracted = Object.entries(inpiDraft.fields);
-    const comparison = extracted.length ? '<div class="bs-inpi-results"><h4>Datos para revisar</h4>' +
+    const comparison = extracted.length ? '<div class="bs-inpi-results"><h4>Datos extraídos o ingresados para confirmar</h4>' +
       extracted.map(([key,value]) => {
         const prior = previousInpi(key);
         const changed = prior !== value;
@@ -196,9 +196,16 @@
           '</span><span class="bs-muted">' + esc(changed ? 'Anterior: ' + (prior || 'Sin verificar') : 'Sin cambios') +
           '</span>' + (changed ? pill('Novedad') : '') + '</div>';
       }).join('') + '</div>' : '';
-    const ambiguous = inpiDraft.ambiguous.length ? '<p class="bs-notice">Campos ambiguos excluidos: ' +
-      esc(inpiDraft.ambiguous.map(key => reviewLabels[key]).join(', ')) + '.</p>' : '';
-    return ambiguous + comparison;
+    const findings = [
+      ['absent','Sin registros en la fuente'],
+      ['unparsed','Sin información interpretable en la copia'],
+      ['ambiguous','Requieren revisión manual']
+    ].map(([category,label]) => {
+      const keys = inpiDraft[category];
+      return keys.length ? '<p class="bs-notice"><strong>' + esc(label) + '</strong> · ' +
+        esc(keys.map(key => reviewLabels[key]).join(', ')) + '</p>' : '';
+    }).join('');
+    return comparison + findings;
   }
   function tracking() {
     const brand = group('brand')[0]?.data;
@@ -211,7 +218,7 @@
       '<div class="bs-inpi-import"><label>Contenido del expediente<textarea data-bs-inpi-excerpt rows="5" maxlength="250000" placeholder="Pegá el texto completo copiado del portal">' + esc(inpiRaw) +
       '</textarea></label><div class="bs-actions">' + button('Extraer del texto', 'bs-inpi-extract') +
       '<label class="bs-file-picker">Importar PDF o TXT<input data-bs-inpi-file type="file" accept=".pdf,.txt,application/pdf,text/plain"></label></div>' +
-      '<p class="bs-muted">Se procesa en este navegador. Los PDF necesitan texto seleccionable.</p></div>' +
+      '<p class="bs-muted">El texto se procesa en este navegador. Al guardar se envían únicamente los campos confirmados. Los PDF necesitan texto seleccionable.</p></div>' +
       '<div data-bs-inpi-results>' + inpiExtraction() + '</div><details class="bs-inpi-manual"' + (inpiDraft.manual ? ' open' : '') + '><summary>Editar o completar campos</summary><div class="bs-fields">' +
       model.inpiFields.map(schema => field(schema, inpiDraft.fields)).join('') + '</div></details>' +
       '<div class="bs-actions bs-inpi-save"><label>Resultado<select name="outcome">' +
@@ -326,9 +333,18 @@
       const result = model.parseInpiExcerpt(text, group('brand')[0]?.data.act);
       if (!Object.keys(result.fields).length && !result.ambiguous.length) throw new Error('No se encontraron campos administrativos verificables.');
       inpiDraft.ambiguous = result.ambiguous;
+      inpiDraft.absent = result.absent || [];
+      inpiDraft.unparsed = result.unparsed || [];
+      for (const key of inpiDraft.absent) {
+        delete inpiDraft.fields[key];
+        form.elements[key].value = '';
+      }
       for (const [key,value] of Object.entries(result.fields)) {
         const existing = inpiDraft.fields[key];
-        if (existing && existing !== value) { if (!inpiDraft.ambiguous.includes(key)) inpiDraft.ambiguous.push(key); continue; }
+        if (existing && existing !== value) {
+          if (!inpiDraft.ambiguous.includes(key)) inpiDraft.ambiguous.push(key);
+          continue;
+        }
         inpiDraft.fields[key] = value;
         form.elements[key].value = value;
       }
@@ -496,7 +512,9 @@
       if (target.form?.matches('[data-bs-inpi-finish]') && Object.hasOwn(reviewLabels,target.name)) {
         if (target.value) inpiDraft.fields[target.name] = target.value;
         else delete inpiDraft.fields[target.name];
-        inpiDraft.ambiguous = inpiDraft.ambiguous.filter(key => key !== target.name);
+        for (const category of ['absent','unparsed','ambiguous']) {
+          inpiDraft[category] = inpiDraft[category].filter(key => key !== target.name);
+        }
         inpiDraft.manual = true;
         keepDraft();
         refreshTracking();
@@ -519,7 +537,8 @@
         let message = 'Registro guardado.';
         if (form.hasAttribute('data-bs-inpi-finish')) {
           const outcome = fields.get('outcome');
-          const observed = Object.fromEntries(model.inpiFields.map(([key]) => [key, String(fields.get(key) || '').trim()]).filter(([,value]) => value));
+          const observed = Object.fromEntries(model.inpiFields.map(([key]) => [key, String(fields.get(key) || '').trim()])
+            .filter(([key,value]) => value && !inpiDraft.ambiguous.includes(key)));
           if (outcome === 'observed' && !Object.keys(observed).length) throw new Error('Importá o completá al menos un campo verificable.');
           if (outcome === 'error' && !fields.get('error')) throw new Error('Seleccioná el motivo del error.');
           const reviewId = await selectReview(inpiDraft.source);
@@ -600,7 +619,11 @@
       if (authorized) {
         try {
           const saved = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
-          if (saved) { inpiDraft = {...emptyDraft(),...saved}; activeReview = inpiDraft.reviewId; }
+          if (saved) {
+            inpiDraft = {...emptyDraft(),...saved};
+            if (/^otro$/i.test(inpiDraft.fields.observations?.trim() || '')) delete inpiDraft.fields.observations;
+            activeReview = inpiDraft.reviewId;
+          }
         } catch {}
       }
       document.dispatchEvent(new Event('cvstudio:brand-access'));
