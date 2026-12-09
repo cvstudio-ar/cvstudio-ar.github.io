@@ -53,9 +53,12 @@ function request(url,address,method='HEAD') {
           if(Number.isFinite(expiry))expires=new Date(expiry).toISOString();
         } catch { /* This runtime may not expose certificate metadata. */ }
       }
-      const headers=['strict-transport-security','content-security-policy','x-content-type-options','x-frame-options','referrer-policy','permissions-policy'];
+      const headers=['strict-transport-security','content-security-policy','content-security-policy-report-only','x-content-type-options','x-frame-options','referrer-policy','permissions-policy'];
       const observed=Object.fromEntries(headers.map(name=>[name,Boolean(received[name])]));
-      if (/\bframe-ancestors\b/i.test(received['content-security-policy']||'')) observed['x-frame-options']=true;
+      observed['strict-transport-security']=/\bmax-age\s*=\s*[1-9]\d*/i.test(received['strict-transport-security']||'');
+      observed['x-content-type-options']=/^nosniff$/i.test(received['x-content-type-options']||'');
+      observed['x-frame-options']=/^(DENY|SAMEORIGIN)$/i.test(received['x-frame-options']||'') ||
+        /(?:^|;)\s*frame-ancestors\s+(?:'none'|'self')\s*(?:;|$)/i.test(received['content-security-policy']||'');
       done({http:code,ms:Math.round(performance.now()-started),location:received.location,
         headers:observed,tls:secure?{valid:socket.authorized===true,expires}:null});
     });
@@ -226,11 +229,9 @@ export async function run(target) {
     ...(target.selectors||[]).slice(0,5).map(selector=>/^[A-Za-z0-9_-]{1,63}$/.test(selector)?resolve(selector+'._domainkey.'+root,'TXT'):Promise.resolve({status:-1,records:[]}))
   ]);
   const redirectOK=(response,host)=>{
-    try { const redirect=new URL(response.location,'http://'+host); return response.http>=300&&response.http<400&&redirect.protocol==='https:'&&allowed.has(redirect.hostname)&&!redirect.port; }
+    try { const redirect=new URL(response.location,'http://'+host); return response.http>=300&&response.http<400&&redirect.origin==='https://'+root; }
     catch { return false; }
   };
-  const findings=[];
-  const add=(code,label,detail)=>findings.push({code,label,detail});
   const tls=apex.firstTls||apex.tls;
   const tlsWww=www.firstTls||www.tls;
   await Promise.all([[tls,root,a.records],[tlsWww,'www.'+root,wwwA.records]].map(async ([metadata,host,addresses])=>{
@@ -239,35 +240,61 @@ export async function run(target) {
       if(metadata.expires)metadata.expirySource='Certificado presentado por TLS 1.2';
     }
   }));
-  if (apex.error==='tls'||www.error==='tls') add('tls','Error de validación TLS','Falló la autenticación del certificado o la negociación TLS.');
   const expiries=[tls?.expires,tlsWww?.expires].filter(Boolean).sort();
-  if (expiries[0] && Date.parse(expiries[0])-Date.now()<=30*86400000) {
-    add('tls-expiry','Certificado próximo a vencer','Uno de los certificados vence dentro de los próximos 30 días.');
-  }
   const redirect={apex:plain.http?redirectOK(plain,root):null,www:plainWww.http?redirectOK(plainWww,'www.'+root):null};
-  if (redirect.apex===false||redirect.www===false) add('redirect','Redirección HTTPS irregular','La versión HTTP de una o ambas variantes no redirige directamente a HTTPS autorizado.');
-  const dnssec=a.ad?'validated':a.status===2&&ds.status===0&&ds.records.length?'suspect':ds.status===0&&!ds.records.length?'unsigned':'unverified';
-  if (dnssec==='suspect'||a.status>=0&&(a.status!==0||!a.records.length)||ns.status>=0&&(ns.status!==0||!ns.records.length))
-    add('dns','Problema de DNS','La resolución de la web, la delegación o la validación DNSSEC requiere revisión.');
-  if (dnssec==='unsigned') add('dnssec','DNSSEC sin delegación firmada','La consulta de DS no devolvió una delegación firmada.');
+  const dnssec=a.ad&&ds.ad&&ds.records.length?'validated':a.status===2&&ds.status===0&&ds.records.length?'suspect':ds.status===0&&!ds.records.length?'unsigned':'unverified';
   const mail=mx.records.some(value=>!/^0\s+\.$/.test(value));
   const txtStatus=(response,pattern)=>response.status===-1||response.status===2?'unverified':
     response.records.some(value=>pattern.test(value.replaceAll('"','').trim()))?'present':'missing';
+  const selectTxt=(answer,pattern)=>answer.records.map(value=>value.replaceAll('"','').trim()).filter(value=>pattern.test(value));
+  const spfRecords=selectTxt(txt,/^v=spf1\b/i);
+  const dmarcRecords=selectTxt(dmarc,/^v=DMARC1\s*;/i);
+  const dmarcMode=dmarcRecords.length===1?dmarcRecords[0].match(/(?:^|;)\s*p\s*=\s*(none|quarantine|reject)\s*(?:;|$)/i)?.[1]?.toLowerCase():null;
   const spf=txtStatus(txt,/^v=spf1\b/i);
   const policy=txtStatus(dmarc,/^v=DMARC1\s*;/i);
   const dkimResults=(target.selectors||[]).slice(0,5).map((selector,index)=>({selector,
     state:txtStatus(dkim[index],/(?:^|;)\s*p\s*=\s*[A-Za-z0-9+/]+/i)}));
-  if (mail&&(spf==='missing'||policy==='missing'||dkimResults.some(item=>item.state==='missing'))) {
-    add('mail','Autenticación de correo incompleta','Falta al menos un registro esperado para un dominio con correo o un selector DKIM configurado.');
-  }
-  const headers=apex.headers || www.headers;
-  if (headers && (!headers['strict-transport-security']||!headers['content-security-policy']||!headers['x-content-type-options'])) {
-    add('headers','Cabeceras HTTP incompletas','Falta HSTS, Content-Security-Policy o X-Content-Type-Options en la respuesta evaluada.');
-  }
-  const complete=Boolean(tls?.valid&&tls?.expires&&tlsWww?.valid&&tlsWww?.expires&&headers&&redirect.apex&&redirect.www&&
-    a.status===0&&ns.status===0&&ds.status===0&&mx.status===0&&dnssec!=='unverified'&&
-    (!mail||spf!=='unverified'&&policy!=='unverified'&&dkimResults.length&&dkimResults.every(item=>item.state!=='unverified')));
+  const headers=working(apex)?apex.headers:working(www)?www.headers:null;
+  const missingHeaders=headers?['strict-transport-security','x-content-type-options','x-frame-options','referrer-policy','permissions-policy']
+    .filter(name=>!headers[name]):[];
+  const describeRedirect=(response,host)=>{
+    let destination='';
+    try {const url=new URL(response.location,'http://'+host); if(response.location)destination=' → '+url.origin;}catch{}
+    return host+': '+(response.http?'HTTP '+response.http+destination:'sin respuesta');
+  };
+  const controls={};
+  const add=(code,state,label,evidence)=>{controls[code]={state,label,evidence};};
+  add('redirect',redirect.apex===false||redirect.www===false?'warning':redirect.apex&&redirect.www?'ok':'pending',
+    'Redirección HTTPS irregular',describeRedirect(plain,root)+' · '+describeRedirect(plainWww,'www.'+root));
+  const dnsOK=a.status===0&&a.records.length&&ns.status===0&&ns.records.length;
+  add('dns',dnsOK?'ok':a.status>=0&&ns.status>=0?'warning':'pending','Problema de DNS',
+    'Respuestas A: '+a.records.length+' · NS: '+ns.records.length+' · Resolvedor: Google Public DNS');
+  add('dnssec',dnssec==='validated'?'ok':['unsigned','suspect'].includes(dnssec)?'warning':'pending','DNSSEC sin validación de extremo a extremo',
+    'DS observados: '+ds.records.length+' · Validación de la respuesta A: '+(a.ad?'sí':'no')+' · Respuesta DS: '+ds.status);
+  add('spf',spf==='unverified'?'pending':spfRecords.length===1?'ok':mail||spfRecords.length>1?'warning':'pending',
+    'Registro SPF irregular',spfRecords.length?spfRecords.join(' · '):'Sin registro SPF observado en el dominio.');
+  add('dmarc',policy==='unverified'?'pending':dmarcMode==='none'?'monitoring':dmarcMode?'ok':'warning','DMARC ausente o irregular',
+    dmarcMode?'Política publicada: p='+dmarcMode+' · Registros DMARC: '+dmarcRecords.length:
+      '_dmarc.'+root+' · Respuesta DNS: '+dmarc.status+' · Registros DMARC reconocidos: '+dmarcRecords.length);
+  add('dkim',dkimResults.some(item=>item.state==='missing')?'warning':
+    dkimResults.length&&dkimResults.every(item=>item.state==='present')?'ok':'pending','Clave pública DKIM incompleta',
+    dkimResults.length?dkimResults.map(item=>item.selector+'._domainkey: '+({present:'clave publicada',missing:'clave ausente',unverified:'consulta inconclusa'})[item.state]).join(' · '):
+      'Sin selectores configurados para la consulta.');
+  add('headers',!headers?'pending':missingHeaders.length?'warning':'ok','Cabeceras HTTP incompletas',
+    !headers?'Sin una respuesta HTTPS utilizable.':missingHeaders.length?'No observadas o inválidas: '+missingHeaders.join(', '):'Cabeceras base observadas en la respuesta HTTPS.');
+  add('csp',!headers?'pending':headers['content-security-policy']?'ok':headers['content-security-policy-report-only']?'monitoring':'warning',
+    'CSP no observada',!headers?'Sin una respuesta HTTPS utilizable.':headers['content-security-policy']?'Content-Security-Policy presente.':
+      headers['content-security-policy-report-only']?'Content-Security-Policy-Report-Only presente.':'Sin CSP aplicada ni política de solo reporte.');
+  add('tls',apex.error==='tls'||www.error==='tls'?'warning':tls?.valid&&tlsWww?.valid?'ok':'pending',
+    'Error de validación TLS','Sin WWW: '+(tls?.valid?'certificado válido':'sin verificar')+' · WWW: '+(tlsWww?.valid?'certificado válido':'sin verificar'));
+  const expiring=expiries[0]&&Date.parse(expiries[0])-Date.now()<=30*86400000;
+  add('tls-expiry',expiring?'warning':expiries.length===2?'ok':'pending','Certificado próximo a vencer',
+    expiries[0]?'Primer vencimiento observado: '+expiries[0].slice(0,10).split('-').reverse().join('/'):'Sin fecha de vencimiento verificada.');
+  const findings=Object.entries(controls).filter(([,item])=>item.state==='warning')
+    .map(([code,item])=>({code,label:item.label,detail:item.evidence}));
+  const complete=Object.values(controls).every(item=>item.state==='ok');
   return {web,security:{state:findings.length?'warning':complete?'checked':'partial',findings,
+    controls,
     tls,tlsWww,redirect,dns:{a:a.records,aaaa:aaaa.records,ns:ns.records,mx:mx.records,dnssec,resolver:'Google Public DNS'},
     mail:{configured:mail,spf,dmarc:policy,dkim:dkimResults},headers:headers||null}};
 }

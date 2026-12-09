@@ -45,6 +45,22 @@ async function verify() {
     ]));
     assert.equal((await labels()).length,3);
     assert.equal((await rows("select count(*)::int n from cvstudio_web_checks where state='complete'"))[0].n,6);
+    await db.exec(fs.readFileSync(path.join(__dirname,'../docs/supabase/SEGURIDAD_MARCA_CONTROLES.sql'),'utf8'));
+    async function finishControl(state) {
+      const job=(await rows("insert into cvstudio_web_checks(target_id,security,scheduled,state) values ($1,true,true,'running') returning id",[target]))[0].id;
+      await rows('select cvstudio_brand_private.finish_web($1,$2)',[job,{web:{state:'online'},security:{state,
+        controls:{dmarc:{state,label:'DMARC ausente o irregular',evidence:'Muestra aislada'}}}}]);
+    }
+    const dmarcAlerts=()=>rows("select data->>'status' status from cvstudio_brand_records where data->>'heading'='DMARC ausente o irregular · monitor.example' order by created_at");
+    await finishControl('warning');
+    await finishControl('pending');
+    await finishControl('warning');
+    assert.deepEqual(await dmarcAlerts(),[{status:'Pendiente'}]);
+    await finishControl('monitoring');
+    assert.deepEqual(await dmarcAlerts(),[{status:'Resuelta'}]);
+    assert.ok((await rows("select last_security#>>'{controls,dmarc,resolvedAt}' resolved from cvstudio_web_targets where id=$1",[target]))[0].resolved);
+    await finishControl('warning');
+    assert.deepEqual(await dmarcAlerts(),[{status:'Resuelta'},{status:'Pendiente'}]);
     await db.exec('set role anon');
     await assert.rejects(rows('select * from cvstudio_web_checks'),{code:'42501'});
     await assert.rejects(rows('select cvstudio_web_analyze()'),{code:'42501'});

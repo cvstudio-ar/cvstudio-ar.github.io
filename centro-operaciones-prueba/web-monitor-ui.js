@@ -11,6 +11,18 @@
     tls:'Validación TLS fallida',network:'Conexión no disponible',address_blocked:'Dirección no autorizada',redirect_blocked:'Destino de redirección no autorizado',redirect_loop:'Demasiadas redirecciones'};
   const dnssec = {validated:'Validado por el resolvedor',unsigned:'Sin delegación firmada',suspect:'Falla de validación',unverified:'Sin confirmar'};
   const mail = {present:'Publicado',missing:'No encontrado',unverified:'Sin verificar'};
+  const controlGuide = {
+    redirect:['Forzado a HTTPS','Alta','Una visita por HTTP podría circular sin cifrar.','Configurar la redirección canónica en Cloudflare y comprobar las cuatro variantes.'],
+    dns:['Resolución de DNS','Alta','Una resolución incompleta puede interrumpir el acceso.','Contrastar los registros A y la delegación NS con la zona autorizada.'],
+    dnssec:['Delegación DNSSEC','Media','Los resolvedores carecen de una cadena de confianza comprobada para esta delegación.','Confirmar que el registrador pueda publicar el DS y comparar los valores exactos de Cloudflare.'],
+    spf:['Autorización SPF','Media','Los destinatarios pueden fallar al autenticar el remitente de sobre.','Conservar un solo SPF por nombre y verificar los proveedores autorizados y el Return-Path.'],
+    dmarc:['Política DMARC','Alta','El dominio carece de una política clara contra la suplantación del encabezado From.','Publicar un TXT DMARC con p=none para observar alineación antes de aplicar cuarentena o rechazo.'],
+    dkim:['Clave pública DKIM','Media','El verificador necesita la clave del selector utilizado para validar la firma.','Cargar el selector publicado por el proveedor y comprobar DKIM y alineación en los encabezados de un mensaje legítimo.'],
+    headers:['Cabeceras HTTP base','Media','El navegador recibe menos señales contra incrustación, interpretaciones MIME e información de referencia excesiva.','Aplicar cabeceras en el proxy, primero en rutas principales y con HSTS de duración corta.'],
+    csp:['Política de contenido CSP','Media','Falta una política observable que ayude a detectar recursos inesperados.','Empezar con Content-Security-Policy-Report-Only y validar las integraciones en navegador antes de aplicar restricciones.'],
+    tls:['Validación TLS','Alta','Una negociación o un certificado inválido impide autenticar el sitio.','Verificar certificado, nombres incluidos, cadena y modalidad TLS de Cloudflare.'],
+    'tls-expiry':['Vencimiento del certificado','Alta','Un certificado próximo a vencer puede interrumpir las conexiones HTTPS.','Revisar la renovación del certificado en Cloudflare y volver a comprobar ambos nombres.']
+  };
   const pill = (state,label) => '<span class="wm-status wm-' + esc(state) + '">' + esc(label || status[state]) + '</span>';
   const button = (title,action,id='') => '<button type="button" class="bs-button" data-wm-action="' + action + '" data-wm-id="' + esc(id) + '">' + esc(title) + '</button>';
   const pair = (label,value) => '<div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>';
@@ -49,8 +61,25 @@
       pair('DMARC',security.mail?.configured ? mail[security.mail.dmarc] : 'Sin MX activo observado · '+(mail[security.mail?.dmarc]||'Sin verificar')) +
       pair('DKIM',security.mail?.dkim?.length ? security.mail.dkim.map(row=>row.selector+': '+mail[row.state]).join(' · ') : 'Requiere selectores del proveedor de correo') +
       (security.headers?Object.entries(security.headers).map(([key,value])=>pair(key,value?'Presente':'No observada')).join(''):pair('Cabeceras HTTP','Sin verificar')) +
-      '</dl>' + (security.findings?.length?'<h4>Observaciones</h4><ul>' + security.findings.map(row=>'<li><strong>' + esc(row.label) +
-      '</strong> · ' + esc(row.detail) + '</li>').join('') + '</ul>':'');
+      '</dl>' + controls(target,security);
+  }
+  function controls(target,security) {
+    const entries = Object.entries(security.controls || {}).filter(([code])=>Object.hasOwn(controlGuide,code));
+    if (!entries.length) return '<p class="bs-muted">Volvé a ejecutar un análisis para obtener el detalle de cada control.</p>';
+    const sort = {warning:0,pending:1,monitoring:2,ok:3};
+    entries.sort(([,a],[,b])=>sort[a.state]-sort[b.state]);
+    return '<h4>Estado y evidencia de los controles</h4><div class="wm-control-grid">' + entries.map(([code,item])=>{
+      const [title,priority,risk,recommendation]=controlGuide[code];
+      const state=item.state;
+      const tone=state==='ok'?'online':state==='warning'?'warning':'pending';
+      const label=state==='warning'?'Abierta':state==='pending'?'Pendiente de verificación':
+        state==='monitoring'?'En monitoreo':item.resolvedAt?'Resuelta':'Verificada';
+      return '<article class="wm-card"><header><h4>' + esc(title) + '</h4>' + pill(tone,label) + '</header><dl class="bs-details">' +
+        pair('Prioridad',priority) + pair('Última comprobación',dateTime(item.checkedAt || security.checkedAt)) +
+        pair('Riesgo',risk) + pair('Qué hacer',recommendation) + pair('Evidencia',item.evidence) +
+        (item.resolvedAt?pair('Resolución verificada',dateTime(item.resolvedAt)):'') + '</dl><div class="bs-actions">' +
+        button('Volver a verificar','recheck',target.id) + '</div></article>';
+    }).join('') + '</div>';
   }
   function config(target) {
     const iso = target.maintenance_until ? new Date(Date.parse(target.maintenance_until)-3*3600000).toISOString().slice(0,16) : '';
@@ -100,7 +129,7 @@
           const target=unwrap(await store().from('cvstudio_web_targets').select('*').eq('id',id).single());
           detail.innerHTML=action==='config'?config(target):results(target);
           detail.scrollIntoView({block:'nearest'});
-        } else if(action==='run'&&!panel.dataset.running){
+        } else if((action==='run'||action==='recheck')&&!panel.dataset.running){
           panel.dataset.running='1';
           try {
             const started=new Date(Date.now()-2000).toISOString();
@@ -116,6 +145,10 @@
               if(rows.length<queued||rows.some(row=>['queued','running'].includes(row.state)))continue;
               await load(panel);
               await refreshAlerts();
+              if (action==='recheck' && panel.isConnected) {
+                const target=unwrap(await store().from('cvstudio_web_targets').select('*').eq('id',id).single());
+                detail.innerHTML=results(target);
+              }
               note(panel,rows.some(row=>row.state==='failed')?'Alguna verificación no pudo completarse.':'Verificación guardada.');
               return;
             }

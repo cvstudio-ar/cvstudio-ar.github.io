@@ -127,6 +127,9 @@ body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav [data
 .wm-status::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:currentColor}
 .wm-online{color:#9aefc6;background:#173c36}.wm-warning{color:#ffe387;background:#44391c}.wm-down{color:#ffb6c2;background:#482736}.wm-maintenance{color:#ffcc9e;background:#53331d}
 .wm-panel [data-wm-detail]:not(:empty){margin-top:1rem}
+.wm-control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:.8rem}
+.wm-control-grid .bs-details{grid-template-columns:minmax(0,1fr)}
+.wm-control-grid h4{margin:0}
 @media(max-width:600px){
   .bs-alert-card>header{grid-template-columns:auto minmax(0,1fr)}
   .bs-alert-card>header>.bs-actions{grid-column:2}
