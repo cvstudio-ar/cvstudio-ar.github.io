@@ -40,3 +40,63 @@
 .bs-workspace .bs-inpi-confirm{display:flex;align-items:flex-start;gap:.45rem;margin-block:.7rem}
 @media(max-width:600px){.bs-row>.bs-actions{width:100%}.bs-toolbar{align-items:flex-end}.bs-tabs button{padding:.45rem .6rem}}
 @media(prefers-reduced-motion:reduce){.bs-card{transition:none}}
+
+/* Protección de Marca mantiene su jerarquía en el Centro sin cambiar otros módulos. */
+body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav {
+  gap:.38rem;
+  padding-inline:.55rem;
+}
+body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav .nav-item {
+  padding-block:.62rem;
+  border:1px solid transparent;
+  border-radius:10px;
+}
+body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav .nav-item:hover {
+  border-color:#40587d;
+  background:#18273d;
+}
+body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav .nav-item.is-active {
+  border-color:#507dc5;
+  background:linear-gradient(115deg,#23416d,#142841);
+  color:#f3f7ff;
+  box-shadow:0 5px 14px #050b175c,inset 3px 0 #78aaff;
+}
+body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav [data-module="seguridad-marca"] {
+  margin-block:.34rem;
+}
+.bs-workspace{max-width:none;width:100%;min-width:0}
+.bs-tabs{gap:.42rem;padding:.72rem;background:linear-gradient(150deg,#162437,#0c1626);box-shadow:0 6px 16px #04091255}
+.bs-tabs button,.bs-button{min-height:38px;padding:.58rem .92rem;border-radius:9px;border-color:#354b70;font-weight:630;line-height:1.25}
+.bs-tabs button{background:#17263c}
+.bs-tabs [aria-current],.bs-primary{border-color:#6696e8;background:linear-gradient(145deg,#2d5597,#244477);box-shadow:0 5px 15px #070e2166}
+.bs-button:hover,.bs-tabs button:hover{background-color:#223c60;color:#fff}
+.bs-button:disabled{opacity:.65;cursor:wait}
+.bs-content{padding:clamp(.85rem,2vw,1.65rem);background:linear-gradient(150deg,#101c2e,#0a1422)}
+.bs-heading{padding-bottom:.65rem;border-bottom:1px solid #273a57;margin-bottom:1rem}
+.bs-content h3,.bs-content h4{line-height:1.3}
+.bs-workspace .bs-tools,.bs-workspace .bs-editor{padding:clamp(.8rem,1.7vw,1.25rem);background:#142136;box-shadow:0 6px 20px #050b1440}
+.bs-card{background:linear-gradient(150deg,#203453,#121e30);box-shadow:0 6px 15px #060d175c}
+.bs-card strong{color:#f2f6ff}
+.bs-inpi-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(17rem,1fr);gap:1rem;align-items:start}
+.bs-inpi-layout>.bs-tools{margin-top:0;min-width:0}
+.bs-block-head{display:flex;gap:.7rem;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding-bottom:.7rem;border-bottom:1px solid #324766}
+.bs-block-head h3,.bs-block-head p{margin:0}
+.bs-inpi-layout .bs-meta{background:#223552;border:1px solid #3e5880;color:#dceaff;padding:.42rem .65rem;border-radius:8px;font-size:.8rem}
+.bs-inpi-main .bs-toolbar,.bs-inpi-save{align-items:flex-end}
+.bs-inpi-import,.bs-inpi-manual,.bs-inpi-results{margin-top:.85rem;padding:.85rem;border:1px solid #334b6e;border-radius:10px;background:#101e31}
+.bs-inpi-import .bs-actions{margin-top:.65rem;margin-bottom:.45rem}
+.bs-inpi-manual summary{cursor:pointer;font-weight:650;color:#c7dbff;padding:.25rem 0}
+.bs-inpi-manual[open] summary{margin-bottom:.5rem}
+.bs-inpi-results h4{margin:0 0 .45rem}
+.bs-inpi-result{display:grid;grid-template-columns:minmax(8rem,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:.5rem;align-items:center;padding:.55rem 0;border-top:1px solid #2c4161;overflow-wrap:anywhere}
+.bs-workspace .bs-file-picker{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;min-width:0;max-width:100%;padding:.39rem .55rem;border:1px solid #385478;border-radius:9px;background:#192a42}
+.bs-workspace .bs-file-picker input{width:min(100%,16rem);max-width:100%;min-width:0;padding:.2rem;border:0}
+.bs-workspace .bs-file-picker input::file-selector-button{border:1px solid #5073a6;border-radius:6px;background:#24436d;color:#f1f6ff;padding:.35rem .5rem;cursor:pointer}
+.bs-workspace :is(input,textarea,select):focus{border-color:#80adf9}
+@media(max-width:1100px){.bs-inpi-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+  body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .app-shell{grid-template-columns:minmax(0,1fr)}
+  body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .sidebar{position:fixed;left:0;width:min(85vw,260px);transform:translateX(-100%)}
+  body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .sidebar.is-open{transform:translateX(0)}
+}
+@media(max-width:600px){.bs-inpi-result{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bs-inpi-save,.bs-inpi-main .bs-toolbar{gap:.65rem}}

@@ -81,30 +81,88 @@
   const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
 
   function parseInpiExcerpt(text, act) {
-    const normal = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
-    const labels = new Map(inpiFields.map(([key,label,type]) => [normal(label), {key,type}]));
-    labels.set('estado', {key:'status'});
-    labels.set('numero de boletin', {key:'bulletin'});
-    labels.set('fecha de vencimiento', {key:'expires',type:'date'});
-    const result = {};
-    let foundAct = false;
-    for (const line of text.split(/\r?\n/)) {
-      const match = line.match(/^([^:\t]+)[:\t]\s*(.+)$/);
-      if (!match) continue;
-      const name=normal(match[1]), raw=match[2].trim();
-      if (/^(?:numero de |nro\.? )?acta$/.test(name)) {
-        if (raw.replace(/\./g,'') !== String(act)) throw new Error('El fragmento corresponde a otro número de acta.');
-        foundAct = true;
+    const clean = value => value.normalize('NFKC').replace(/[\u200B-\u200F\uFEFF]/g,'').trim();
+    const normal = value => clean(value).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ');
+    const digits = value => value.replace(/\D/g,'');
+    const lines = text.split(/\r?\n/).map(clean).filter(Boolean);
+    const evidence = lines.join('\n');
+    const actNumbers = [...evidence.matchAll(/\bacta(?:\s*\/\s*expediente)?\s*(?:n(?:ro|umero|úmero)?[.°ºo]*\s*)?[:–-]?\s*((?:\d[. ]?){6,10})(?![\d/])/giu)]
+      .map(match => digits(match[1]));
+    const expected = String(act || '');
+    if (!expected || !actNumbers.includes(expected)) throw new Error('El contenido debe incluir el número de acta de este expediente.');
+    if (actNumbers.some(number => number !== expected)) throw new Error('Se detectaron varias actas o un acta distinta. Importá solo el expediente correspondiente.');
+
+    const aliases = new Map(inpiFields.map(([key,label]) => [normal(label),key]));
+    for (const [label,key] of Object.entries({
+      'estado':'status','estado del tramite':'status','estado de la solicitud':'status',
+      'publicacion':'published','fecha publicacion':'published','fecha de publicacion en boletin':'published',
+      'numero de boletin':'bulletin','nro boletin':'bulletin','nro de boletin':'bulletin','boletin de marcas':'bulletin',
+      'fecha de inicio de oposiciones':'oppositionStart','fecha limite de oposicion':'oppositionEnd',
+      'oposicion':'oppositions','observacion':'observations','movimientos':'administrativeMovements',
+      'nro de resolucion':'resolution','nro resolucion':'resolution','resolucion n°':'resolution',
+      'fecha concesion':'granted','nro de registro':'registration','registro definitivo':'registration',
+      'fecha de vencimiento':'expires','vigencia hasta':'expires'
+    })) aliases.set(label,key);
+    const expectedDates = new Set(inpiFields.filter(([, ,type]) => type === 'date').map(([key]) => key));
+    const inputs = new Map();
+    function collect(key, raw) {
+      if (!key || typeof raw !== 'string') return;
+      let value = clean(raw).replace(/\s+/g,' ');
+      if (/^(?:[-–—.]+|s\/d|n\/?a|sin datos|no informado|sin verificar|pendiente de verificacion|no se encontraron registros)$/i.test(normal(value))) return;
+      if (expectedDates.has(key)) {
+        const local = value.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+        if (local) value = [local[3],local[2].padStart(2,'0'),local[1].padStart(2,'0')].join('-');
+        if (!day(value)) return;
       }
-      const item = labels.get(name);
-      if (!item || raw.length > 240 || /^(?:[-–—]+|s\/d|sin datos|no informado)$/i.test(raw)) continue;
-      const date = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-      const value = item.type === 'date' && date ? [date[3],date[2],date[1]].join('-') : raw;
-      if (item.type === 'date' && !day(value)) continue;
-      result[item.key] = value;
+      if (['bulletin','registration','resolution'].includes(key) && !/^\d[\d./-]{0,30}$/.test(value)) return;
+      if (!value || value.length > 240 || /\b(?:dni|cuit|cuil|domicilio|titular|correo electrónico)\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(value)) return;
+      if (!inputs.has(key)) inputs.set(key,new Set());
+      inputs.get(key).add(value);
     }
-    if (!foundAct || !Object.keys(result).length) throw new Error('Incluí una línea «Acta: número» y al menos un campo reconocido, o confirmá los campos en el formulario.');
-    return result;
+    let section = '';
+    const sectionKeys = {
+      publicacion: { fecha:'published', numero:'bulletin','nro.':'bulletin' },
+      resolucion: { vencimiento:'expires' }
+    };
+    const sections = {'publicacion':'publicacion','publicacion y oposiciones':'publicacion','resolucion':'resolucion','oposiciones':'other','observaciones':'other','datos generales':'other','examen de fondo':'other','titulares':'other','clases':'other','movimientos administrativos':'other'};
+    const sectionKey = (label, context) => sectionKeys[context]?.[label] || aliases.get(label);
+    const columns = line => line.split(/\t+| {2,}/).map(clean).filter(Boolean);
+    for (let i=0;i<lines.length;i++) {
+      const line = lines[i], label = normal(line).replace(/:$/,'');
+      if (Object.hasOwn(sections,label)) { section=sections[label]; continue; }
+      const cells = columns(line);
+      if (section === 'publicacion' && cells.length >= 2 && cells.every(cell => ['fecha','numero','nro.','tipo'].includes(normal(cell)))) {
+        const values = columns(lines[i+1] || '');
+        if (values.length === cells.length) cells.forEach((cell,index) => collect(sectionKey(normal(cell),section), values[index]));
+        continue;
+      }
+      for (const cell of cells) {
+        const pair = cell.match(/^([^:]{2,45}):\s*(.*)$/);
+        if (pair) collect(sectionKey(normal(pair[1]),section),pair[2]);
+      }
+      if (cells.length === 2) collect(sectionKey(normal(cells[0]),section),cells[1]);
+      const key = sectionKey(label,section);
+      const next = lines[i+1] || '';
+      const nextLabel = normal(next);
+      const isStateValue = key === 'status' && /^(?:examen de fondo|examen de forma|en tramite|concedida|denegada|oposiciones?)$/.test(nextLabel);
+      if (key && next && next.length <= 240 && !next.includes(':') &&
+        (isStateValue || !sectionKey(nextLabel,section) && !Object.hasOwn(sections,nextLabel))) collect(key,next);
+      // Las fechas o números genéricos de la resolución no prueban una concesión.
+      if (section === 'resolucion') {
+        for (const cell of cells) {
+          const pair = cell.match(/^tipo\s*:\s*(concedida|denegada|rechazada)$/i);
+          if (pair) collect('status',pair[1]);
+        }
+      }
+    }
+    const fields = {}, ambiguous = [];
+    for (const [key,values] of inputs) {
+      if (values.size > 1) ambiguous.push(key);
+      else fields[key] = values.values().next().value;
+    }
+    // Un encabezado de resolución puede pertenecer a una denegatoria. Preferir
+    // fechas y números rotulados explícitamente antes de inferir su significado.
+    return {fields,ambiguous};
   }
 
   function validate(kind, raw) {

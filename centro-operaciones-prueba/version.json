@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "build": "20261209-inpi-asistido",
+  "build": "20261209-inpi-importacion",
   "date": "2026-12-09",
-  "description": "Seguimiento asistido del INPI y bitácora de cambios"
+  "description": "Importación del expediente INPI y edición estable"
 }

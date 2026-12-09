@@ -24,7 +24,20 @@
   let records = [];
   let history = [];
   let reviews = [];
+  const draftKey = 'cvstudio-brand-inpi-draft-v2';
+  const emptyDraft = () => ({ source:'Expediente INPI', fields:{}, ambiguous:[], outcome:'observed', error:'', manual:false, reviewId:null });
+  let inpiDraft = emptyDraft();
   let activeReview = null;
+  let inpiRaw = '';
+  function keepDraft() {
+    try { sessionStorage.setItem(draftKey, JSON.stringify(inpiDraft)); } catch {}
+  }
+  function clearDraft() {
+    inpiDraft = emptyDraft();
+    activeReview = null;
+    inpiRaw = '';
+    try { sessionStorage.removeItem(draftKey); } catch {}
+  }
   let tab = 'dashboard';
   let sequence = 0;
   let available = false;
@@ -48,7 +61,7 @@
     const [nextRecords, nextHistory, nextReviews] = await Promise.all([
       db().from('cvstudio_brand_records').select('*').order('updated_at', { ascending: false }).limit(1000),
       db().from('cvstudio_brand_log').select('action,record_id,kind,created_at').order('created_at', { ascending: false }).limit(150),
-      db().from('cvstudio_brand_inpi_reviews').select('id,started_at,completed_at,source,outcome,changes,error_type').order('started_at', { ascending:false }).limit(100)
+      db().from('cvstudio_brand_inpi_reviews').select('id,started_at,completed_at,source,outcome,changes,error_type,observed').order('started_at', { ascending:false }).limit(100)
     ]);
     if (version !== sequence || !allowed()) return;
     records = unwrap(nextRecords);
@@ -164,28 +177,57 @@
     return '<div class="bs-cards">' + cards.map(([label,value,id,hint]) => '<button class="bs-card" data-bs-tab="' + id + '"><small>' + esc(label) + '</small><strong>' + esc(value) + '</strong><span>' + esc(hint) + '</span></button>').join('') +
       '</div><h3>Movimientos recientes</h3>' + (movements.slice(0, 4).map(rowSummary).join('') || '<p class="bs-muted">Todavía no hay movimientos registrados.</p>');
   }
+  function previousInpi(key) {
+    const confirmed = reviews.filter(row => row.completed_at && ['changed','unchanged'].includes(row.outcome))
+      .sort((a,b) => b.completed_at.localeCompare(a.completed_at));
+    for (const row of confirmed) {
+      const value = row.observed?.[key] ?? row.changes?.[key]?.after;
+      if (value != null) return value;
+    }
+    return group('brand')[0]?.data[key] ?? '';
+  }
+  function inpiExtraction() {
+    const extracted = Object.entries(inpiDraft.fields);
+    const comparison = extracted.length ? '<div class="bs-inpi-results"><h4>Datos para revisar</h4>' +
+      extracted.map(([key,value]) => {
+        const prior = previousInpi(key);
+        const changed = prior !== value;
+        return '<div class="bs-inpi-result"><strong>' + esc(reviewLabels[key]) + '</strong><span>' + esc(value) +
+          '</span><span class="bs-muted">' + esc(changed ? 'Anterior: ' + (prior || 'Sin verificar') : 'Sin cambios') +
+          '</span>' + (changed ? pill('Novedad') : '') + '</div>';
+      }).join('') + '</div>' : '';
+    const ambiguous = inpiDraft.ambiguous.length ? '<p class="bs-notice">Campos ambiguos excluidos: ' +
+      esc(inpiDraft.ambiguous.map(key => reviewLabels[key]).join(', ')) + '.</p>' : '';
+    return ambiguous + comparison;
+  }
   function tracking() {
     const brand = group('brand')[0]?.data;
-    const pending = reviews.find(row => row.id === activeReview && row.outcome === 'pending');
-    const controls = pending ? '<form data-bs-inpi-finish class="bs-tools">' +
-      '<h3>Confirmar resultado</h3><p>' + esc(pending.source) + ' · ' + esc(timestamp(pending.started_at)) + '</p>' +
-      '<p class="bs-muted">Solo cargá novedades o datos verificables. Los campos vacíos conservan su valor. Evitá pegar datos de titulares, domicilios o credenciales.</p>' +
-      '<details><summary>Extraer campos de un fragmento</summary><label>Texto copiado del INPI, con «Acta: número» y rótulos con dos puntos<textarea data-bs-inpi-excerpt rows="3" maxlength="12000"></textarea></label>' +
-      button('Extraer campos', 'bs-inpi-extract') + '</details><div class="bs-fields">' +
-      model.inpiFields.map(schema => field(schema, {})).join('') + '</div><label>Resultado<select name="outcome"><option value="observed">Datos observados en la fuente</option><option value="unavailable">Sin datos verificables</option><option value="error">Error de consulta</option></select></label>' +
-      '<label>Motivo si hubo un error<select name="error"><option value="">Seleccionar</option>' + reviewErrors.map(reason => '<option>' + esc(reason) + '</option>').join('') +
-      '</select></label><label class="bs-inpi-confirm"><input type="checkbox" name="confirmed"> Confirmo que los campos informados corresponden a este expediente en la fuente seleccionada.</label>' +
-      '<button class="bs-button bs-primary">Guardar resultado</button><p data-bs-form-error role="alert" class="bs-error"></p></form>' : '';
-    return '<section class="bs-tools"><h3>Seguimiento del INPI</h3><p class="bs-muted">Consulta asistida. La revisión diaria requiere habilitación del servicio oficial.</p>' +
-      (brand?.act ? '<p>Acta <strong>' + esc(brand.act) + '</strong> · Clase ' + esc(brand.class) + '</p>' : '') +
-      '<div class="bs-actions"><label>Fuente<select data-bs-inpi-source>' + Object.keys(sources).map(source => '<option>' + esc(source) + '</option>').join('') +
-      '</select></label>' + button('Consultar ahora', 'bs-inpi-start') + '</div>' + controls +
-      '<h3>Bitácora de consultas</h3>' + (reviews.map(row => '<article class="bs-row"><div><strong>' + esc(reviewOutcomes[row.outcome]) + '</strong><div class="bs-muted">' +
-        esc(row.source + ' · ' + timestamp(row.started_at) + (row.completed_at ? ' · Confirmada ' + timestamp(row.completed_at) : '')) + '</div>' +
-        (row.error_type ? '<p>' + esc(row.error_type) + '</p>' : '') +
-        Object.entries(row.changes || {}).map(([key,values]) => '<p>' + esc((reviewLabels[key] || key) + ' · ' + (values.before || 'Sin verificar') + ' → ' + values.after) + '</p>').join('') +
-        '</div>' + (row.outcome === 'pending' && row.id !== activeReview ? button('Retomar', 'bs-inpi-resume', row.id) : '') + '</article>').join('') ||
-        '<p class="bs-muted">Todavía no hay consultas asistidas registradas.</p>') + '</section>';
+    return '<div class="bs-inpi-layout"><section class="bs-tools bs-inpi-main"><header class="bs-block-head"><div><h3>Seguimiento del INPI</h3>' +
+      '<p class="bs-muted">Importá el expediente, revisá los datos extraídos y confirmalos en un paso.</p></div>' +
+      (brand?.act ? '<p class="bs-meta">Acta <strong>' + esc(brand.act) + '</strong> · Clase ' + esc(brand.class) + '</p>' : '') + '</header>' +
+      '<form data-bs-inpi-finish><div class="bs-actions bs-toolbar"><label>Fuente<select name="inpiSource" data-bs-inpi-source>' +
+      Object.keys(sources).map(source => '<option' + (source === inpiDraft.source ? ' selected' : '') + '>' + esc(source) + '</option>').join('') +
+      '</select></label>' + button('Consultar ahora', 'bs-inpi-start') + button('Actualizar bitácora', 'bs-inpi-refresh') + '</div>' +
+      '<div class="bs-inpi-import"><label>Contenido del expediente<textarea data-bs-inpi-excerpt rows="5" maxlength="250000" placeholder="Pegá el texto completo copiado del portal">' + esc(inpiRaw) +
+      '</textarea></label><div class="bs-actions">' + button('Extraer del texto', 'bs-inpi-extract') +
+      '<label class="bs-file-picker">Importar PDF o TXT<input data-bs-inpi-file type="file" accept=".pdf,.txt,application/pdf,text/plain"></label></div>' +
+      '<p class="bs-muted">Se procesa en este navegador. Los PDF necesitan texto seleccionable.</p></div>' +
+      '<div data-bs-inpi-results>' + inpiExtraction() + '</div><details class="bs-inpi-manual"' + (inpiDraft.manual ? ' open' : '') + '><summary>Editar o completar campos</summary><div class="bs-fields">' +
+      model.inpiFields.map(schema => field(schema, inpiDraft.fields)).join('') + '</div></details>' +
+      '<div class="bs-actions bs-inpi-save"><label>Resultado<select name="outcome">' +
+      Object.entries({observed:'Datos observados en la fuente',unavailable:'Sin datos verificables',error:'Error de consulta'}).map(([id,label]) => '<option value="' + id + '"' + (inpiDraft.outcome === id ? ' selected' : '') + '>' + label + '</option>').join('') +
+      '</select></label><label data-bs-inpi-error' + (inpiDraft.outcome === 'error' ? '' : ' hidden') + '>Motivo del error<select name="error"><option value="">Seleccionar</option>' +
+      reviewErrors.map(reason => '<option' + (reason === inpiDraft.error ? ' selected' : '') + '>' + esc(reason) + '</option>').join('') + '</select></label>' +
+      '<button class="bs-button bs-primary">Confirmar y guardar</button></div><p data-bs-form-error role="alert" class="bs-error"></p></form></section>' +
+      '<section class="bs-tools bs-inpi-history"><header class="bs-block-head"><h3>Bitácora de consultas</h3></header><div data-bs-inpi-history>' + inpiHistory() + '</div></section></div>';
+  }
+  function inpiHistory() {
+    return reviews.map(row => '<article class="bs-row"><div><strong>' + esc(reviewOutcomes[row.outcome]) + '</strong><div class="bs-muted">' +
+      esc(row.source + ' · ' + timestamp(row.started_at) + (row.completed_at ? ' · Confirmada ' + timestamp(row.completed_at) : '')) + '</div>' +
+      (row.error_type ? '<p>' + esc(row.error_type) + '</p>' : '') +
+      Object.entries(row.changes || {}).map(([key,values]) => '<p>' + esc((reviewLabels[key] || key) + ' · ' + (values.before || 'Sin verificar') + ' → ' + values.after) + '</p>').join('') +
+      '</div>' + (row.outcome === 'pending' && row.id !== activeReview ? button('Retomar', 'bs-inpi-resume', row.id) : '') + '</article>').join('') ||
+      '<p class="bs-muted">Todavía no hay consultas asistidas registradas.</p>';
   }
   function section() {
     if (tab === 'dashboard') return summary();
@@ -264,33 +306,79 @@
       root.querySelector('[data-bs-editor]').innerHTML = editor(kind, row);
       root.querySelector('[data-bs-editor] input')?.focus();
     }
+    async function selectReview(source) {
+      const current = reviews.find(row => row.id === activeReview && row.source === source);
+      if (current || (activeReview && inpiDraft.source === source)) return activeReview;
+      const review = unwrap(await db().rpc('cvstudio_brand_inpi_review', {source_name:source}));
+      activeReview = review.id;
+      inpiDraft.reviewId = activeReview;
+      keepDraft();
+      return activeReview;
+    }
+    function refreshTracking() {
+      const list = root.querySelector('[data-bs-inpi-history]');
+      if (list) list.innerHTML = inpiHistory();
+      const result = root.querySelector('[data-bs-inpi-results]');
+      if (result) result.innerHTML = inpiExtraction();
+    }
+    function applyExtraction(form, text) {
+      if (text.length > 250000) throw new Error('El contenido supera el límite de 250.000 caracteres.');
+      const result = model.parseInpiExcerpt(text, group('brand')[0]?.data.act);
+      if (!Object.keys(result.fields).length && !result.ambiguous.length) throw new Error('No se encontraron campos administrativos verificables.');
+      inpiDraft.ambiguous = result.ambiguous;
+      for (const [key,value] of Object.entries(result.fields)) {
+        const existing = inpiDraft.fields[key];
+        if (existing && existing !== value) { if (!inpiDraft.ambiguous.includes(key)) inpiDraft.ambiguous.push(key); continue; }
+        inpiDraft.fields[key] = value;
+        form.elements[key].value = value;
+      }
+      inpiRaw = '';
+      form.querySelector('[data-bs-inpi-excerpt]').value = '';
+      form.querySelector('[data-bs-form-error]').textContent = '';
+      keepDraft();
+      refreshTracking();
+    }
     root.addEventListener('click', async ev => {
       const hit = ev.target.closest('button');
       if (!hit || !allowed()) return;
       const d = hit.dataset;
       if ('bsInpiStart' in d) {
-        const source = root.querySelector('[data-bs-inpi-source]').value;
+        const source = inpiDraft.source;
         const url = sources[source];
         if (!url || hit.disabled) return;
         window.open(url, '_blank', 'noopener,noreferrer');
         hit.disabled = true;
         try {
-          const review = unwrap(await db().rpc('cvstudio_brand_inpi_review', {source_name:source}));
-          activeReview = review.id;
+          await selectReview(source);
           await load();
-          draw('Consulta iniciada. Confirmá el resultado después de revisar la fuente oficial.');
+          refreshTracking();
+          note('Consulta abierta. Importá el contenido o confirmá el resultado cuando termines.');
         } catch (error) { note(error.message); }
         finally { hit.disabled = false; }
         return;
       }
-      if (d.bsInpiResume) { activeReview = d.bsInpiResume; draw(); return; }
+      if ('bsInpiRefresh' in d) {
+        hit.disabled = true;
+        try { await load(); refreshTracking(); note('Bitácora actualizada.'); }
+        catch (error) { note(error.message); }
+        finally { hit.disabled = false; }
+        return;
+      }
+      if (d.bsInpiResume) {
+        const row = reviews.find(item => item.id === d.bsInpiResume && item.outcome === 'pending');
+        if (!row) return;
+        activeReview = row.id;
+        inpiDraft.reviewId = row.id;
+        inpiDraft.source = row.source;
+        root.querySelector('[data-bs-inpi-source]').value = row.source;
+        keepDraft();
+        refreshTracking();
+        return;
+      }
       if ('bsInpiExtract' in d) {
         const form = hit.form, feedback = form.querySelector('[data-bs-form-error]');
         try {
-          const fields = model.parseInpiExcerpt(form.querySelector('[data-bs-inpi-excerpt]').value, group('brand')[0]?.data.act);
-          Object.entries(fields).forEach(([key,value]) => { form.elements[key].value = value; });
-          form.querySelector('[data-bs-inpi-excerpt]').value = '';
-          feedback.textContent = '';
+          applyExtraction(form, form.querySelector('[data-bs-inpi-excerpt]').value);
         } catch (error) { feedback.textContent = error.message; }
         return;
       }
@@ -361,6 +449,34 @@
       }
     });
     root.addEventListener('change', async ev => {
+      const target = ev.target;
+      if (target.matches('[data-bs-inpi-file]') && target.files[0]) {
+        const file = target.files[0];
+        const form = target.form;
+        const feedback = form.querySelector('[data-bs-form-error]');
+        target.disabled = true;
+        note('Leyendo el documento en este navegador…');
+        try {
+          const { inpiDocumentText } = await import('./brand-inpi-document.mjs?v=20261209-importar');
+          const text = await inpiDocumentText(file);
+          if (!form.isConnected || !allowed()) return;
+          applyExtraction(form, text);
+          note('Documento procesado. Revisá los datos antes de confirmar.');
+        } catch (error) { if (form.isConnected) { feedback.textContent = error.message; note(''); } }
+        finally { target.disabled = false; target.value = ''; }
+        return;
+      }
+      if (target.matches('[data-bs-inpi-source]')) {
+        inpiDraft.source = target.value;
+        activeReview = inpiDraft.reviewId = null;
+        keepDraft();
+        refreshTracking();
+      }
+      if (target.form?.matches('[data-bs-inpi-finish]') && ['outcome','error'].includes(target.name)) {
+        inpiDraft[target.name] = target.value;
+        target.form.querySelector('[data-bs-inpi-error]').hidden = inpiDraft.outcome !== 'error';
+        keepDraft();
+      }
       if (ev.target.matches('[data-bs-classes]')) {
         const classes = parseClasses(ev.target.value);
         if (classes.length !== new Set(ev.target.value.split(',').map(value => value.trim()).filter(Boolean)).size) {
@@ -375,6 +491,17 @@
       }
     });
     root.addEventListener('input', ev => {
+      const target = ev.target;
+      if (target.matches('[data-bs-inpi-excerpt]')) { inpiRaw = target.value; return; }
+      if (target.form?.matches('[data-bs-inpi-finish]') && Object.hasOwn(reviewLabels,target.name)) {
+        if (target.value) inpiDraft.fields[target.name] = target.value;
+        else delete inpiDraft.fields[target.name];
+        inpiDraft.ambiguous = inpiDraft.ambiguous.filter(key => key !== target.name);
+        inpiDraft.manual = true;
+        keepDraft();
+        refreshTracking();
+        return;
+      }
       if (!ev.target.matches('[data-bs-filter]')) return;
       const query = ev.target.value.toLocaleLowerCase('es-AR').trim();
       root.querySelectorAll('[data-bs-list] .bs-row').forEach(row => { row.hidden = !row.textContent.toLocaleLowerCase('es-AR').includes(query); });
@@ -393,12 +520,13 @@
         if (form.hasAttribute('data-bs-inpi-finish')) {
           const outcome = fields.get('outcome');
           const observed = Object.fromEntries(model.inpiFields.map(([key]) => [key, String(fields.get(key) || '').trim()]).filter(([,value]) => value));
-          if (outcome === 'observed' && (!fields.has('confirmed') || !Object.keys(observed).length)) throw new Error('Confirmá la fuente y completá al menos un campo verificable.');
+          if (outcome === 'observed' && !Object.keys(observed).length) throw new Error('Importá o completá al menos un campo verificable.');
           if (outcome === 'error' && !fields.get('error')) throw new Error('Seleccioná el motivo del error.');
+          const reviewId = await selectReview(inpiDraft.source);
           const review = unwrap(await db().rpc('cvstudio_brand_inpi_review', {
-            review_id:activeReview, outcome_name:outcome, observations:outcome==='observed'?observed:{}, error_name:outcome==='error'?fields.get('error'):null
+            review_id:reviewId, outcome_name:outcome, observations:outcome==='observed'?observed:{}, error_name:outcome==='error'?fields.get('error'):null
           }));
-          activeReview = null;
+          clearDraft();
           message = reviewOutcomes[review.outcome];
         } else if (form.hasAttribute('data-bs-scan')) {
           const url = new URL(fields.get('url'));
@@ -442,12 +570,18 @@
         controls.forEach(control => { control.disabled = false; });
       }
     });
+    root.addEventListener('cvstudio:brand-tab', ev => { tab = ev.detail; draw(); });
     load().then(async () => {
       await event('Ingreso al módulo');
       draw();
     }).catch(error => { if (root.isConnected) root.textContent = error.message; });
   }
-  function openAlertsTab() { tab = 'alert'; window.openModule('seguridad-marca'); }
+  function openAlertsTab() {
+    tab = 'alert';
+    const root = document.querySelector('[data-bs-root]');
+    if (root) root.dispatchEvent(new CustomEvent('cvstudio:brand-tab', {detail:tab}));
+    else window.openModule('seguridad-marca');
+  }
   window.CVStudioBrandSecurity = { render, bind, count, openAlertsTab, hasAccess: () => authorized };
   document.addEventListener('cvstudio:access-ready', async () => {
     if (!window.CVStudioAccess?.owner || !db()) return;
@@ -457,12 +591,18 @@
       records = [];
       history = [];
       reviews = [];
-      activeReview = null;
+      clearDraft();
       available = false;
       sequence++;
     });
     try {
       authorized = unwrap(await db().rpc('cvstudio_brand_access')) === true;
+      if (authorized) {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
+          if (saved) { inpiDraft = {...emptyDraft(),...saved}; activeReview = inpiDraft.reviewId; }
+        } catch {}
+      }
       document.dispatchEvent(new Event('cvstudio:brand-access'));
       if (authorized && location.hash !== '#seguridad-marca') load().catch(() => {});
     } catch {

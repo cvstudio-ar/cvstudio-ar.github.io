@@ -1619,7 +1619,7 @@ Analizá integralmente el perfil del cliente. Redactá un CV profesional claro, 
       syncLegacyClients();
       updateFormNotificationBadge(true);
       filesLoaded=false;
-      openModule(currentModule);
+      if(currentModule!=='seguridad-marca')openModule(currentModule);
     }, 80);
   });
 

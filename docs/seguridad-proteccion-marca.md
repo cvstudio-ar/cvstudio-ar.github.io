@@ -30,7 +30,9 @@ Ante un cambio de permisos, la lista privada del módulo debe seguir limitada al
 
 ## Consulta asistida del INPI
 
-En **Expediente → Consultar ahora**, el Centro registra el inicio y abre la fuente oficial seleccionada. Durante la consulta se puede copiar un fragmento con el número de acta y campos rotulados. El navegador extrae solo campos administrativos reconocidos. Los resultados también se pueden confirmar desde el formulario. El servidor compara los datos confirmados, registra los cambios y conserva los campos ausentes. Una consulta sin datos verificables o con error queda diferenciada de una consulta confirmada.
+En **Expediente → Consultar ahora**, el Centro registra el inicio y abre la fuente oficial seleccionada. También se puede pegar el contenido completo o importar un PDF con texto seleccionable o un TXT de hasta 10 MB. El navegador valida que el documento corresponda al acta y extrae los campos administrativos reconocidos. Los campos ambiguos se dejan fuera, con opción de completarlos manualmente.
+
+**Confirmar y guardar** registra los datos seleccionados en la ficha. El servidor compara cada valor con su última observación confirmada, conserva los campos ausentes y registra cualquier novedad en la bitácora con una alerta. El texto copiado y el archivo original nunca se envían al servidor desde este flujo. Los campos editables se conservan como borrador en la pestaña y se limpian después de confirmar o cerrar sesión. La sincronización de otros módulos y las recargas de versión se mantienen fuera de la vista de Protección de Marca mientras está abierta.
 
 El Servicio Web del INPI requiere el alta de un integrador, su vinculación en Autogestión y la delegación de los métodos de consulta. La revisión diaria se limita a la cobertura que permitan esos métodos una vez habilitados. El proyecto no tiene Cron habilitado.
 

@@ -30,6 +30,7 @@ async function verify() {
     `);
     await db.exec(fs.readFileSync(path.join(__dirname, '../docs/supabase/SEGURIDAD_MARCA_PRIVADA.sql'), 'utf8'));
     await db.exec(fs.readFileSync(path.join(__dirname, '../docs/supabase/SEGURIDAD_MARCA_SEGUIMIENTO_INPI.sql'), 'utf8'));
+    await db.exec(fs.readFileSync(path.join(__dirname, '../docs/supabase/SEGURIDAD_MARCA_IMPORTACION_INPI.sql'), 'utf8'));
     await db.query('insert into cvstudio_brand_private.administrators values ($1)', [owner]);
     async function claims(role, user, session) {
       await db.exec('reset role; set role ' + role);
@@ -79,6 +80,8 @@ async function verify() {
     await assert.rejects(finish(review.id,'observed',{published:'2026-02-31'}),{code:'22008'});
     assert.equal((await finish(review.id,'observed',{status:'Estado de prueba',published:'2026-12-09'})).outcome,'changed');
     assert.equal((await finish(review.id,'observed',{status:'Reenvío'})).outcome,'changed');
+    assert.equal((await finish((await start()).id,'observed',{status:'Estado de prueba'})).outcome,'unchanged');
+    await rows("update cvstudio_brand_records set data=data || '{\"status\":\"Edición manual\"}' where kind='brand'");
     assert.equal((await finish((await start()).id,'observed',{status:'Estado de prueba'})).outcome,'unchanged');
     assert.equal((await finish((await start()).id,'unavailable',{})).outcome,'unavailable');
     assert.equal((await finish((await start()).id,'error',{},'Portal inaccesible')).outcome,'error');

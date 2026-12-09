@@ -132,6 +132,10 @@ function openModule(id){
   if(id==='produccion') id='clientes';
   if(!window.CVStudioAccess?.ready){document.getElementById('mainNav').innerHTML='';document.getElementById('appMain').innerHTML='<section class="panel"><h2>Verificando permisos…</h2></section>';return;}
   if(!window.CVStudioAccess.canModule(id)){const fallback='inicio';currentModule=fallback;nav();document.getElementById('pageTitle').textContent='Acceso restringido';document.getElementById('pageSubtitle').textContent='Tu nivel no permite acceder a este módulo.';document.getElementById('appMain').innerHTML='<section class="panel access-denied"><h2>Acceso denegado</h2><p>No tenés permisos para acceder a este módulo.</p><button class="button primary" data-module="inicio">Volver al Inicio</button></section>';document.querySelector('[data-module="inicio"]')?.addEventListener('click',()=>openModule('inicio'));history.replaceState(null,'','#inicio');return;}
+  if(id==='seguridad-marca'&&currentModule===id&&document.querySelector('#appMain [data-bs-root]')){
+    document.getElementById('sidebar').classList.remove('is-open');
+    return;
+  }
   currentModule=id;nav();
   const meta=modules.find(x=>x[0]===id);
   document.getElementById('pageTitle').textContent=meta[2];

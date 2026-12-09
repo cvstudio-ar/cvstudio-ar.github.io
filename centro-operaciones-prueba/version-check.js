@@ -21,6 +21,7 @@
   }
 
   async function loadFreshDocument(latestBuild) {
+    if (document.querySelector('[data-bs-root]')) return;
     const attempts = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
     if (attempts >= MAX_RELOADS) {
       console.error('Se evitó un ciclo de recarga de versión.', {CURRENT_BUILD, latestBuild});
@@ -45,12 +46,14 @@
       throw new Error('El servidor todavía no entregó el HTML correspondiente al build publicado.');
     }
 
+    if (document.querySelector('[data-bs-root]')) return;
     document.open();
     document.write(freshHtml);
     document.close();
   }
 
   async function checkVersion() {
+    if (document.querySelector('[data-bs-root]')) return;
     try {
       const response = await fetch(`./version.json?_=${Date.now()}`, {
         cache: 'no-store',
