@@ -288,8 +288,10 @@ export async function run(target) {
   add('tls',apex.error==='tls'||www.error==='tls'?'warning':tls?.valid&&tlsWww?.valid?'ok':'pending',
     'Error de validación TLS','Sin WWW: '+(tls?.valid?'certificado válido':'sin verificar')+' · WWW: '+(tlsWww?.valid?'certificado válido':'sin verificar'));
   const expiring=expiries[0]&&Date.parse(expiries[0])-Date.now()<=30*86400000;
+  const expiryDay=expiries[0]&&new Intl.DateTimeFormat('es-AR',{year:'numeric',month:'2-digit',day:'2-digit',
+    timeZone:'America/Argentina/Buenos_Aires'}).format(new Date(expiries[0]));
   add('tls-expiry',expiring?'warning':expiries.length===2?'ok':'pending','Certificado próximo a vencer',
-    expiries[0]?'Primer vencimiento observado: '+expiries[0].slice(0,10).split('-').reverse().join('/'):'Sin fecha de vencimiento verificada.');
+    expiryDay?'Primer vencimiento observado: '+expiryDay:'Sin fecha de vencimiento verificada.');
   const findings=Object.entries(controls).filter(([,item])=>item.state==='warning')
     .map(([code,item])=>({code,label:item.label,detail:item.evidence}));
   const complete=Object.values(controls).every(item=>item.state==='ok');
