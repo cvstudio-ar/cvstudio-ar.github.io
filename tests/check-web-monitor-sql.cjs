@@ -46,10 +46,11 @@ async function verify() {
     assert.equal((await labels()).length,3);
     assert.equal((await rows("select count(*)::int n from cvstudio_web_checks where state='complete'"))[0].n,6);
     await db.exec(fs.readFileSync(path.join(__dirname,'../docs/supabase/SEGURIDAD_MARCA_CONTROLES.sql'),'utf8'));
-    async function finishControl(state) {
+    await db.exec(fs.readFileSync(path.join(__dirname,'../docs/supabase/SEGURIDAD_MARCA_CSP_EVALUACION.sql'),'utf8'));
+    async function finishControl(state,key='dmarc',label='DMARC ausente o irregular') {
       const job=(await rows("insert into cvstudio_web_checks(target_id,security,scheduled,state) values ($1,true,true,'running') returning id",[target]))[0].id;
       await rows('select cvstudio_brand_private.finish_web($1,$2)',[job,{web:{state:'online'},security:{state,
-        controls:{dmarc:{state,label:'DMARC ausente o irregular',evidence:'Muestra aislada'}}}}]);
+        controls:{[key]:{state,label,evidence:'Muestra aislada'}}}}]);
     }
     const dmarcAlerts=()=>rows("select data->>'status' status from cvstudio_brand_records where data->>'heading'='DMARC ausente o irregular · monitor.example' order by created_at");
     await finishControl('warning');
@@ -61,6 +62,17 @@ async function verify() {
     assert.ok((await rows("select last_security#>>'{controls,dmarc,resolvedAt}' resolved from cvstudio_web_targets where id=$1",[target]))[0].resolved);
     await finishControl('warning');
     assert.deepEqual(await dmarcAlerts(),[{status:'Resuelta'},{status:'Pendiente'}]);
+    const cspAlerts=()=>rows("select data->>'status' status from cvstudio_brand_records where data->>'heading' like 'CSP % · monitor.example' order by created_at");
+    await finishControl('warning','csp','CSP no observada');
+    await finishControl('monitoring','csp','CSP de aplicación ausente');
+    assert.deepEqual(await cspAlerts(),[{status:'Pendiente'}]);
+    await finishControl('ok','csp','CSP de aplicación ausente');
+    assert.deepEqual(await cspAlerts(),[{status:'Resuelta'}]);
+    await finishControl('monitoring','csp','CSP de aplicación ausente');
+    await finishControl('monitoring','csp','CSP de aplicación ausente');
+    assert.deepEqual(await cspAlerts(),[{status:'Resuelta'},{status:'Pendiente'}]);
+    await finishControl('warning','permissions','Permissions-Policy no observada');
+    assert.ok((await labels()).includes('Permissions-Policy no observada · monitor.example'));
     await db.exec('set role anon');
     await assert.rejects(rows('select * from cvstudio_web_checks'),{code:'42501'});
     await assert.rejects(rows('select cvstudio_web_analyze()'),{code:'42501'});

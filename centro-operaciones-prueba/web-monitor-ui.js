@@ -20,7 +20,8 @@
     dmarc:['Política DMARC','Alta','El dominio carece de una política clara contra la suplantación del encabezado From.','Publicar un TXT DMARC con p=none para observar alineación antes de aplicar cuarentena o rechazo.'],
     dkim:['Clave pública DKIM','Media','El verificador necesita la clave del selector utilizado para validar la firma.','Cargar el selector publicado por el proveedor y comprobar DKIM y alineación en los encabezados de un mensaje legítimo.'],
     headers:['Cabeceras HTTP base','Media','El navegador recibe menos señales contra incrustación, interpretaciones MIME e información de referencia excesiva.','Aplicar cabeceras en el proxy, primero en rutas principales y con HSTS de duración corta.'],
-    csp:['Política de contenido CSP','Media','Falta una política observable que ayude a detectar recursos inesperados.','Empezar con Content-Security-Policy-Report-Only y validar las integraciones en navegador antes de aplicar restricciones.'],
+    permissions:['Permissions-Policy','Media','La respuesta no declara límites explícitos para el uso de funciones del navegador.','Aplicar la política aprobada en las rutas principales y volver a verificar cámara, micrófono y demás permisos necesarios.'],
+    csp:['Política de contenido CSP','Media','Una política solo de reporte permite evaluar recursos sin aplicar restricciones.','Validar las integraciones en navegador antes de pasar de solo reporte a aplicación.'],
     tls:['Validación TLS','Alta','Una negociación o un certificado inválido impide autenticar el sitio.','Verificar certificado, nombres incluidos, cadena y modalidad TLS de Cloudflare.'],
     'tls-expiry':['Vencimiento del certificado','Alta','Un certificado próximo a vencer puede interrumpir las conexiones HTTPS.','Revisar la renovación del certificado en Cloudflare y volver a comprobar ambos nombres.']
   };
@@ -62,7 +63,14 @@
       pair('DMARC',security.mail?.configured ? mail[security.mail.dmarc] : 'Sin MX activo observado · '+(mail[security.mail?.dmarc]||'Sin verificar')) +
       pair('DKIM',security.mail?.dkim?.length ? security.mail.dkim.map(row=>row.selector+': '+mail[row.state]).join(' · ') : 'Requiere selectores del proveedor de correo') +
       (security.headers?Object.entries(security.headers).map(([key,value])=>pair(key,value?'Presente':'No observada')).join(''):pair('Cabeceras HTTP','Sin verificar')) +
-      '</dl>' + redirectChains(security.redirect?.chains) + controls(target,security);
+      '</dl>' + browserPolicies(security.browserPolicies) + redirectChains(security.redirect?.chains) + controls(target,security);
+  }
+  function browserPolicies(pages) {
+    if(!pages?.length)return '';
+    const csp={active:'Activa',both:'Activa y en evaluación',reporting:'En evaluación · solo reporte',absent:'No observada'};
+    return '<h4>Políticas del navegador por página</h4><dl class="bs-details">' + pages.map(({name,policy})=>
+      pair(name+' · CSP',policy?csp[policy.csp]||'Sin verificar':'Sin verificar') +
+      pair(name+' · Permissions-Policy',policy?policy.permissions.join(', ')||'No observada':'Sin verificar')).join('') + '</dl>';
   }
   function redirectChains(chains) {
     if (!chains?.length) return '';
@@ -86,6 +94,8 @@
       const state=item.state;
       const tone=state==='ok'?'online':state==='warning'?'warning':'pending';
       const label=state==='warning'?'Abierta':state==='pending'?'Pendiente de verificación':
+        code==='csp'&&state==='monitoring'?'En evaluación':
+        code==='csp'&&state==='ok'?'Activa':
         state==='monitoring'?'En monitoreo':item.resolvedAt?'Resuelta':'Verificada';
       return '<article class="wm-card"><header><h4>' + esc(title) + '</h4>' + pill(tone,label) + '</header><dl class="bs-details">' +
         pair('Prioridad',priority) + pair('Última comprobación',dateTime(item.checkedAt || security.checkedAt)) +

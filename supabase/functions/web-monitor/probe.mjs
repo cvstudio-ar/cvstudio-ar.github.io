@@ -28,7 +28,7 @@ function request(url,address,method='HEAD') {
   return new Promise(resolve=>{
     const started=performance.now();
     const secure=url.protocol==='https:';
-    const connected=()=>socket.write(method+' / HTTP/1.1\r\nHost: '+url.hostname+
+    const connected=()=>socket.write(method+' '+url.pathname+' HTTP/1.1\r\nHost: '+url.hostname+
       '\r\nUser-Agent: CVStudio-Web-Monitor/1.0\r\nAccept: text/html\r\nConnection: close\r\n\r\n');
     const socket=secure?connectTLS({host:address,port:443,servername:url.hostname,rejectUnauthorized:true},connected)
       :connectTCP({host:address,port:80},connected);
@@ -42,10 +42,15 @@ function request(url,address,method='HEAD') {
       const [line,...fields]=raw.slice(0,end).split('\r\n');
       const code=Number(line.match(/^HTTP\/1\.[01]\s+(\d{3})\b/)?.[1]);
       if(!code){done(failure('protocol'));return;}
-      const received=Object.fromEntries(fields.flatMap(field=>{
+      const received=Object.create(null);
+      const repeatable=new Set(['content-security-policy','content-security-policy-report-only','permissions-policy']);
+      for (const field of fields) {
         const i=field.indexOf(':');
-        return i>0?[[field.slice(0,i).toLowerCase(),field.slice(i+1).trim()]]:[];
-      }));
+        if(i<=0)continue;
+        const name=field.slice(0,i).toLowerCase();
+        const value=field.slice(i+1).trim();
+        received[name]=received[name]&&repeatable.has(name)?received[name]+', '+value:value;
+      }
       let expires=null;
       if(secure){
         try {
@@ -55,12 +60,16 @@ function request(url,address,method='HEAD') {
       }
       const headers=['strict-transport-security','content-security-policy','content-security-policy-report-only','x-content-type-options','x-frame-options','referrer-policy','permissions-policy'];
       const observed=Object.fromEntries(headers.map(name=>[name,Boolean(received[name])]));
+      const policies=classifyBrowserPolicies(received);
+      observed['content-security-policy']=policies.csp==='active'||policies.csp==='both';
+      observed['content-security-policy-report-only']=policies.csp==='reporting'||policies.csp==='both';
+      observed['permissions-policy']=policies.permissions.length>0;
       observed['strict-transport-security']=/\bmax-age\s*=\s*[1-9]\d*/i.test(received['strict-transport-security']||'');
       observed['x-content-type-options']=/^nosniff$/i.test(received['x-content-type-options']||'');
       observed['x-frame-options']=/^(DENY|SAMEORIGIN)$/i.test(received['x-frame-options']||'') ||
         /(?:^|;)\s*frame-ancestors\s+(?:'none'|'self')\s*(?:;|$)/i.test(received['content-security-policy']||'');
       done({http:code,ms:Math.round(performance.now()-started),location:received.location,
-        headers:observed,tls:secure?{valid:socket.authorized===true,expires}:null});
+        headers:observed,policies,tls:secure?{valid:socket.authorized===true,expires}:null});
     });
     const timer=setTimeout(()=>done(failure('timeout')),6500);
     socket.on('close',()=>{clearTimeout(timer);resolve(failure('network'));});
@@ -70,9 +79,32 @@ function request(url,address,method='HEAD') {
     });
   });
 }
-function allowedUrl(url,root) {
+export function classifyBrowserPolicies(headers) {
+  const hasDirective=value=>/(?:^|[;,])\s*(?:(?:default|script|style|object|frame|connect|img|font|media|worker)-src|(?:script|style)-src-(?:elem|attr)|base-uri|form-action|frame-ancestors)\s+[^;,\s]+/i.test(value||'');
+  const active=hasDirective(headers['content-security-policy']);
+  const report=hasDirective(headers['content-security-policy-report-only']);
+  const features=new Set(['camera','microphone','geolocation','usb','browsing-topics','payment','autoplay','fullscreen','display-capture']);
+  const permissions=String(headers['permissions-policy']||'').split(',')
+    .map(item=>item.trim().match(/^([a-z-]+)\s*=\s*(?:\*|\(\s*(?:(?:self|"https:\/\/[^"\s]+")\s*)*\))$/i)?.[1]?.toLowerCase())
+    .filter(name=>features.has(name));
+  return {csp:active?report?'both':'active':report?'reporting':'absent',permissions:[...new Set(permissions)]};
+}
+
+export function summarizeBrowserPolicies(pages) {
+  const checked=pages.map(({name,probe})=>({name,policy:probe?.http>=200&&probe.http<300&&probe.tls?.valid===true?probe.policies:null}));
+  const all=checked.length>0&&checked.every(item=>item.policy);
+  const csp=checked.some(item=>item.policy?.csp==='absent')?'warning':!all?'pending':
+    checked.every(item=>['active','both'].includes(item.policy.csp))?'ok':'monitoring';
+  const permissions=checked.some(item=>item.policy&&!item.policy.permissions.length)?'warning':all?'ok':'pending';
+  const modes={active:'aplicada',both:'aplicada y con política de evaluación',reporting:'solo reporte',absent:'no observada'};
+  return {csp,permissions,checked,
+    cspEvidence:checked.map(({name,policy})=>name+': '+(policy?modes[policy.csp]:'no verificada')).join(' · '),
+    permissionEvidence:checked.map(({name,policy})=>name+': '+(policy?policy.permissions.join(', ')||'sin directivas reconocidas':'no verificada')).join(' · ')};
+}
+
+function allowedUrl(url,root,path='/') {
   return (url.hostname===root||url.hostname==='www.'+root) && ['http:','https:'].includes(url.protocol) &&
-    !url.port&&!url.username&&!url.password&&url.pathname==='/'&&!url.search&&!url.hash;
+    !url.port&&!url.username&&!url.password&&url.pathname===path&&!url.search&&!url.hash;
 }
 
 export async function traceRedirects(start,root,probe) {
@@ -211,8 +243,8 @@ export async function run(target) {
     if(!cache.has(key))cache.set(key,dns(name,type));
     return cache.get(key);
   };
-  async function single(url,attempt=0) {
-    if (!allowedUrl(url,root)) return failure('redirect_blocked');
+  async function single(url,attempt=0,path='/') {
+    if (!allowedUrl(url,root,path)) return failure('redirect_blocked');
     const resolved=await resolve(url.hostname,'A');
     if (resolved.records.some(address=>!publicIPv4(address))) return failure('address_blocked');
     if (!resolved.records.length) return failure(resolved.status===-1?'resolver':'dns');
@@ -238,8 +270,9 @@ export async function run(target) {
   }
   const web={state,attempts,apex,www};
   if (!target.security) return {web};
-  const [plain,plainWww,a,aaaa,ns,mx,txt,dmarc,ds,wwwA,...dkim] = await Promise.all([
+  const [plain,plainWww,center,a,aaaa,ns,mx,txt,dmarc,ds,wwwA,...dkim] = await Promise.all([
     trace('http',root),trace('http','www.'+root),
+    single(new URL('https://'+root+'/centro-operaciones-prueba/'),0,'/centro-operaciones-prueba/'),
     ...['A','AAAA','NS','MX','TXT'].map(type=>resolve(root,type)),resolve('_dmarc.'+root,'TXT'),resolve(root,'DS'),resolve('www.'+root,'A'),
     ...(target.selectors||[]).slice(0,5).map(selector=>/^[A-Za-z0-9_-]{1,63}$/.test(selector)?resolve(selector+'._domainkey.'+root,'TXT'):Promise.resolve({status:-1,records:[]}))
   ]);
@@ -268,7 +301,7 @@ export async function run(target) {
   const dkimResults=(target.selectors||[]).slice(0,5).map((selector,index)=>({selector,
     state:txtStatus(dkim[index],/(?:^|;)\s*p\s*=\s*[A-Za-z0-9+/]+/i)}));
   const headers=working(apex)?apex.headers:working(www)?www.headers:null;
-  const missingHeaders=headers?['strict-transport-security','x-content-type-options','x-frame-options','referrer-policy','permissions-policy']
+  const missingHeaders=headers?['strict-transport-security','x-content-type-options','x-frame-options','referrer-policy']
     .filter(name=>!headers[name]):[];
   const describeRedirect=chain=>chain.hops.map(hop=>hop.url+' '+(hop.http??'(sin respuesta)')).join(' → ')+
     (chain.hops.at(-1)?.location?' → '+chain.hops.at(-1).location:'');
@@ -292,9 +325,9 @@ export async function run(target) {
       'Sin selectores configurados para la consulta.');
   add('headers',!headers?'pending':missingHeaders.length?'warning':'ok','Cabeceras HTTP incompletas',
     !headers?'Sin una respuesta HTTPS utilizable.':missingHeaders.length?'No observadas o inválidas: '+missingHeaders.join(', '):'Cabeceras base observadas en la respuesta HTTPS.');
-  add('csp',!headers?'pending':headers['content-security-policy']?'ok':headers['content-security-policy-report-only']?'monitoring':'warning',
-    'CSP no observada',!headers?'Sin una respuesta HTTPS utilizable.':headers['content-security-policy']?'Content-Security-Policy presente.':
-      headers['content-security-policy-report-only']?'Content-Security-Policy-Report-Only presente.':'Sin CSP aplicada ni política de solo reporte.');
+  const browserPolicies=summarizeBrowserPolicies([{name:'Portada',probe:apex},{name:'Centro de Operaciones',probe:center}]);
+  add('csp',browserPolicies.csp,'CSP de aplicación ausente',browserPolicies.cspEvidence);
+  add('permissions',browserPolicies.permissions,'Permissions-Policy no observada',browserPolicies.permissionEvidence);
   add('tls',apex.error==='tls'||www.error==='tls'?'warning':tls?.valid&&tlsWww?.valid?'ok':'pending',
     'Error de validación TLS','Sin WWW: '+(tls?.valid?'certificado válido':'sin verificar')+' · WWW: '+(tlsWww?.valid?'certificado válido':'sin verificar'));
   const expiring=expiries[0]&&Date.parse(expiries[0])-Date.now()<=30*86400000;
@@ -306,7 +339,7 @@ export async function run(target) {
     .map(([code,item])=>({code,label:item.label,detail:item.evidence}));
   const complete=Object.values(controls).every(item=>item.state==='ok');
   return {web,security:{state:findings.length?'warning':complete?'checked':'partial',findings,
-    controls,
+    controls,browserPolicies:browserPolicies.checked,
     tls,tlsWww,redirect,dns:{a:a.records,aaaa:aaaa.records,ns:ns.records,mx:mx.records,dnssec,resolver:'Google Public DNS'},
     mail:{configured:mail,spf,dmarc:policy,dkim:dkimResults},headers:headers||null}};
 }

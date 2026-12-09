@@ -36,19 +36,40 @@ Los certificados HTTPS se verificaron sin ignorar errores TLS. La política de r
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `SAMEORIGIN`, en las páginas incluidas en el filtro |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `Permissions-Policy` | `usb=(), browsing-topics=()` |
+| `Permissions-Policy` | Regla de evaluación descrita debajo |
 
 Mantener HSTS con un plazo corto durante la prueba y dejar `includeSubDomains` y `preload` para una revisión aparte. Extender `nosniff` a recursos estáticos después de comprobar sus tipos MIME. El filtro inicial deja fuera las páginas de clientes y las demos que puedan estar incrustadas. [Reglas para modificar cabeceras](https://developers.cloudflare.com/rules/transform/response-header-modification/)
 
-### CSP en modo de solo reporte
+### Permissions-Policy y CSP en modo de solo reporte
 
-Crear una cabecera `Content-Security-Policy-Report-Only` con el mismo filtro de rutas. Pegar este valor en una sola línea. La política diagnóstica deja revisar en consola las fuentes que faltan y no bloquea recursos. La recepción centralizada de reportes requeriría un destino de reporte propio y revisado.
+El módulo de entrevistas del Centro administra enlaces, intentos y resultados. Revisé el JavaScript público del Centro y de `/simulacro/`. Ambos usan Supabase y no encontré llamadas directas a cámara, micrófono, grabación ni geolocalización en esos módulos. La política conserva los permisos del mismo origen para estos tres recursos. Los permisos de pantalla, reproducción, pantalla completa y pagos siguen bajo las reglas del navegador. Una herramienta externa que necesite cámara o micrófono dentro de un iframe requerirá verificar su origen y su atributo `allow` antes de incorporarla. [Especificación Permissions Policy](https://www.w3.org/TR/permissions-policy/)
+
+En **Cloudflare → Rules → Transform Rules → Modify Response Header**, crear una regla de prueba para las páginas propias. Elegir **Set static** para cada una de las dos cabeceras siguientes. El filtro excluye las demos y portales de clientes, que tienen dependencias y orígenes propios.
 
 ```text
-default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com https://connect.facebook.net https://www.clarity.ms https://scripts.clarity.ms https://sdk.mercadopago.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; worker-src 'self' blob:; connect-src 'self' https://eqepkoegzyqklpxkrkhm.supabase.co wss://eqepkoegzyqklpxkrkhm.supabase.co https://cvstudio-contacto.cvpro-duccionesar.workers.dev https://cvstudio-portfolios.cvpro-duccionesar.workers.dev https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://www.facebook.com https://*.clarity.ms https://api.mercadopago.com; frame-src 'self' https://www.canva.com https://www.youtube.com https://www.youtube-nocookie.com https://www.facebook.com https://*.mercadopago.com https://*.mercadopago.com.ar; form-action 'self' https://cvstudio-contacto.cvpro-duccionesar.workers.dev https://*.mercadopago.com https://*.mercadopago.com.ar
+(ssl and http.host eq "cvstudio.com.ar" and http.request.uri.path in {"/" "/index.html" "/centro-operaciones-prueba/" "/centro-operaciones-prueba/index.html" "/simulacro/" "/simulacro/index.html" "/preparacion-entrevistas/" "/preparacion-entrevistas/index.html"})
 ```
 
-En una sesión normal y una privada, comprobar inicio y cierre de sesión, formulario, CAPTCHA si aparece, recuperación de acceso, enlaces de pago con un medio de prueba, animaciones, fuentes, medición de Meta y Google, Clarity, consola y recursos externos. Usar los registros de consola para ajustar el inventario antes de considerar una CSP restrictiva. Los destinos consultados exclusivamente por el Worker no necesitan permisos en la CSP del navegador.
+**Nombre** `Permissions-Policy`
+
+```text
+camera=(self), microphone=(self), geolocation=(self), usb=(), browsing-topics=()
+```
+
+**Nombre** `Content-Security-Policy-Report-Only`
+
+```text
+default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com https://connect.facebook.net https://*.clarity.ms https://static.cloudflareinsights.com https://sdk.mercadopago.com https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; worker-src 'self' blob:; connect-src 'self' blob: https://eqepkoegzyqklpxkrkhm.supabase.co wss://eqepkoegzyqklpxkrkhm.supabase.co https://cvstudio-contacto.cvpro-duccionesar.workers.dev https://cvstudio-portfolios.cvpro-duccionesar.workers.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com https://www.googleadservices.com https://*.doubleclick.net https://www.facebook.com https://*.clarity.ms https://cloudflareinsights.com https://api.mercadopago.com https://challenges.cloudflare.com; frame-src 'self' blob: https://www.canva.com https://www.youtube.com https://www.youtube-nocookie.com https://www.facebook.com https://www.google.com https://recaptcha.google.com https://challenges.cloudflare.com https://*.mercadopago.com https://*.mercadopago.com.ar; form-action 'self' https://cvstudio-contacto.cvpro-duccionesar.workers.dev https://*.mercadopago.com https://*.mercadopago.com.ar
+```
+
+GitHub Pages sirve el HTML con recursos propios permitidos por `'self'`. La política contempla Supabase y Realtime, Cloudflare Workers y Web Analytics, Meta, Google, Clarity, Mercado Pago y los recursos multimedia. Los enlaces hacia demos y plataformas de terceros siguen siendo navegaciones. Los documentos de esas demos quedan fuera de la regla. `'unsafe-inline'`, `https:` en imágenes y medios, y algunos orígenes contemplados para la evaluación son un punto de partida. Antes de convertirla en una política de aplicación, revisar si cada permiso amplio sigue siendo necesario. [Reglas de Cloudflare](https://developers.cloudflare.com/rules/transform/response-header-modification/) · [Especificación CSP](https://www.w3.org/TR/CSP3/)
+
+**Verificación al publicar la regla**
+
+1. En DevTools → **Network**, recargar la portada, el Centro y el simulacro. En la respuesta de cada documento, confirmar los dos encabezados y guardar las advertencias `[Report Only]` de **Console**. El diagnóstico se realiza en el navegador y no requiere un recolector externo.
+2. Con una cuenta de prueba, comprobar acceso, cierre y recuperación de sesión, carga de recursos de Supabase, simulacro, temporizador y entrega de un intento de prueba. Si el navegador solicita acceso a cámara o micrófono en una función incluida, verificar que siga disponible con el consentimiento de la persona.
+3. Revisar los formularios sin enviar pedidos reales, recorrer el flujo de pago hasta la pantalla anterior a confirmar y probar las demos por sus enlaces existentes. Comprobar recursos externos, animaciones y eventos de Meta, Google y Cloudflare en DevTools.
+4. En el Centro, ejecutar **Volver a verificar**. La CSP de solo reporte aparece **En evaluación** y una política de aplicación se identifica como **Activa** solo si se detecta en portada y Centro. La evaluación por sí sola no resuelve la advertencia de protección activa. Si el filtro produce problemas con algún permiso, desactivar esa regla de Cloudflare.
 
 ## Correo · Cloudflare DNS y Resend
 

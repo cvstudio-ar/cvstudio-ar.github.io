@@ -63,3 +63,20 @@ test('keeps true redirects failures open and does not resolve an incomplete prob
     assert.equal(requests,1);
   }
 });
+
+test('distinguishes report-only, active, mixed, missing and unverified coverage', async () => {
+  const {classifyBrowserPolicies,summarizeBrowserPolicies}=await engine;
+  const report=classifyBrowserPolicies({'content-security-policy-report-only':"default-src 'self'",
+    'permissions-policy':'camera=(self), microphone=(self), geolocation=(self), usb=()'});
+  assert.deepEqual(report,{csp:'reporting',permissions:['camera','microphone','geolocation','usb']});
+  const active=classifyBrowserPolicies({'content-security-policy':"default-src 'self'",'permissions-policy':'camera=(self)'});
+  const both=classifyBrowserPolicies({'content-security-policy':"script-src 'self'",'content-security-policy-report-only':"object-src 'none'"});
+  const absent=classifyBrowserPolicies({'content-security-policy':'unsupported text','permissions-policy':'camera=broken'});
+  const page=(name,policies)=>({name,probe:{http:200,tls:{valid:true},policies}});
+  assert.equal(summarizeBrowserPolicies([page('Portada',report),page('Centro',report)]).csp,'monitoring');
+  assert.equal(summarizeBrowserPolicies([page('Portada',active),page('Centro',report)]).csp,'monitoring');
+  assert.equal(summarizeBrowserPolicies([page('Portada',active),page('Centro',both)]).csp,'ok');
+  assert.equal(summarizeBrowserPolicies([page('Portada',active),page('Centro',absent)]).csp,'warning');
+  assert.equal(summarizeBrowserPolicies([page('Portada',active),page('Centro',absent)]).permissions,'warning');
+  assert.equal(summarizeBrowserPolicies([page('Portada',active),{name:'Centro',probe:{http:503}}]).csp,'pending');
+});
