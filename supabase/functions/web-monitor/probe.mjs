@@ -70,9 +70,45 @@ function request(url,address,method='HEAD') {
     });
   });
 }
-function stripped(result) {
-  const {location,...safe}=result;
-  return safe;
+function allowedUrl(url,root) {
+  return (url.hostname===root||url.hostname==='www.'+root) && ['http:','https:'].includes(url.protocol) &&
+    !url.port&&!url.username&&!url.password&&url.pathname==='/'&&!url.search&&!url.hash;
+}
+
+export async function traceRedirects(start,root,probe) {
+  let url=new URL(start);
+  const hops=[];
+  const visited=new Set();
+  const began=performance.now();
+  let firstResponse;
+  function result(response,state,error) {
+    const {location,...safe}=response;
+    return {...safe,state,...(error?{error}:{}),hops,firstHttp:firstResponse?.http,firstTls:firstResponse?.tls,
+      finalHost:response.http?url.hostname:null,finalUrl:response.http?url.href:null,ms:Math.round(performance.now()-began)};
+  }
+  if(!allowedUrl(url,root))return result({},'warning','redirect_blocked');
+  for(let hop=0;hop<4;hop++){
+    visited.add(url.href);
+    const response=await probe(url);
+    firstResponse ||= response;
+    const entry={url:url.href,http:response.http ?? null};
+    hops.push(entry);
+    if(response.error)return result(response,response.error==='tls'?'warning':'pending');
+    if(url.protocol==='https:'&&response.tls?.valid!==true)return result(response,'warning','tls');
+    if(![301,302,303,307,308].includes(response.http)){
+      return result(response,response.http>=200&&response.http<300&&url.href==='https://'+root+'/'?'ok':'warning');
+    }
+    if(!response.location)return result(response,'warning','redirect_no_location');
+    let next;
+    try {next=new URL(response.location,url);} catch {return result(response,'warning','redirect_blocked');}
+    if(!allowedUrl(next,root)||next.protocol!=='https:'){
+      entry.location=allowedUrl(next,root)?next.href:'Destino fuera del alcance autorizado';
+      return result(response,'warning',next.protocol==='http:'&&allowedUrl(next,root)?'redirect_insecure':'redirect_blocked');
+    }
+    entry.location=next.href;
+    if(visited.has(next.href)||hop===3)return result(response,'warning','redirect_loop');
+    url=next;
+  }
 }
 function derExpiry(certificate) {
   function element(offset,limit) {
@@ -169,7 +205,6 @@ function tls12Expiry(host,address) {
 export async function run(target) {
   const root=target.hostname;
   if (!approved.has(root)) throw new Error('Target not approved');
-  const allowed=new Set([root,'www.'+root]);
   let cache=new Map();
   const resolve=(name,type)=>{
     const key=name+' '+type;
@@ -177,10 +212,7 @@ export async function run(target) {
     return cache.get(key);
   };
   async function single(url,attempt=0) {
-    if (!allowed.has(url.hostname) || !['http:','https:'].includes(url.protocol) || url.port || url.username || url.password ||
-        url.pathname!=='/' || url.search) {
-      return failure('redirect_blocked');
-    }
+    if (!allowedUrl(url,root)) return failure('redirect_blocked');
     const resolved=await resolve(url.hostname,'A');
     if (resolved.records.some(address=>!publicIPv4(address))) return failure('address_blocked');
     if (!resolved.records.length) return failure(resolved.status===-1?'resolver':'dns');
@@ -188,33 +220,16 @@ export async function run(target) {
     const first=await request(url,address);
     return first.http===405||first.http===501?request(url,address,'GET'):first;
   }
-  async function follow(host,attempt) {
-    let url=new URL('https://'+host+'/');
-    const began=performance.now();
-    let initial;
-    for(let hop=0;hop<4;hop++){
-      const response=await single(url,attempt);
-      initial ||= response;
-      if (![301,302,303,307,308].includes(response.http) || !response.location) {
-        return {...stripped(response),firstHttp:initial.http,firstTls:initial.tls,finalHost:url.hostname,
-          ms:Math.round(performance.now()-began)};
-      }
-      try {
-        url=new URL(response.location,url);
-        if (url.protocol!=='https:' || !allowed.has(url.hostname)) return {...failure('redirect_blocked'),firstHttp:initial.http,firstTls:initial.tls};
-      } catch { return failure('redirect_blocked'); }
-    }
-    return failure('redirect_loop');
-  }
-  const working=result=>result.http>=200&&result.http<400;
+  const trace=(scheme,host,attempt=0)=>traceRedirects(scheme+'://'+host+'/',root,url=>single(url,attempt));
+  const working=result=>result.http>=200&&result.http<300&&!result.error;
   const negative=result=>!working(result)&&(!result.http || result.http>=500);
-  let [apex,www] = await Promise.all([follow(root,0),follow('www.'+root,0)]);
+  let [apex,www] = await Promise.all([trace('https',root),trace('https','www.'+root)]);
   let state=working(apex)&&working(www)?'online':'warning', attempts=1;
   if (negative(apex)&&negative(www)) {
     const first=apex.error, firstWww=www.error;
     await new Promise(done=>setTimeout(done,1600));
     cache=new Map();
-    [apex,www]=await Promise.all([follow(root,1),follow('www.'+root,1)]);
+    [apex,www]=await Promise.all([trace('https',root,1),trace('https','www.'+root,1)]);
     attempts=2;
     const observable=result=>!['resolver','address_blocked','redirect_blocked','redirect_loop'].includes(result.error);
     state=negative(apex)&&negative(www)&&observable(apex)&&observable(www)&&
@@ -224,14 +239,10 @@ export async function run(target) {
   const web={state,attempts,apex,www};
   if (!target.security) return {web};
   const [plain,plainWww,a,aaaa,ns,mx,txt,dmarc,ds,wwwA,...dkim] = await Promise.all([
-    single(new URL('http://'+root+'/')),single(new URL('http://www.'+root+'/')),
+    trace('http',root),trace('http','www.'+root),
     ...['A','AAAA','NS','MX','TXT'].map(type=>resolve(root,type)),resolve('_dmarc.'+root,'TXT'),resolve(root,'DS'),resolve('www.'+root,'A'),
     ...(target.selectors||[]).slice(0,5).map(selector=>/^[A-Za-z0-9_-]{1,63}$/.test(selector)?resolve(selector+'._domainkey.'+root,'TXT'):Promise.resolve({status:-1,records:[]}))
   ]);
-  const redirectOK=(response,host)=>{
-    try { const redirect=new URL(response.location,'http://'+host); return response.http>=300&&response.http<400&&redirect.origin==='https://'+root; }
-    catch { return false; }
-  };
   const tls=apex.firstTls||apex.tls;
   const tlsWww=www.firstTls||www.tls;
   await Promise.all([[tls,root,a.records],[tlsWww,'www.'+root,wwwA.records]].map(async ([metadata,host,addresses])=>{
@@ -241,7 +252,9 @@ export async function run(target) {
     }
   }));
   const expiries=[tls?.expires,tlsWww?.expires].filter(Boolean).sort();
-  const redirect={apex:plain.http?redirectOK(plain,root):null,www:plainWww.http?redirectOK(plainWww,'www.'+root):null};
+  const verified=chain=>chain.state==='pending'?null:chain.state==='ok';
+  const chains=[plain,plainWww,apex,www];
+  const redirect={apex:verified(plain),www:verified(plainWww),chains:chains.map(({hops,finalUrl,state,error})=>({hops,finalUrl,state,error}))};
   const dnssec=a.ad&&ds.ad&&ds.records.length?'validated':a.status===2&&ds.status===0&&ds.records.length?'suspect':ds.status===0&&!ds.records.length?'unsigned':'unverified';
   const mail=mx.records.some(value=>!/^0\s+\.$/.test(value));
   const txtStatus=(response,pattern)=>response.status===-1||response.status===2?'unverified':
@@ -257,15 +270,12 @@ export async function run(target) {
   const headers=working(apex)?apex.headers:working(www)?www.headers:null;
   const missingHeaders=headers?['strict-transport-security','x-content-type-options','x-frame-options','referrer-policy','permissions-policy']
     .filter(name=>!headers[name]):[];
-  const describeRedirect=(response,host)=>{
-    let destination='';
-    try {const url=new URL(response.location,'http://'+host); if(response.location)destination=' → '+url.origin;}catch{}
-    return host+': '+(response.http?'HTTP '+response.http+destination:'sin respuesta');
-  };
+  const describeRedirect=chain=>chain.hops.map(hop=>hop.url+' '+(hop.http??'(sin respuesta)')).join(' → ')+
+    (chain.hops.at(-1)?.location?' → '+chain.hops.at(-1).location:'');
   const controls={};
   const add=(code,state,label,evidence)=>{controls[code]={state,label,evidence};};
-  add('redirect',redirect.apex===false||redirect.www===false?'warning':redirect.apex&&redirect.www?'ok':'pending',
-    'Redirección HTTPS irregular',describeRedirect(plain,root)+' · '+describeRedirect(plainWww,'www.'+root));
+  add('redirect',chains.some(chain=>chain.state==='warning')?'warning':chains.every(chain=>chain.state==='ok')?'ok':'pending',
+    'Redirección HTTPS irregular',chains.map(describeRedirect).join(' · '));
   const dnsOK=a.status===0&&a.records.length&&ns.status===0&&ns.records.length;
   add('dns',dnsOK?'ok':a.status>=0&&ns.status>=0?'warning':'pending','Problema de DNS',
     'Respuestas A: '+a.records.length+' · NS: '+ns.records.length+' · Resolvedor: Google Public DNS');

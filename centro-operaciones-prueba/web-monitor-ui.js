@@ -8,7 +8,8 @@
   const status = {online:'En línea',warning:'Advertencia',down:'Caída confirmada',pending:'Pendiente',maintenance:'Mantenimiento',
     checked:'Controles realizados',partial:'Verificación parcial'};
   const probeErrors = {dns:'Sin resolución IPv4',resolver:'Consulta DNS no disponible',timeout:'Tiempo de espera agotado',
-    tls:'Validación TLS fallida',network:'Conexión no disponible',address_blocked:'Dirección no autorizada',redirect_blocked:'Destino de redirección no autorizado',redirect_loop:'Demasiadas redirecciones'};
+    tls:'Validación TLS fallida',network:'Conexión no disponible',address_blocked:'Dirección no autorizada',redirect_blocked:'Destino de redirección no autorizado',
+    redirect_loop:'Bucle o demasiados saltos',redirect_insecure:'Redirección a HTTP',redirect_no_location:'Redirección sin cabecera Location'};
   const dnssec = {validated:'Validado por el resolvedor',unsigned:'Sin delegación firmada',suspect:'Falla de validación',unverified:'Sin confirmar'};
   const mail = {present:'Publicado',missing:'No encontrado',unverified:'Sin verificar'};
   const controlGuide = {
@@ -50,7 +51,7 @@
   function results(target) {
     const security=target.last_security;
     if(!security)return '<p class="bs-muted">Todavía no hay una revisión de seguridad guardada.</p>';
-    const redirect=(check)=>check===true?'Redirección a HTTPS observada':check===false?'Redirección directa a HTTPS no observada':'Sin verificar';
+    const redirect=(check)=>check===true?'Cadena HTTPS correcta':check===false?'Cadena HTTPS irregular':'Sin verificar';
     const list=value=>value?.length?value.join(' · '):'Sin respuesta de ese tipo';
     return '<h3>Resultados de ' + esc(target.hostname) + '</h3><p class="bs-muted">Revisión de seguridad · ' + esc(dateTime(security.checkedAt)) +
       '</p><dl class="bs-details">' + pair('SSL/TLS sin WWW',tls(security.tls,target.last_web?.apex)) + pair('SSL/TLS con WWW',tls(security.tlsWww,target.last_web?.www)) +
@@ -61,7 +62,19 @@
       pair('DMARC',security.mail?.configured ? mail[security.mail.dmarc] : 'Sin MX activo observado · '+(mail[security.mail?.dmarc]||'Sin verificar')) +
       pair('DKIM',security.mail?.dkim?.length ? security.mail.dkim.map(row=>row.selector+': '+mail[row.state]).join(' · ') : 'Requiere selectores del proveedor de correo') +
       (security.headers?Object.entries(security.headers).map(([key,value])=>pair(key,value?'Presente':'No observada')).join(''):pair('Cabeceras HTTP','Sin verificar')) +
-      '</dl>' + controls(target,security);
+      '</dl>' + redirectChains(security.redirect?.chains) + controls(target,security);
+  }
+  function redirectChains(chains) {
+    if (!chains?.length) return '';
+    const states={ok:'Verificada',warning:'Irregular',pending:'Sin verificar'};
+    return '<h4>Cadenas de redirección</h4><div class="wm-control-grid">' + chains.map(chain=>{
+      const start=chain.hops[0]?.url;
+      return '<article class="wm-card"><header><h4>' + esc(start || 'Sin respuesta') + '</h4>' +
+        pill(chain.state==='ok'?'online':chain.state==='warning'?'warning':'pending',states[chain.state]) + '</header><ol>' +
+        chain.hops.map(hop=>'<li>' + esc(hop.url + ' · ' + (hop.http?'HTTP '+hop.http:'Sin respuesta') +
+          (hop.location?' · Location: '+hop.location:'')) + '</li>').join('') + '</ol><p>' +
+        esc('URL final: '+(chain.finalUrl || 'Sin confirmar') + (chain.error?' · '+(probeErrors[chain.error]||'Comprobación incompleta'):'')) + '</p></article>';
+    }).join('') + '</div>';
   }
   function controls(target,security) {
     const entries = Object.entries(security.controls || {}).filter(([code])=>Object.hasOwn(controlGuide,code));
