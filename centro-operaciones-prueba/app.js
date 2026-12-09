@@ -122,19 +122,45 @@ const statusColor = s => ({'En proceso':'#9b5de5','Esperando pago':'#ff8a1f','En
 const kpi = (iconName,label,value,trend,accent) => `<article class="kpi-card" style="--accent:${accent}"><div class="kpi-icon">${TOKEN_ICONS[iconName]?icon(TOKEN_ICONS[iconName]):icon(iconName)}</div><div><small>${label}</small><strong>${value}</strong><span class="trend">${trend}</span></div></article>`;
 const panel = (title,body,extra='') => `<section class="panel"><div class="panel-head"><div><h2>${title}</h2>${extra}</div></div>${body}</section>`;
 
+const mainNav=document.getElementById('mainNav');
+const sidebar=document.getElementById('sidebar');
+const menuToggle=document.getElementById('menuToggle');
+const drawerViewport=window.matchMedia('(max-width: 900px)');
+let menuItems='';
+
 function nav(){
-  const n=document.getElementById('mainNav');
   const visibleModules=modules.filter(([id])=>window.CVStudioAccess?.canModule(id));
-  n.innerHTML=visibleModules.map(([id,ic,name])=>`<button class="nav-item ${id===currentModule?'is-active':''}" data-module="${id}"><span class="nav-icon">${icon(ic)}</span><span>${name}</span></button>`).join('');
-  n.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>openModule(b.dataset.module));
+  const menuKey=visibleModules.map(([id])=>id).join(' ');
+  if(menuKey!==menuItems){
+    mainNav.innerHTML=visibleModules.map(([id,ic,name])=>
+      `<button type="button" class="nav-item" data-module="${id}"><span class="nav-icon" aria-hidden="true">${icon(ic)}</span><span>${name}</span></button>`).join('');
+    menuItems=menuKey;
+  }
+  for(const item of mainNav.children){
+    const active=item.dataset.module===currentModule;
+    if(item.classList.contains('is-active')===active)continue;
+    item.classList.toggle('is-active',active);
+    if(active)item.setAttribute('aria-current','page');
+    else item.removeAttribute('aria-current');
+  }
 }
+
+function setSidebarOpen(open){
+  const drawerOpen=drawerViewport.matches&&open;
+  sidebar.classList.toggle('is-open',drawerOpen);
+  sidebar.inert=drawerViewport.matches&&!drawerOpen;
+  menuToggle.setAttribute('aria-expanded',String(drawerOpen));
+  menuToggle.setAttribute('aria-label',drawerOpen?'Cerrar menú':'Abrir menú');
+}
+
 function openModule(id){
   // Compatibilidad con enlaces antiguos: Producción ahora vive dentro de Clientes.
   if(id==='produccion') id='clientes';
-  if(!window.CVStudioAccess?.ready){document.getElementById('mainNav').innerHTML='';document.getElementById('appMain').innerHTML='<section class="panel"><h2>Verificando permisos…</h2></section>';return;}
-  if(!window.CVStudioAccess.canModule(id)){const fallback='inicio';currentModule=fallback;nav();document.getElementById('pageTitle').textContent='Acceso restringido';document.getElementById('pageSubtitle').textContent='Tu nivel no permite acceder a este módulo.';document.getElementById('appMain').innerHTML='<section class="panel access-denied"><h2>Acceso denegado</h2><p>No tenés permisos para acceder a este módulo.</p><button class="button primary" data-module="inicio">Volver al Inicio</button></section>';document.querySelector('[data-module="inicio"]')?.addEventListener('click',()=>openModule('inicio'));history.replaceState(null,'','#inicio');return;}
+  if(!window.CVStudioAccess?.ready){nav();document.getElementById('appMain').innerHTML='<section class="panel"><h2>Verificando permisos…</h2></section>';return;}
+  if(!window.CVStudioAccess.canModule(id)){const fallback='inicio';currentModule=fallback;nav();document.getElementById('pageTitle').textContent='Acceso restringido';document.getElementById('pageSubtitle').textContent='Tu nivel no permite acceder a este módulo.';document.getElementById('appMain').innerHTML='<section class="panel access-denied"><h2>Acceso denegado</h2><p>No tenés permisos para acceder a este módulo.</p><button class="button primary" data-module="inicio">Volver al Inicio</button></section>';document.querySelector('#appMain [data-module="inicio"]')?.addEventListener('click',()=>openModule('inicio'));setSidebarOpen(false);history.replaceState(null,'','#inicio');return;}
   if(['seguridad-marca','monitoreo-clientes'].includes(id)&&currentModule===id&&document.querySelector('#appMain [data-bs-root],#appMain [data-cw-root]')){
-    document.getElementById('sidebar').classList.remove('is-open');
+    if(sidebar.classList.contains('is-open'))document.getElementById('appMain').focus();
+    setSidebarOpen(false);
     return;
   }
   currentModule=id;nav();
@@ -154,7 +180,7 @@ function openModule(id){
     main.innerHTML='<section class="panel access-denied" role="alert"><h2>No se pudo abrir esta sección</h2><p>Se produjo un error en la interfaz de '+(meta?.[2]||'este módulo')+'. Los demás módulos siguen disponibles.</p><p>Recargá la página y, si persiste, informá a administración.</p></section>';
     window.toast?.('No se pudo mostrar '+(meta?.[2]||'la sección')+'. Revisá el error de consola.');
   }
-  document.getElementById('sidebar').classList.remove('is-open');
+  setSidebarOpen(false);
   history.replaceState(null,'',`#${id}`);
 }
 let chartUid=0;
@@ -315,7 +341,27 @@ function modalMore(){return `<h2 id="modalTitle">Más acciones</h2><p style="col
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.getElementById('toastRegion').appendChild(t);setTimeout(()=>t.remove(),3200)}
 
 document.addEventListener('click',e=>{if(e.target.matches('[data-close-modal]'))closeModal()});
-document.getElementById('menuToggle').onclick=()=>document.getElementById('sidebar').classList.toggle('is-open');
+mainNav.addEventListener('click',event=>{
+  const option=event.target.closest('button[data-module]');
+  if(option)openModule(option.dataset.module);
+});
+menuToggle.addEventListener('click',()=>{
+  const opening=!sidebar.classList.contains('is-open');
+  setSidebarOpen(opening);
+  if(opening)(mainNav.querySelector('[aria-current="page"]')||mainNav.firstElementChild)?.focus();
+});
+function closeSidebarAndRestoreFocus(){
+  setSidebarOpen(false);
+  menuToggle.focus();
+}
+document.getElementById('menuClose')?.addEventListener('click',closeSidebarAndRestoreFocus);
+drawerViewport.addEventListener('change',()=>setSidebarOpen(false));
+setSidebarOpen(false);
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&sidebar.classList.contains('is-open')){
+    closeSidebarAndRestoreFocus();
+  }
+});
 document.getElementById('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){toast(`Búsqueda de prueba: ${e.target.value||'sin término'}`)}});
 document.getElementById('quickActions').onclick=()=>{if(!window.CVStudioAccess?.owner)return;openModal(`<h2 id="modalTitle">Acciones rápidas</h2><p style="color:var(--muted)">Elegí una acción frecuente.</p><div class="grid" style="grid-template-columns:1fr 1fr"><button class="action-card" data-modal-submit>+ Nuevo cliente</button><button class="action-card" data-modal-submit>+ Registrar pago</button><button class="action-card" data-modal-submit>+ Nuevo trabajo</button><button class="action-card" data-modal-submit>+ Generar URL</button></div>`);}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('globalSearch').focus()}if(e.key==='Escape')closeModal()});

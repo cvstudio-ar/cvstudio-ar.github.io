@@ -41,29 +41,6 @@
 @media(max-width:600px){.bs-row>.bs-actions{width:100%}.bs-toolbar{align-items:flex-end}.bs-tabs button{padding:.45rem .6rem}}
 @media(prefers-reduced-motion:reduce){.bs-card{transition:none}}
 
-/* Protección de Marca mantiene su jerarquía en el Centro sin cambiar otros módulos. */
-body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav {
-  gap:.38rem;
-  padding-inline:.55rem;
-}
-body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav .nav-item {
-  padding-block:.62rem;
-  border:1px solid transparent;
-  border-radius:10px;
-}
-body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav .nav-item:hover {
-  border-color:#40587d;
-  background:#18273d;
-}
-body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav .nav-item.is-active {
-  border-color:#507dc5;
-  background:linear-gradient(115deg,#23416d,#142841);
-  color:#f3f7ff;
-  box-shadow:0 5px 14px #050b175c,inset 3px 0 #78aaff;
-}
-body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav [data-module="seguridad-marca"] {
-  margin-block:.34rem;
-}
 .bs-workspace{max-width:none;width:100%;min-width:0}
 .bs-tabs{gap:.42rem;padding:.72rem;background:linear-gradient(150deg,#162437,#0c1626);box-shadow:0 6px 16px #04091255}
 .bs-tabs button,.bs-button{min-height:38px;padding:.58rem .92rem;border-radius:9px;border-color:#354b70;font-weight:630;line-height:1.25}
@@ -137,9 +114,4 @@ body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav [data
   .bs-alert-changes dt{grid-column:1/-1}
 }
 @media(max-width:1100px){.bs-inpi-layout{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:900px){
-  body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .app-shell{grid-template-columns:minmax(0,1fr)}
-  body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .sidebar{position:fixed;left:0;width:min(85vw,260px);transform:translateX(-100%)}
-  body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .sidebar.is-open{transform:translateX(0)}
-}
 @media(max-width:600px){.bs-inpi-result{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bs-inpi-save,.bs-inpi-main .bs-toolbar{gap:.65rem}}
