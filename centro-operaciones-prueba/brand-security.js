@@ -7,6 +7,14 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
   const closed = status => ['Resuelta', 'Descartada'].includes(status);
   const official = 'https://portaltramites.inpi.gob.ar/MarcasConsultas/Busqueda';
+  const sources = {
+    'Expediente INPI': official,
+    'Boletín de Marcas': 'https://portaltramites.inpi.gob.ar/Boletines/Index',
+    'Notificaciones INPI': 'https://portaltramites.inpi.gob.ar/Home/NotificacionesMarcas'
+  };
+  const reviewOutcomes = {pending:'Pendiente de confirmar',unavailable:'Sin datos verificables',error:'Error informado',unchanged:'Sin cambios en los datos confirmados',changed:'Cambios confirmados por Dirección'};
+  const reviewErrors = ['Portal inaccesible','El portal requiere verificación o acceso','El expediente no apareció','La fuente devolvió un error','Otro problema de acceso'];
+  const reviewLabels = Object.fromEntries(model.inpiFields);
   const boilerplate = {
     Acceso: 'Solicito acceso a los datos personales vinculados conmigo que obren en sus registros, incluida la finalidad del tratamiento y el origen o destinatarios cuando corresponda (artículo 14 de la Ley 25.326).',
     Rectificación: 'Solicito rectificar o actualizar los siguientes datos personales inexactos o incompletos, de acuerdo con el artículo 16 de la Ley 25.326: [detalle y corrección solicitada].',
@@ -15,6 +23,8 @@
   };
   let records = [];
   let history = [];
+  let reviews = [];
+  let activeReview = null;
   let tab = 'dashboard';
   let sequence = 0;
   let available = false;
@@ -35,13 +45,15 @@
     const version = ++sequence;
     if (!allowed()) throw new Error('Acceso restringido.');
     if (!unwrap(await db().rpc('cvstudio_brand_access'))) throw new Error('La sesión ya no está autorizada para el módulo.');
-    const [nextRecords, nextHistory] = await Promise.all([
+    const [nextRecords, nextHistory, nextReviews] = await Promise.all([
       db().from('cvstudio_brand_records').select('*').order('updated_at', { ascending: false }).limit(1000),
-      db().from('cvstudio_brand_log').select('action,record_id,kind,created_at').order('created_at', { ascending: false }).limit(150)
+      db().from('cvstudio_brand_log').select('action,record_id,kind,created_at').order('created_at', { ascending: false }).limit(150),
+      db().from('cvstudio_brand_inpi_reviews').select('id,started_at,completed_at,source,outcome,changes,error_type').order('started_at', { ascending:false }).limit(100)
     ]);
     if (version !== sequence || !allowed()) return;
     records = unwrap(nextRecords);
     history = unwrap(nextHistory);
+    reviews = unwrap(nextReviews);
     relatedClasses = parseClasses(records.find(row => row.kind === 'settings')?.data.classes);
     available = true;
     window.dispatchEvent(new Event('cvstudio:brand-alerts'));
@@ -136,9 +148,10 @@
     const brand = group('brand')[0]?.data;
     const movements = group('movement').sort((a,b) => b.data.date.localeCompare(a.data.date) || b.created_at.localeCompare(a.created_at));
     const verified = movements.find(row => row.data.type === 'Consulta exitosa');
+    const checked = reviews.filter(row => ['changed','unchanged'].includes(row.outcome)).sort((a,b) => b.completed_at.localeCompare(a.completed_at))[0];
     const cards = [
       ['Estado de la marca', brand?.status || 'Sin verificar', 'brand', brand?.source || 'Pendiente de confirmación'],
-      ['Última consulta exitosa', verified ? formatDay(verified.data.date) : 'Sin verificar', 'movement', verified?.data.source || 'Consultas manuales'],
+      ['Última consulta confirmada', checked ? timestamp(checked.completed_at) : verified ? formatDay(verified.data.date) : 'Sin verificar', 'movement', checked?.source || verified?.data.source || 'Consultas asistidas'],
       ['Alertas abiertas', openAlerts().length, 'alert', 'Pendientes y en revisión'],
       ['Próximas obligaciones', due().length, 'deadline', 'Avisos activos y vencidas'],
       ['Coincidencias registradas', group('watch').length, 'watch', 'Análisis preliminar'],
@@ -150,6 +163,29 @@
     ];
     return '<div class="bs-cards">' + cards.map(([label,value,id,hint]) => '<button class="bs-card" data-bs-tab="' + id + '"><small>' + esc(label) + '</small><strong>' + esc(value) + '</strong><span>' + esc(hint) + '</span></button>').join('') +
       '</div><h3>Movimientos recientes</h3>' + (movements.slice(0, 4).map(rowSummary).join('') || '<p class="bs-muted">Todavía no hay movimientos registrados.</p>');
+  }
+  function tracking() {
+    const brand = group('brand')[0]?.data;
+    const pending = reviews.find(row => row.id === activeReview && row.outcome === 'pending');
+    const controls = pending ? '<form data-bs-inpi-finish class="bs-tools">' +
+      '<h3>Confirmar resultado</h3><p>' + esc(pending.source) + ' · ' + esc(timestamp(pending.started_at)) + '</p>' +
+      '<p class="bs-muted">Solo cargá novedades o datos verificables. Los campos vacíos conservan su valor. Evitá pegar datos de titulares, domicilios o credenciales.</p>' +
+      '<details><summary>Extraer campos de un fragmento</summary><label>Texto copiado del INPI, con «Acta: número» y rótulos con dos puntos<textarea data-bs-inpi-excerpt rows="3" maxlength="12000"></textarea></label>' +
+      button('Extraer campos', 'bs-inpi-extract') + '</details><div class="bs-fields">' +
+      model.inpiFields.map(schema => field(schema, {})).join('') + '</div><label>Resultado<select name="outcome"><option value="observed">Datos observados en la fuente</option><option value="unavailable">Sin datos verificables</option><option value="error">Error de consulta</option></select></label>' +
+      '<label>Motivo si hubo un error<select name="error"><option value="">Seleccionar</option>' + reviewErrors.map(reason => '<option>' + esc(reason) + '</option>').join('') +
+      '</select></label><label class="bs-inpi-confirm"><input type="checkbox" name="confirmed"> Confirmo que los campos informados corresponden a este expediente en la fuente seleccionada.</label>' +
+      '<button class="bs-button bs-primary">Guardar resultado</button><p data-bs-form-error role="alert" class="bs-error"></p></form>' : '';
+    return '<section class="bs-tools"><h3>Seguimiento del INPI</h3><p class="bs-muted">Consulta asistida. La revisión diaria requiere habilitación del servicio oficial.</p>' +
+      (brand?.act ? '<p>Acta <strong>' + esc(brand.act) + '</strong> · Clase ' + esc(brand.class) + '</p>' : '') +
+      '<div class="bs-actions"><label>Fuente<select data-bs-inpi-source>' + Object.keys(sources).map(source => '<option>' + esc(source) + '</option>').join('') +
+      '</select></label>' + button('Consultar ahora', 'bs-inpi-start') + '</div>' + controls +
+      '<h3>Bitácora de consultas</h3>' + (reviews.map(row => '<article class="bs-row"><div><strong>' + esc(reviewOutcomes[row.outcome]) + '</strong><div class="bs-muted">' +
+        esc(row.source + ' · ' + timestamp(row.started_at) + (row.completed_at ? ' · Confirmada ' + timestamp(row.completed_at) : '')) + '</div>' +
+        (row.error_type ? '<p>' + esc(row.error_type) + '</p>' : '') +
+        Object.entries(row.changes || {}).map(([key,values]) => '<p>' + esc((reviewLabels[key] || key) + ' · ' + (values.before || 'Sin verificar') + ' → ' + values.after) + '</p>').join('') +
+        '</div>' + (row.outcome === 'pending' && row.id !== activeReview ? button('Retomar', 'bs-inpi-resume', row.id) : '') + '</article>').join('') ||
+        '<p class="bs-muted">Todavía no hay consultas asistidas registradas.</p>') + '</section>';
   }
   function section() {
     if (tab === 'dashboard') return summary();
@@ -173,7 +209,7 @@
         (row?.data.published && !row.data.oppositionEnd ? '<p class="bs-notice">Referencia de 30 días corridos desde publicación: ' + formatDay(model.oppositionEstimate(row.data.published)) + '. Confirmá el vencimiento en el expediente antes de agendarlo.</p>' : '');
     }
     const additional = {
-      movement: '<p class="bs-muted">Registrá la fuente y el resultado, incluso si no hubo cambios. La última consulta exitosa se toma de esta bitácora.</p>',
+      movement: tracking(),
       deadline: '<p class="bs-muted">Los avisos se basan en las fechas verificadas registradas. Se muestran al abrir el Centro.</p>',
       alert: '<p class="bs-muted">Campana del Centro disponible. Correo y push sin configurar.</p>' + due().map(rowSummary).join(''),
       document: '<p class="bs-muted">Documentos privados de hasta 10 MB. Buscá por título, categoría o etiqueta.</p>',
@@ -232,6 +268,32 @@
       const hit = ev.target.closest('button');
       if (!hit || !allowed()) return;
       const d = hit.dataset;
+      if ('bsInpiStart' in d) {
+        const source = root.querySelector('[data-bs-inpi-source]').value;
+        const url = sources[source];
+        if (!url || hit.disabled) return;
+        window.open(url, '_blank', 'noopener,noreferrer');
+        hit.disabled = true;
+        try {
+          const review = unwrap(await db().rpc('cvstudio_brand_inpi_review', {source_name:source}));
+          activeReview = review.id;
+          await load();
+          draw('Consulta iniciada. Confirmá el resultado después de revisar la fuente oficial.');
+        } catch (error) { note(error.message); }
+        finally { hit.disabled = false; }
+        return;
+      }
+      if (d.bsInpiResume) { activeReview = d.bsInpiResume; draw(); return; }
+      if ('bsInpiExtract' in d) {
+        const form = hit.form, feedback = form.querySelector('[data-bs-form-error]');
+        try {
+          const fields = model.parseInpiExcerpt(form.querySelector('[data-bs-inpi-excerpt]').value, group('brand')[0]?.data.act);
+          Object.entries(fields).forEach(([key,value]) => { form.elements[key].value = value; });
+          form.querySelector('[data-bs-inpi-excerpt]').value = '';
+          feedback.textContent = '';
+        } catch (error) { feedback.textContent = error.message; }
+        return;
+      }
       const fileId = d.bsPreview || d.bsDownload;
       if (d.bsTab) { tab = d.bsTab; draw(); return; }
       if (d.bsAdd) { openEditor(d.bsAdd); return; }
@@ -319,7 +381,7 @@
     });
     root.addEventListener('submit', async ev => {
       const form = ev.target;
-      if (!form.matches('[data-bs-form], [data-bs-scan], [data-bs-import]')) return;
+      if (!form.matches('[data-bs-form], [data-bs-scan], [data-bs-import], [data-bs-inpi-finish]')) return;
       ev.preventDefault();
       if (!allowed() || form.dataset.busy) return;
       form.dataset.busy = '1';
@@ -328,7 +390,17 @@
       try {
         const fields = new FormData(form);
         let message = 'Registro guardado.';
-        if (form.hasAttribute('data-bs-scan')) {
+        if (form.hasAttribute('data-bs-inpi-finish')) {
+          const outcome = fields.get('outcome');
+          const observed = Object.fromEntries(model.inpiFields.map(([key]) => [key, String(fields.get(key) || '').trim()]).filter(([,value]) => value));
+          if (outcome === 'observed' && (!fields.has('confirmed') || !Object.keys(observed).length)) throw new Error('Confirmá la fuente y completá al menos un campo verificable.');
+          if (outcome === 'error' && !fields.get('error')) throw new Error('Seleccioná el motivo del error.');
+          const review = unwrap(await db().rpc('cvstudio_brand_inpi_review', {
+            review_id:activeReview, outcome_name:outcome, observations:outcome==='observed'?observed:{}, error_name:outcome==='error'?fields.get('error'):null
+          }));
+          activeReview = null;
+          message = reviewOutcomes[review.outcome];
+        } else if (form.hasAttribute('data-bs-scan')) {
           const url = new URL(fields.get('url'));
           if (url.origin !== 'https://cvstudio.com.ar' || url.username || url.password) throw new Error('La revisión se limita a https://cvstudio.com.ar.');
           const findings = model.reviewSource(fields.get('source'));
@@ -384,6 +456,8 @@
       authorized = false;
       records = [];
       history = [];
+      reviews = [];
+      activeReview = null;
       available = false;
       sequence++;
     });

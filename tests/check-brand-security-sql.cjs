@@ -29,6 +29,7 @@ async function verify() {
       insert into storage.objects values ('existing-bucket','existing-object');
     `);
     await db.exec(fs.readFileSync(path.join(__dirname, '../docs/supabase/SEGURIDAD_MARCA_PRIVADA.sql'), 'utf8'));
+    await db.exec(fs.readFileSync(path.join(__dirname, '../docs/supabase/SEGURIDAD_MARCA_SEGUIMIENTO_INPI.sql'), 'utf8'));
     await db.query('insert into cvstudio_brand_private.administrators values ($1)', [owner]);
     async function claims(role, user, session) {
       await db.exec('reset role; set role ' + role);
@@ -63,8 +64,28 @@ async function verify() {
     assert.equal((await rows('select * from cvstudio_brand_records')).length, 0);
     assert.equal((await rows(queryVault)).length, 0);
     await assert.rejects(rows("select cvstudio_brand_event('Ingreso al módulo')"), { code:'42501' });
+    await assert.rejects(rows("select cvstudio_brand_inpi_review(source_name=>'Expediente INPI')"), { code:'42501' });
     await claims('anon', null, null);
     assert.equal((await rows(queryVault)).length, 0);
+    await assert.rejects(rows('select * from cvstudio_brand_inpi_reviews'), { code:'42501' });
+    await claims('authenticated', owner, ownerSession);
+    await rows("insert into cvstudio_brand_records(kind,data) values ('brand',$1)",[{title:'Prueba aislada',fee:'100'}]);
+    const start = async () => (await rows("select cvstudio_brand_inpi_review(source_name=>'Expediente INPI') as result"))[0].result;
+    const finish = async (id,outcome,data,error=null) => (await rows(
+      "select cvstudio_brand_inpi_review($1,null,$2,$3,$4) as result",[id,outcome,data,error]))[0].result;
+    const review = await start();
+    assert.equal(review.outcome,'pending');
+    await assert.rejects(finish(review.id,'observed',{owner_name:'dato excluido'}),{code:'22023'});
+    await assert.rejects(finish(review.id,'observed',{published:'2026-02-31'}),{code:'22008'});
+    assert.equal((await finish(review.id,'observed',{status:'Estado de prueba',published:'2026-12-09'})).outcome,'changed');
+    assert.equal((await finish(review.id,'observed',{status:'Reenvío'})).outcome,'changed');
+    assert.equal((await finish((await start()).id,'observed',{status:'Estado de prueba'})).outcome,'unchanged');
+    assert.equal((await finish((await start()).id,'unavailable',{})).outcome,'unavailable');
+    assert.equal((await finish((await start()).id,'error',{},'Portal inaccesible')).outcome,'error');
+    assert.equal((await rows(alertCount))[0].total,2);
+    assert.deepEqual((await rows("select data from cvstudio_brand_records where kind='brand'"))[0].data,
+      {title:'Prueba aislada',fee:'100',status:'Estado de prueba',source:'Expediente INPI',published:'2026-12-09'});
+    await assert.rejects(rows("update cvstudio_brand_inpi_reviews set outcome='error'"),{code:'42501'});
     await db.exec('reset role');
     await rows('delete from auth.sessions where id=$1', [ownerSession]);
     await claims('authenticated', owner, ownerSession);

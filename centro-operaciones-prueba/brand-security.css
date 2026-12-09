@@ -37,5 +37,6 @@
 .bs-volume{max-width:42rem;padding:0;list-style:none}
 .bs-volume li{display:grid;grid-template-columns:minmax(8rem,1fr) minmax(4rem,1fr) 2rem;align-items:center;gap:.6rem;margin-block:.45rem}
 .bs-volume meter{inline-size:100%;accent-color:#689cf7}
+.bs-workspace .bs-inpi-confirm{display:flex;align-items:flex-start;gap:.45rem;margin-block:.7rem}
 @media(max-width:600px){.bs-row>.bs-actions{width:100%}.bs-toolbar{align-items:flex-end}.bs-tabs button{padding:.45rem .6rem}}
 @media(prefers-reduced-motion:reduce){.bs-card{transition:none}}

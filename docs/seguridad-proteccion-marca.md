@@ -17,10 +17,26 @@ El SQL de esquema está en `docs/supabase/SEGURIDAD_MARCA_PRIVADA.sql`. El UUID 
 
 Ante un cambio de permisos, la lista privada del módulo debe seguir limitada al UUID autorizado. Los respaldos de base de datos y de objetos privados deben verificarse por separado. El historial del módulo registra acciones realizadas desde su interfaz; para investigar intentos denegados o accesos directos de API, consultar los registros de la plataforma correspondiente.
 
-Las tareas programadas, consultas automáticas al INPI, verificaciones automáticas de DNS y TLS, correo, notificaciones push e informes periódicos quedan pendientes. El proyecto no tiene Cron habilitado. La consulta inicial se hizo en la fuente oficial sin inferir estado, concesión ni plazos que el resultado no informó.
+## Auditoría funcional
+
+| Estado | Herramientas |
+| --- | --- |
+| Operativas | Dashboard, permisos de Dirección, persistencia, historial, alertas internas, bóveda privada e informes PDF a demanda. |
+| Parciales | Calendario con avisos al entrar al Centro, vigilancia marcaria con importación y similitud orientativa, seguimiento del INPI con detección de cambios después de la confirmación humana, revisión de privacidad sobre textos aportados. |
+| Carga manual | Incidentes e identidad digital, gestiones de datos personales, inventario de infraestructura y evidencias. |
+| Pendientes de configuración | Servicio Web oficial del INPI, tarea diaria, envío por correo y push. |
+| Pendientes de integración | DNS y TLS automáticos e informes periódicos. |
+| Sin vía confirmada en la fuente disponible | Lectura automática del historial completo de una solicitud por acta. El Portal bloquea automatizaciones. El Servicio Web documenta búsqueda de marcas vigentes y consulta de notificaciones delegadas, pero no documenta un método que devuelva el expediente completo por acta. |
+
+## Consulta asistida del INPI
+
+En **Expediente → Consultar ahora**, el Centro registra el inicio y abre la fuente oficial seleccionada. Durante la consulta se puede copiar un fragmento con el número de acta y campos rotulados. El navegador extrae solo campos administrativos reconocidos. Los resultados también se pueden confirmar desde el formulario. El servidor compara los datos confirmados, registra los cambios y conserva los campos ausentes. Una consulta sin datos verificables o con error queda diferenciada de una consulta confirmada.
+
+El Servicio Web del INPI requiere el alta de un integrador, su vinculación en Autogestión y la delegación de los métodos de consulta. La revisión diaria se limita a la cobertura que permitan esos métodos una vez habilitados. El proyecto no tiene Cron habilitado.
 
 ## Fuentes
 
 - [Seguimiento de trámites de marcas](https://www.argentina.gob.ar/inpi/marcas/seguir-el-tramite)
 - [Boletines del INPI](https://portaltramites.inpi.gob.ar/Boletines/Index)
+- [Autogestión del Servicio Web del INPI](https://portaltramites.inpi.gob.ar/AutogestionWS)
 - [Derechos y modelos de la AAIP](https://www.argentina.gob.ar/aaip/datospersonales/derechos)

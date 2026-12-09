@@ -3,6 +3,13 @@
   const statuses = ['Pendiente', 'En revisión', 'Resuelta', 'Descartada'];
   const risks = ['Bajo', 'Medio', 'Alto', 'Crítico'];
   const reminders = [90, 60, 30, 15, 7, 1];
+  const inpiFields = [
+    ['status','Estado del expediente'], ['examination','Examen de fondo'], ['published','Fecha de publicación','date'],
+    ['bulletin','Boletín'], ['oppositionStart','Inicio de oposiciones','date'], ['oppositionEnd','Vencimiento de oposiciones','date'],
+    ['oppositions','Oposiciones'], ['observations','Observaciones'], ['administrativeMovements','Movimientos administrativos'],
+    ['resolution','Número de resolución'], ['granted','Fecha de concesión','date'],
+    ['registration','Número de registro'], ['expires','Vencimiento del registro','date']
+  ];
   const sections = {
     brand: ['Ficha de marca', [
       ['title', 'Denominación', 'text', true], ['office', 'Organismo'], ['act', 'Número de acta'],
@@ -13,7 +20,8 @@
       ['oppositionStart', 'Inicio de oposiciones', 'date'], ['oppositionEnd', 'Vencimiento confirmado de oposiciones', 'date'],
       ['resolution', 'Número de resolución'], ['granted', 'Concesión', 'date'], ['registration', 'Número de registro definitivo'],
       ['expires', 'Vencimiento', 'date'], ['declaration', 'Declaración jurada de uso', 'date'], ['renewal', 'Renovación', 'date'],
-      ['notes', 'Observaciones y notificaciones', 'textarea']
+      ['notes', 'Observaciones y notificaciones', 'textarea'],
+      ...inpiFields.filter(([key]) => ['examination','oppositions','observations','administrativeMovements'].includes(key))
     ]],
     movement: ['Expediente', [
       ['title', 'Movimiento o consulta', 'text', true], ['date', 'Fecha oficial o de consulta', 'date', true],
@@ -71,6 +79,33 @@
   const day = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) &&
     new Date(value).toISOString().slice(0, 10) === value;
   const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
+
+  function parseInpiExcerpt(text, act) {
+    const normal = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const labels = new Map(inpiFields.map(([key,label,type]) => [normal(label), {key,type}]));
+    labels.set('estado', {key:'status'});
+    labels.set('numero de boletin', {key:'bulletin'});
+    labels.set('fecha de vencimiento', {key:'expires',type:'date'});
+    const result = {};
+    let foundAct = false;
+    for (const line of text.split(/\r?\n/)) {
+      const match = line.match(/^([^:\t]+)[:\t]\s*(.+)$/);
+      if (!match) continue;
+      const name=normal(match[1]), raw=match[2].trim();
+      if (/^(?:numero de |nro\.? )?acta$/.test(name)) {
+        if (raw.replace(/\./g,'') !== String(act)) throw new Error('El fragmento corresponde a otro número de acta.');
+        foundAct = true;
+      }
+      const item = labels.get(name);
+      if (!item || raw.length > 240 || /^(?:[-–—]+|s\/d|sin datos|no informado)$/i.test(raw)) continue;
+      const date = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      const value = item.type === 'date' && date ? [date[3],date[2],date[1]].join('-') : raw;
+      if (item.type === 'date' && !day(value)) continue;
+      result[item.key] = value;
+    }
+    if (!foundAct || !Object.keys(result).length) throw new Error('Incluí una línea «Acta: número» y al menos un campo reconocido, o confirmá los campos en el formulario.');
+    return result;
+  }
 
   function validate(kind, raw) {
     const fields = sections[kind]?.[1];
@@ -146,7 +181,7 @@
     return checks.map(([label, pattern]) => ({ label, count: [...text.matchAll(pattern)].length })).filter(row => row.count);
   }
 
-  const model = { sections, statuses, reminders, safeFilename, validate, today, daysUntil, oppositionEstimate, reminderLevel, assess, reviewSource };
+  const model = { sections, statuses, reminders, inpiFields, parseInpiExcerpt, safeFilename, validate, today, daysUntil, oppositionEstimate, reminderLevel, assess, reviewSource };
   if (typeof module !== 'undefined') module.exports = model;
   else window.CVStudioBrandSecurityModel = model;
 })();
