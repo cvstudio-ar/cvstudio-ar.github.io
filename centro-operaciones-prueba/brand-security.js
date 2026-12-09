@@ -76,6 +76,18 @@
     available = true;
     window.dispatchEvent(new Event('cvstudio:brand-alerts'));
   }
+  async function refreshMonitorAlerts() {
+    if (!authorized || !allowed() || !available || document.hidden) return;
+    const result = await db().from('cvstudio_brand_records').select('*').eq('kind','alert')
+      .eq('data->>source','Monitoreo web').order('updated_at',{ascending:false}).limit(150);
+    if (result.error || !authorized || !allowed()) return;
+    const current = new Map(records.filter(row=>row.kind==='alert'&&row.data.source==='Monitoreo web').map(row=>[row.id,row]));
+    for (const row of result.data) {
+      if (!current.has(row.id) || row.updated_at >= current.get(row.id).updated_at) current.set(row.id,row);
+    }
+    records = [...records.filter(row=>!(row.kind==='alert'&&row.data.source==='Monitoreo web')),...current.values()];
+    window.dispatchEvent(new Event('cvstudio:brand-alerts'));
+  }
   const group = kind => records.filter(row => row.kind === kind);
   const openAlerts = () => group('alert').filter(row => !closed(row.data.status));
   const unreadAlerts = () => openAlerts().filter(row => row.data.status !== 'Revisada');
@@ -196,7 +208,7 @@
     const firstLoad = new Set(data.firstLoad || []);
     const firstOnly = changes.length > 0 && changes.every(([key])=>firstLoad.has(key));
     const title = data.reviewId ? firstOnly ? 'Primera carga del expediente' : 'Novedad del INPI' :
-      String(data.title).replace(/^(Cambios en el expediente INPI) · \d{4}-\d{2}-\d{2} .+$/,'$1');
+      (data.heading || String(data.title).replace(/^(Cambios en el expediente INPI) · \d{4}-\d{2}-\d{2} .+$/,'$1'));
     const status = data.status || 'Pendiente';
     const icon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s7-3.4 7-10V6l-7-3-7 3v6c0 6.6 7 10 7 10Z"/><path d="M12 8v5m0 3v1"/></svg>';
     const detail = changes.length ? '<dl class="bs-alert-changes">' + changes.map(([key,values]) =>
@@ -430,6 +442,9 @@
     if (tab === 'history') return '<p class="bs-muted">Actividad reciente. El registro de auditoría es de solo lectura.</p>' +
       (history.map(row => '<div class="bs-row"><strong>' + esc(row.action) + '</strong><span>' + esc(labels[row.kind] || '') + '</span><time>' + esc(timestamp(row.created_at)) + '</time></div>').join('') || '<p>Sin actividad registrada.</p>');
     const entries = group(tab);
+    if (tab === 'infrastructure') return (window.CVStudioWebMonitor?.markup() || '') +
+      '<details class="bs-tools"><summary>Inventario y evidencias</summary><div class="bs-actions bs-toolbar">' +
+      button('Nuevo registro','bs-add','infrastructure') + '</div>' + entries.map(rowSummary).join('') + '</details>';
     if (tab === 'brand') {
       const row = entries[0];
       return '<div class="bs-actions"><a class="bs-button" href="' + official + '" target="_blank" rel="noreferrer noopener">Abrir buscador oficial del INPI ↗</a>' +
@@ -445,7 +460,6 @@
       alert: '<p class="bs-muted">' + unreadAlerts().length + ' sin revisar · Horario de Argentina</p>' + due().map(rowSummary).join(''),
       document: '<p class="bs-muted">Documentos privados de hasta 10 MB. Buscá por título, categoría o etiqueta.</p>',
       watch: watchSummary(),
-      infrastructure: '<p class="bs-muted">Inventario y evidencias manuales. Los controles sin evidencia se mantienen pendientes.</p>',
       audit: '<p class="bs-muted">Revisá texto o código de tus propios recursos. El contenido se procesa localmente en esta pestaña y el informe solo guarda categorías y recuentos.</p><form data-bs-scan class="bs-tools"><label>URL propia<input name="url" type="url" placeholder="https://cvstudio.com.ar/" required></label><label>Código o texto público<textarea name="source" rows="4" maxlength="500000" required></textarea></label><button class="bs-button">Revisar y registrar</button></form>',
       privacy: '<p class="bs-muted">Prepará borradores editables con los modelos de acceso, rectificación, supresión o cese de comunicaciones. <a href="https://www.argentina.gob.ar/aaip/datospersonales/derechos" target="_blank" rel="noreferrer noopener">Derechos y modelos de la AAIP</a>.</p>'
     }[tab] || '';
@@ -490,8 +504,10 @@
       root.innerHTML = '<nav class="bs-tabs" aria-label="Apartados de protección">' + Object.entries(labels).map(([id, label]) => '<button data-bs-tab="' + id + '"' + (tab === id ? ' aria-current="page"' : '') + '>' + esc(label) + '</button>').join('') +
         '</nav><section class="bs-content"><header class="bs-heading"><h2>' + esc(labels[tab]) + '</h2>' +
         (!['history','reports'].includes(tab) ? button('Imprimir / guardar PDF', 'bs-print') : '') + '</header><p data-bs-message role="status">' + esc(message) + '</p><div data-bs-editor></div>' + section() + '</section>';
+      if (tab === 'infrastructure') window.CVStudioWebMonitor?.populate(root);
     }
     const note = message => { const target = root.querySelector('[data-bs-message]'); if (target) target.textContent = message; };
+    window.CVStudioWebMonitor?.bind(root,refreshMonitorAlerts);
     function openEditor(kind, row, preset, links) {
       const host = root.querySelector('[data-bs-editor]');
       host.innerHTML = editor(kind, row, preset);
@@ -918,6 +934,8 @@
     else window.openModule('seguridad-marca');
   }
   window.CVStudioBrandSecurity = { render, bind, count, openAlertsTab, hasAccess: () => authorized };
+  setInterval(()=>{void refreshMonitorAlerts().catch(()=>{});},60000);
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) void refreshMonitorAlerts().catch(()=>{});});
   document.addEventListener('cvstudio:access-ready', async () => {
     if (!window.CVStudioAccess?.owner || !db()) return;
     db().auth.onAuthStateChange(event => {

@@ -118,6 +118,15 @@ body:has(#appMain[data-module="seguridad-marca"] [data-bs-root]) .main-nav [data
 .bs-case-text{white-space:pre-wrap;overflow-wrap:anywhere}
 .bs-case-panel .bs-actions{margin-block:.5rem}
 .bs-case-panel .bs-details dt{color:#a9c2e4}
+.wm-panel [data-wm-cards]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:1rem}
+.wm-card,.wm-panel [data-wm-detail]:not(:empty){min-width:0;padding:clamp(.8rem,1.7vw,1.25rem);border:1px solid #416187;border-radius:12px;background:linear-gradient(142deg,#1a2b43,#111e30);box-shadow:0 7px 20px #050a1566}
+.wm-card header{display:flex;gap:.7rem;align-items:start;justify-content:space-between;flex-wrap:wrap}
+.wm-card h3,.wm-card header p{margin:0}
+.wm-card footer{padding-top:.7rem;border-top:1px solid #405370}
+.wm-status{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .6rem;border-radius:1rem;color:#dce4f0;background:#354155;font-size:.84rem;font-weight:650}
+.wm-status::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:currentColor}
+.wm-online{color:#9aefc6;background:#173c36}.wm-warning{color:#ffe387;background:#44391c}.wm-down{color:#ffb6c2;background:#482736}.wm-maintenance{color:#ffcc9e;background:#53331d}
+.wm-panel [data-wm-detail]:not(:empty){margin-top:1rem}
 @media(max-width:600px){
   .bs-alert-card>header{grid-template-columns:auto minmax(0,1fr)}
   .bs-alert-card>header>.bs-actions{grid-column:2}
