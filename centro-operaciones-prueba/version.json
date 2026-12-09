@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "build": "20261209-evidencia-web",
+  "build": "20261209-clientes",
   "date": "2026-12-09",
-  "description": "Seguimiento de controles de seguridad web"
+  "description": "Clientes, fichas técnicas y monitoreo web"
 }
