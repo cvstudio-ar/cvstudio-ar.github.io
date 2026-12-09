@@ -20,6 +20,11 @@
 <script>
 (() => {
   const path=location.pathname.replace(/^\/+|\/+$/g,'');
+  // Recover only the demo entry points when Pages cannot resolve a directory index.
+  if(path==='mg-deportivo'||path==='mg-deportivo/admin'){
+    location.replace('/'+path+'/index.html'+location.search+location.hash);
+    return;
+  }
   if(/^beauty-nails-by-eliana(?:\.html)?$/.test(path)){location.replace('/beauty-nails-by-eliana/?v=1.3.3'+location.hash);return;}
   const root=document.getElementById('root');
   const esc=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));

@@ -56,6 +56,9 @@ try {
   }
   document.body.className=page.body.className;
   document.body.innerHTML=page.body.innerHTML;
+  if((pathname==='' || admin) && location.pathname===base+pathname+'index.html'){
+   history.replaceState(history.state,'',base+pathname+location.search+location.hash);
+  }
   if(admin){
    const form=document.querySelector('.login-form');
    form?.addEventListener('submit',async event=>{
