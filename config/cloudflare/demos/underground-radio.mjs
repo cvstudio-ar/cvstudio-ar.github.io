@@ -37,7 +37,7 @@ export async function undergroundRadio(request, env, url) {
   if (url.pathname === base.slice(0, -1) || url.pathname === `${base}admin`) return new Response(null, {status: 308, headers: {...headers, Location: `${url.pathname}/`}});
   if (['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith(assetPath)) {
     const file = url.pathname.slice(assetPath.length);
-    if (!/^[a-z0-9.-]+\.(?:css|js|mjs|mp3|webp|svg)$/.test(file)) return json({error:'Archivo inexistente'}, 404);
+    if (!/^[a-z0-9.-]+\.(?:css|js|mjs|mp3|webm|webp|svg)$/.test(file)) return json({error:'Archivo inexistente'}, 404);
     const response = await env.ASSETS.fetch(new Request(new URL(`/${slug}/${file}`, url), request));
     const result = new Response(response.body, response);
     result.headers.set('X-Robots-Tag', 'noindex, nofollow');

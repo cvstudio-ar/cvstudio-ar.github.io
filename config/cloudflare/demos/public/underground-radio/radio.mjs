@@ -42,7 +42,7 @@ async function mediaAccess(mode, handler) {
 }
 
 async function rememberMedia(file) {
-  if (!/^(?:image\/(?:png|jpeg|webp|gif)|audio\/(?:mpeg|mp4|aac|wav|ogg|webm|x-wav))$/.test(file.type) || file.size > 6_000_000) throw Error('Usá PNG, JPG, WebP, GIF o audio compatible de hasta 6 MB.');
+  if (!/^(?:image\/(?:png|jpeg|webp|gif)|audio\/(?:mpeg|mp4|aac|wav|ogg|webm|x-wav)|video\/(?:mp4|webm))$/.test(file.type) || file.size > 6_000_000) throw Error('Usá PNG, JPG, WebP, GIF, audio compatible o video MP4/WebM de hasta 6 MB.');
   const key = `archivo:${workspace}:${crypto.randomUUID()}`;
   await mediaAccess('readwrite', store => store.put(file, key));
   mediaURLs.set(key, URL.createObjectURL(file));
@@ -104,7 +104,9 @@ const normalDate = value => value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.s
 function card(item, group) {
   const meta = [normalDate(item.date), item.start, item.place, item.host, item.genre, item.placement].filter(Boolean).join(' · ');
   const embed = embedURL(item.url);
-  return `<article class="tile ${item.featured?'featured':''}">${mediaImage(item.image)}<div class="tile-body">${meta ? `<p class="eyebrow">${esc(meta)}</p>` : ''}<h3>${esc(item.title)}</h3>${item.show ? `<p class="muted">${esc(item.show)}</p>` : ''}<p>${esc(item.description)}</p><div class="inline">${safeURL(item.audio)?`<button type="button" data-audio="${esc(safeURL(item.audio))}" data-track="${esc(item.title)}">▶ Reproducir</button>`:''}${embed && ['videos','podcasts'].includes(group)?`<button type="button" data-embed="${esc(embed)}">Cargar reproductor</button>`:external(item.url,'Abrir enlace')}</div></div></article>`;
+  const directVideo=group==='videos' && safeURL(item.url) && (/\.(?:webm|mp4)(?:\?|$)/i.test(item.url) || mediaURLs.has(item.url));
+  const cover=directVideo ? `<video controls playsinline preload="none" poster="${esc(safeURL(item.image))}" src="${esc(safeURL(item.url))}" aria-label="${esc(item.title)}"></video>` : mediaImage(item.image);
+  return `<article class="tile ${item.featured?'featured':''}">${cover}<div class="tile-body">${meta ? `<p class="eyebrow">${esc(meta)}</p>` : ''}<h3>${esc(item.title)}</h3>${item.show ? `<p class="muted">${esc(item.show)}</p>` : ''}<p>${esc(item.description)}</p><div class="inline">${safeURL(item.audio)?`<button type="button" data-audio="${esc(safeURL(item.audio))}" data-track="${esc(item.title)}">▶ Reproducir</button>`:''}${embed && ['videos','podcasts'].includes(group)?`<button type="button" data-embed="${esc(embed)}">Cargar reproductor</button>`:directVideo?'':external(item.url,'Abrir enlace')}${group==='gallery'?external(item.image,'Ver imagen'):''}</div></div></article>`;
 }
 
 function embedURL(value) {
@@ -183,6 +185,15 @@ function initPlayer() {
   let source = onAir || sample;
   const liveCaption = trackName.textContent;
   let live = Boolean(onAir), retries = 0, wanted = false, timer, metadataTimer;
+  const resumeRadio=document.createElement('button');
+  resumeRadio.type='button'; resumeRadio.textContent='Volver al dial'; resumeRadio.hidden=true;
+  trackInfo.after(resumeRadio);
+  resumeRadio.addEventListener('click',()=>{
+    clearTimeout(timer); timer=0; audio.pause(); live=Boolean(onAir); source=onAir||sample;
+    trackName.textContent=timetable().current?.item.title || (onAir?'UR Underground Radio':'Pulso subterráneo');
+    trackInfo.textContent=timetable().current?.item.host || (onAir?'Fuente configurada':'UR Sessions · Audio original de prueba');
+    resumeRadio.hidden=true; void start();
+  });
   audio.volume = .65;
   const mark = text => { connection.textContent=text; };
   const metadata = async () => {
@@ -231,7 +242,7 @@ function initPlayer() {
     const button=event.target.closest('[data-audio],[data-embed]');
     if (!button) return;
     if (button.dataset.audio) {
-      clearTimeout(timer); timer=0; audio.pause(); live=false; source=button.dataset.audio; trackName.textContent=button.dataset.track; trackInfo.textContent='Biblioteca de demostración'; void start();
+      clearTimeout(timer); timer=0; audio.pause(); live=false; source=button.dataset.audio; trackName.textContent=button.dataset.track; trackInfo.textContent='Biblioteca de demostración'; resumeRadio.hidden=false; void start();
       return;
     }
     const frame=document.createElement('iframe'); frame.src=button.dataset.embed; frame.title='Reproductor multimedia externo'; frame.allow='fullscreen; autoplay; encrypted-media'; frame.loading='lazy'; button.replaceWith(frame);
@@ -253,7 +264,7 @@ function input(field,item) {
   if (type==='flag') return `<label class="check"><input ${name} type="checkbox" ${value?'checked':''}> ${esc(label)}</label>`;
   if (type==='day') return `<label>${esc(label)}<select ${name}>${days.map(day=>`<option ${value===day?'selected':''}>${day}</option>`).join('')}</select></label>`;
   if (type==='textarea') return `<label>${esc(label)}<textarea ${name} maxlength="600">${esc(value)}</textarea></label>`;
-  if (['image','audio'].includes(type)) return `<label>${esc(label)}<input ${name} value="${esc(value)}" placeholder="URL HTTPS o archivo de prueba" maxlength="400"><input type="file" data-upload="${key}" accept="${type==='image'?'image/png,image/jpeg,image/webp,image/gif':'audio/*'}"></label>`;
+  if (['image','audio','video'].includes(type)) return `<label>${esc(label)}<input ${name} value="${esc(value)}" placeholder="URL HTTPS o archivo de prueba" maxlength="400"><input type="file" data-upload="${key}" accept="${{image:'image/png,image/jpeg,image/webp,image/gif',audio:'audio/*',video:'video/mp4,video/webm'}[type]}"></label>`;
   return `<label>${esc(label)}<input ${name} type="${type}" value="${esc(value)}" maxlength="400" ${key==='title'?'required':''}></label>`;
 }
 
