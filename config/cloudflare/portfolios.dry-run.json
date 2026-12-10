@@ -1,0 +1,5 @@
+{
+  "name": "cvstudio-portfolios",
+  "main": "../cloudflare-worker-portfolio.js",
+  "compatibility_date": "2026-12-09"
+}
