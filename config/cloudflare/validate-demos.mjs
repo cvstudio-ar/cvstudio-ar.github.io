@@ -1,4 +1,5 @@
-import { appendFileSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { appendFileSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
@@ -32,6 +33,15 @@ async function verifyExistingWorker() {
     throw new Error(`No se confirmó acceso al Worker existente ${workerName} (HTTP ${settings.status}).`);
   }
   console.log(`Lectura autorizada para ${workerName} (HTTP ${settings.status}).`);
+  if (process.argv[2] === 'preparar-secretos') {
+    if (!process.env.DEMO_SECRETS_FILE || !Array.isArray(settings.result.bindings)) throw new Error('No se pudieron verificar los bindings del Worker.');
+    const secrets = {DEMO_SESSION_KEY:randomBytes(32).toString('base64url')};
+    if (!settings.result.bindings.some(binding => binding.name === 'DEMO_RADIO_STATE_KEY' && binding.type === 'secret_text')) {
+      secrets.DEMO_RADIO_STATE_KEY = randomBytes(32).toString('base64url');
+    }
+    writeFileSync(process.env.DEMO_SECRETS_FILE, JSON.stringify(secrets), {mode:0o600});
+    return;
+  }
   if (process.argv[2] !== 'acceso-de-prueba') return;
 
   const worker = await api(`workers/${workerName}`);
@@ -103,7 +113,7 @@ function validateConfig() {
 }
 
 try {
-  if (['verificar-worker', 'acceso-de-prueba'].includes(process.argv[2])) {
+  if (['verificar-worker', 'acceso-de-prueba', 'preparar-secretos'].includes(process.argv[2])) {
     await verifyExistingWorker();
   } else {
     const configured = validateConfig();

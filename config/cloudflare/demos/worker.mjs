@@ -1,4 +1,5 @@
 import { readSession, sessionCookie } from './session.mjs';
+import { undergroundRadio } from './underground-radio.mjs';
 
 // Los slugs registrados se publican debajo de la única ruta /demos/ de la zona.
 const demos = new Map([['agenda-de-estudio', {
@@ -45,6 +46,7 @@ function adminPage(demo, base, session) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (/^\/demos\/underground-radio(?:\/|$)/.test(url.pathname)) return undergroundRadio(request, env, url);
     const match = /^\/demos\/([a-z0-9-]+)(\/.*)?$/.exec(url.pathname);
     const demo = match && demos.get(match[1]);
     if (!demo) return page('Ruta no disponible', '<h1>Demostración no disponible</h1>', 404);

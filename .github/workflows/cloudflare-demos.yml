@@ -77,7 +77,7 @@ jobs:
           output=$(mktemp "$RUNNER_TEMP/cvstudio-demos-version.XXXXXX")
           session=$(mktemp "$RUNNER_TEMP/cvstudio-demos-session.XXXXXX")
           trap 'rm -f -- "$output" "$session"' EXIT
-          node -e 'const fs = require("node:fs"); const crypto = require("node:crypto"); fs.writeFileSync(process.argv[1], JSON.stringify({DEMO_SESSION_KEY: crypto.randomBytes(32).toString("base64url")}));' "$session"
+          DEMO_SECRETS_FILE="$session" node config/cloudflare/validate-demos.mjs preparar-secretos
           if ! WRANGLER_OUTPUT_FILE_PATH="$output" "$wrangler" versions upload --config "$DEMO_CONFIG" --keep-vars --strict --secrets-file "$session" > /dev/null 2>&1; then
             echo 'Wrangler no pudo subir la versión de cvstudio-demos.' >&2
             exit 1
