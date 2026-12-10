@@ -7,11 +7,15 @@ on:
         description: Operación para cvstudio-demos
         type: choice
         default: validar
-        options: [validar, publicar]
+        options: [validar, publicar, historial, restaurar]
       confirmar:
-        description: Confirmo la publicación de una versión en cvstudio-demos
+        description: Confirmo el cambio de versión del Worker compartido cvstudio-demos
         type: boolean
         default: false
+      version:
+        description: UUID previo del Worker para restaurar
+        type: string
+        required: false
       acceso_prueba:
         description: Habilitar workers.dev del Worker de demos para la prueba inicial
         type: boolean
@@ -46,14 +50,15 @@ jobs:
         env:
           DEMO_OPERATION: ${{ inputs.operacion }}
           DEMO_CONFIRM: ${{ inputs.confirmar }}
+          DEMO_VERSION: ${{ inputs.version }}
         run: node config/cloudflare/validate-demos.mjs
 
       - name: Instalar Wrangler
-        if: steps.preparar.outputs.configurado == 'true'
+        if: steps.preparar.outputs.configurado == 'true' && inputs.operacion != 'historial'
         run: npm install --prefix "$RUNNER_TEMP/cvstudio-demos-cli" --no-audit --no-fund wrangler@4.172.1
 
       - name: Compilar sin publicar
-        if: steps.preparar.outputs.configurado == 'true'
+        if: steps.preparar.outputs.configurado == 'true' && (inputs.operacion == 'validar' || inputs.operacion == 'publicar')
         run: >-
           "$RUNNER_TEMP/cvstudio-demos-cli/node_modules/.bin/wrangler" versions upload
           --config "$DEMO_CONFIG" --dry-run
@@ -92,6 +97,31 @@ jobs:
             exit 1
           fi
           echo "Versión activa de cvstudio-demos: $version"
+          printf '### cvstudio-demos\n\nVersión activa: `%s`\nCommit: `%s`\n' "$version" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Consultar historial del Worker
+        if: steps.preparar.outputs.configurado == 'true' && inputs.operacion == 'historial'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEMOS_API_TOKEN }}
+        run: node config/cloudflare/validate-demos.mjs historial
+
+      - name: Restaurar una versión comprobada
+        if: steps.preparar.outputs.configurado == 'true' && inputs.operacion == 'restaurar' && inputs.confirmar
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEMOS_API_TOKEN }}
+          DEMO_VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node config/cloudflare/validate-demos.mjs comprobar-version
+          wrangler="$RUNNER_TEMP/cvstudio-demos-cli/node_modules/.bin/wrangler"
+          if ! "$wrangler" rollback "$DEMO_VERSION" --config "$DEMO_CONFIG" --yes > /dev/null 2>&1; then
+            echo 'Cloudflare no confirmó la restauración. Revisá disponibilidad de la versión y compatibilidad de bindings.' >&2
+            exit 1
+          fi
+          printf '### cvstudio-demos\n\nVersión restaurada: `%s`\n' "$DEMO_VERSION" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Habilitar el acceso de prueba del Worker
         if: steps.preparar.outputs.configurado == 'true' && inputs.operacion == 'publicar' && inputs.confirmar && inputs.acceso_prueba

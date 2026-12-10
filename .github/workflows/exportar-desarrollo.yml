@@ -1,0 +1,33 @@
+name: Exportar desarrollo
+on:
+  workflow_dispatch:
+    inputs:
+      proyecto:
+        description: Proyecto registrado para exportación
+        type: choice
+        options: [underground-radio]
+        required: true
+permissions:
+  contents: read
+jobs:
+  exportar:
+    if: github.repository == 'cvstudio-ar/cvstudio-ar.github.io' && github.ref == 'refs/heads/main' && github.actor == 'cvstudio-ar' && github.triggering_actor == 'cvstudio-ar'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Preparar paquete autorizado
+        env:
+          PROJECT_SLUG: ${{ inputs.proyecto }}
+        run: node config/desarrollos/exportar.mjs "$PROJECT_SLUG" "$RUNNER_TEMP/entrega"
+      - name: Validar la compilación independiente
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4.172.1 deploy --cwd "$RUNNER_TEMP/entrega" --config wrangler.local.json --dry-run --outdir "$RUNNER_TEMP/export-check"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codigo-y-assets-underground-radio
+          path: ${{ runner.temp }}/entrega
+          retention-days: 3
+          if-no-files-found: error

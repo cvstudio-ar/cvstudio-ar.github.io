@@ -33,6 +33,24 @@ async function verifyExistingWorker() {
     throw new Error(`No se confirmó acceso al Worker existente ${workerName} (HTTP ${settings.status}).`);
   }
   console.log(`Lectura autorizada para ${workerName} (HTTP ${settings.status}).`);
+  if (['historial','comprobar-version'].includes(process.argv[2])) {
+    const history=await api(`scripts/${workerName}/deployments`);
+    const deployments=history.result?.deployments ?? history.result;
+    if (!Array.isArray(deployments)) throw new Error(`No se pudo consultar el historial (HTTP ${history.status}).`);
+    const versions=deployments.flatMap(deployment => Array.isArray(deployment.versions) ? deployment.versions : []);
+    if (process.argv[2]==='comprobar-version') {
+      const target=process.env.DEMO_VERSION;
+      if (!uuid.test(target??'')||!versions.some(version=>version.version_id===target)) throw new Error('La versión indicada no figura en el historial reciente de cvstudio-demos.');
+      const version=await api(`scripts/${workerName}/versions/${target}`);
+      if (!version.result) throw new Error(`La versión ya no está disponible (HTTP ${version.status}).`);
+      console.log('Versión histórica comprobada.');
+    } else {
+      const lines=versions.map(version=>version.version_id).filter(id=>uuid.test(id)).slice(0,15);
+      for (const id of lines) console.log(`Versión desplegada: ${id}`);
+      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,`### Historial de cvstudio-demos\n\n${lines.map(id=>'- '+id).join('\n')}\n`);
+    }
+    return;
+  }
   if (process.argv[2] === 'preparar-secretos') {
     if (!process.env.DEMO_SECRETS_FILE || !Array.isArray(settings.result.bindings)) throw new Error('No se pudieron verificar los bindings del Worker.');
     const secrets = {DEMO_SESSION_KEY:randomBytes(32).toString('base64url')};
@@ -64,9 +82,10 @@ async function verifyExistingWorker() {
 }
 
 function validateConfig() {
-  if (process.env.DEMO_OPERATION === 'publicar' && process.env.DEMO_CONFIRM !== 'true') {
-    throw new Error('Seleccioná la confirmación explícita para publicar en cvstudio-demos.');
+  if (['publicar','restaurar'].includes(process.env.DEMO_OPERATION) && process.env.DEMO_CONFIRM !== 'true') {
+    throw new Error('Seleccioná la confirmación explícita para cambiar la versión de cvstudio-demos.');
   }
+  if (process.env.DEMO_OPERATION==='restaurar' && !uuid.test(process.env.DEMO_VERSION??'')) throw new Error('Ingresá el UUID completo de una versión previa.');
   let content;
   try {
     content = readFileSync(configPath, 'utf8');
@@ -113,7 +132,7 @@ function validateConfig() {
 }
 
 try {
-  if (['verificar-worker', 'acceso-de-prueba', 'preparar-secretos'].includes(process.argv[2])) {
+  if (['verificar-worker', 'acceso-de-prueba', 'preparar-secretos','historial','comprobar-version'].includes(process.argv[2])) {
     await verifyExistingWorker();
   } else {
     const configured = validateConfig();

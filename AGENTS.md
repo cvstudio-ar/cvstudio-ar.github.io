@@ -22,3 +22,10 @@ Aplicá este protocolo a cada demo nueva. Usá el repositorio y las cuentas cent
 
 - Antes de retirar una demo, verificá dependencias y prepará un respaldo privado recuperable del código, assets, semillas, migraciones y configuración sin secretos. Conservá el commit y la referencia de versión. Probá la restauración, verificá si corresponde conservar una redirección y solicitá autorización antes de eliminar recursos persistentes.
 - Exportá fuentes, assets, esquema, migraciones, semillas autorizadas e instrucciones de publicación. Configurá credenciales y servicios nuevos en la infraestructura definitiva cuando se apruebe la entrega. Excluí las credenciales públicas, sesiones temporales y datos de prueba que no deban migrarse.
+
+## Ciclo integral de proyectos
+
+- Registrá el proyecto en **Desarrollos y despliegues** antes de publicarlo. Usá la infraestructura de CVStudio como primera opción y separá los recursos reales de los entornos demostrativos.
+- Partí de un perfil de `config/desarrollos/crear.mjs` cuando se ajuste al proyecto. Usá D1 para contenido estructurado y R2 privado para archivos que necesiten persistencia compartida, con una base y un bucket por proyecto y entorno. Las configuraciones locales generadas son para emulación.
+- Para el Worker de demos, mantené el estado del slug en `config/cloudflare/demos/registry.json`. Validá en Actions, revisá historial y respaldos, y publicá desde `main`. Retirar una demo requiere autorización y una revisión de dependencias. Desactivar el slug y publicar conserva la ruta común y evita eliminar datos.
+- Aplicá la [guía de operación y entrega](docs/ciclo-desarrollos-cvstudio.md) para aprovisionar, respaldar, restaurar y transferir un proyecto. Las fichas administrativas guardan referencias, nunca credenciales.

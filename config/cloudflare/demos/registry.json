@@ -1,0 +1,4 @@
+{
+  "agenda-de-estudio": { "active": true, "worker": "agenda" },
+  "underground-radio": { "active": true, "worker": "radio" }
+}

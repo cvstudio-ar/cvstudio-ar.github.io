@@ -1,0 +1,26 @@
+name: Validar desarrollos
+on:
+  pull_request:
+    paths: ['config/desarrollos/**', 'config/cloudflare/demos/**', '.github/workflows/validar-desarrollos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Comprobar la configuración de demos
+        run: |
+          node config/cloudflare/validate-demos.mjs
+          npx --yes wrangler@4.172.1 deploy --config config/cloudflare/demos/wrangler.json --dry-run --outdir "$RUNNER_TEMP/demo-check"
+      - name: Generar los nueve perfiles y verificar la base reutilizable
+        run: |
+          for profile in institucional catalogo tienda noticias radio inmobiliaria turnos servicios panel; do
+            node config/desarrollos/crear.mjs "$profile" "qa-$profile" "$RUNNER_TEMP/$profile"
+          done
+          npx --yes wrangler@4.172.1 deploy --cwd "$RUNNER_TEMP/turnos" --config wrangler.local.json --dry-run --outdir "$RUNNER_TEMP/template-check"

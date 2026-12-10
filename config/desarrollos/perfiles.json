@@ -1,0 +1,11 @@
+{
+  "institucional": ["Institución", "Novedad", "Conocé nuestra actividad"],
+  "catalogo": ["Catálogo comercial", "Producto", "Explorá el catálogo"],
+  "tienda": ["Tienda online", "Producto", "Solicitá tu pedido"],
+  "noticias": ["Portal de noticias", "Nota", "Leé las últimas noticias"],
+  "radio": ["Radio online", "Programa", "Consultá la programación"],
+  "inmobiliaria": ["Inmobiliaria", "Propiedad", "Consultá las propiedades"],
+  "turnos": ["Sistema de turnos", "Horario", "Solicitá un turno"],
+  "servicios": ["Plataforma de servicios", "Servicio", "Solicitá información"],
+  "panel": ["Panel administrativo", "Ficha", "Consultá las fichas publicadas"]
+}
