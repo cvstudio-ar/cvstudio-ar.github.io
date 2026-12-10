@@ -45,6 +45,20 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Obtener la fuente privada de MyN Styl
+        if: inputs.operacion == 'validar' || inputs.operacion == 'publicar'
+        uses: actions/checkout@v6
+        with:
+          repository: cvstudio-ar/myn-styl-american
+          ref: f42caca92936e3c3ee80b2fcb52333dfbaa1d891
+          path: .myn-styl-source
+          persist-credentials: false
+          ssh-key: ${{ secrets.MYN_SOURCE_DEPLOY_KEY }}
+
+      - name: Preparar la integración aislada de MyN Styl
+        if: inputs.operacion == 'validar' || inputs.operacion == 'publicar'
+        run: node .myn-styl-source/scripts/integrate.mjs .
+
       - name: Validar configuración y destino
         id: preparar
         env:
