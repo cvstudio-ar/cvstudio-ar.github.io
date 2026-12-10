@@ -17,12 +17,13 @@ port = 55423
 
 [auth]
 enabled = true
-site_url = "https://cvstudio.com.ar/fede-aguirre/editor/plataforma/"
+site_url = "https://fedeaguirrefit.com.ar/"
 additional_redirect_urls = [
-  "https://cvstudio.com.ar/fede-aguirre/editor/plataforma/entrenador/",
-  "https://cvstudio.com.ar/fede-aguirre/editor/plataforma/alumno/",
-  "https://cvstudio.com.ar/fede-aguirre/editor/plataforma/invitacion/",
-  "https://cvstudio.com.ar/fede-aguirre/editor/plataforma/recuperar/"
+  "https://fedeaguirrefit.com.ar/fede-aguirre/editor/plataforma/entrenador/",
+  "https://fedeaguirrefit.com.ar/fede-aguirre/editor/plataforma/alumno/",
+  "https://fedeaguirrefit.com.ar/fede-aguirre/editor/plataforma/invitacion/",
+  "https://fedeaguirrefit.com.ar/fede-aguirre/editor/plataforma/recuperar/",
+  "https://fedeaguirrefit.com.ar/fede-aguirre/editor/plataforma/confirmar/"
 ]
 enable_signup = false
 enable_anonymous_sign_ins = false
