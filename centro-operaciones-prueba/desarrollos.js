@@ -82,8 +82,9 @@
           const download=document.createElement('a');download.href=url;download.download=`${row.slug}.json`;download.click();setTimeout(()=>URL.revokeObjectURL(url),1000);show('Ficha exportada.');
         }
         if(devAction==='archive'){
-          unwrap(await db().from(table).update({archived_at:row.archived_at?null:new Date().toISOString()}).eq('id',row.id).select('id').single());
-          await reload(row.id);show(row.archived_at?'Ficha desarchivada.':'Ficha archivada en el inventario.');
+          const restore=Boolean(row.archived_at);
+          unwrap(await db().from(table).update({archived_at:restore?null:new Date().toISOString()}).eq('id',row.id).select('id').single());
+          await reload(row.id);show(restore?'Ficha desarchivada.':'Ficha archivada en el inventario.');
         }
         if(devAction==='validate'){
           const checks=await Promise.all([['Web',row.public_url],['Panel',row.admin_url]].map(async([label,input])=>{
