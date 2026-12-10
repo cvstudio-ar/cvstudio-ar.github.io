@@ -12,21 +12,45 @@ async function verifyExistingWorker() {
   if (!token || !/^[0-9a-f]{32}$/i.test(account ?? '')) {
     throw new Error('Falta configurar el token exclusivo de demos o el ID de cuenta.');
   }
-  let response;
-  try {
-    response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts/${workerName}/settings`, {
-      headers: { Authorization: `Bearer ${token}` },
-      redirect: 'error',
-      signal: AbortSignal.timeout(15000),
-    });
-  } catch {
-    throw new Error('Cloudflare no respondió a la comprobación del Worker existente.');
+  const api = async (path, body) => {
+    try {
+      const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/workers/${path}`, {
+        method: body ? 'POST' : 'GET',
+        body: body && JSON.stringify(body),
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        redirect: 'error',
+        signal: AbortSignal.timeout(15000),
+      });
+      const json = await response.json().catch(() => null);
+      return { status: response.status, result: response.ok && json?.success === true ? json.result : null };
+    } catch {
+      return { status: 0, result: null };
+    }
+  };
+  const settings = await api(`scripts/${workerName}/settings`);
+  if (!settings.result) {
+    throw new Error(`No se confirmó acceso al Worker existente ${workerName} (HTTP ${settings.status}).`);
   }
-  const result = await response.json().catch(() => null);
-  if (!response.ok || result?.success !== true) {
-    throw new Error(`No se confirmó acceso al Worker existente ${workerName} (HTTP ${response.status}).`);
+  console.log(`Lectura autorizada para ${workerName} (HTTP ${settings.status}).`);
+  if (process.argv[2] !== 'acceso-de-prueba') return;
+
+  const worker = await api(`workers/${workerName}`);
+  let hostname = worker.result?.subdomain?.url?.replace(/^https:\/\//, '').replace(/\/$/, '');
+  if (!/^cvstudio-demos\.[a-z0-9-]+\.workers\.dev$/.test(hostname ?? '')) {
+    const accountSubdomain = await api('subdomain');
+    const name = accountSubdomain.result?.subdomain;
+    hostname = /^[a-z0-9-]+$/.test(name ?? '') ? `${workerName}.${name}.workers.dev` : null;
   }
-  console.log(`Lectura autorizada para ${workerName}.`);
+  if (!hostname) throw new Error('El acceso de prueba requiere el subdominio workers.dev de la cuenta.');
+
+  const path = `scripts/${workerName}/subdomain`;
+  const selected = await api(path);
+  if (!selected.result) throw new Error(`No se pudo leer el acceso de prueba (HTTP ${selected.status}).`);
+  if (!selected.result.enabled) {
+    const enabled = await api(path, { enabled: true, previews_enabled: false });
+    if (!enabled.result?.enabled) throw new Error(`No se pudo habilitar workers.dev para la prueba (HTTP ${enabled.status}).`);
+  }
+  console.log(`Acceso de prueba: https://${hostname}/demos/agenda-de-estudio/`);
 }
 
 function validateConfig() {
@@ -79,7 +103,7 @@ function validateConfig() {
 }
 
 try {
-  if (process.argv[2] === 'verificar-worker') {
+  if (['verificar-worker', 'acceso-de-prueba'].includes(process.argv[2])) {
     await verifyExistingWorker();
   } else {
     const configured = validateConfig();
