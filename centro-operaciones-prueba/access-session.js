@@ -8,9 +8,10 @@ let session=null, lastActivity=Date.now(), warningTimer=null, logoutTimer=null, 
 const db=()=>window.cvstudioSupabase;
 const emailOf=user=>String(user?.email||'').trim().toLowerCase();
 
-function accessStatus(text,{stopped=false,retry=false}={}){
+function accessStatus(text,{stopped=false,retry=false,login=false}={}){
   document.getElementById('opsAccessMessage').textContent=text;
-  document.getElementById('opsAccessActions').hidden=!stopped;
+  document.getElementById('opsLogin').hidden=!login;
+  document.getElementById('opsAccessActions').hidden=!retry;
   document.getElementById('opsAccessRetry').hidden=!retry;
   if(stopped){
     document.body.classList.replace('auth-pending','auth-denied');
@@ -18,6 +19,46 @@ function accessStatus(text,{stopped=false,retry=false}={}){
     document.querySelector('[data-ops-access]').hidden=false;
   }
 }
+
+const loginMessages={
+  inactive:'La sesión venció por inactividad. Volvé a ingresar.',
+  signed_out:'Cerraste la sesión correctamente.',
+  expired:'La sesión venció. Volvé a ingresar.',
+  session:'Volvé a ingresar para recuperar el acceso.',
+  profile_missing:'La cuenta no tiene un perfil habilitado para el Centro de Operaciones.'
+};
+const loginForm=document.getElementById('opsLogin');
+window.CVStudioPasswordFields.enhance(loginForm);
+loginForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const submit=loginForm.querySelector('[type=submit]');
+  if(submit.disabled)return;
+  submit.disabled=true;
+  const message=document.getElementById('opsAccessMessage');
+  const password=loginForm.elements.namedItem('password');
+  message.textContent='Verificando credenciales…';
+  let redirecting=false;
+  try{
+    const {data,error}=await db().auth.signInWithPassword({
+      email:loginForm.elements.namedItem('email').value.trim(),
+      password:password.value
+    });
+    if(error||!data?.session){
+      message.textContent=error?.status===429
+        ? 'Hubo demasiados intentos. Esperá unos minutos antes de volver a probar.'
+        : 'No pudimos iniciar sesión con esos datos. Revisá el correo y la contraseña.';
+      return;
+    }
+    redirecting=true;
+    history.replaceState(null,'','/centro-operaciones-prueba/#inicio');
+    location.reload();
+  }catch{
+    message.textContent='No se pudo conectar con el servicio de acceso. Volvé a intentar.';
+  }finally{
+    password.value='';
+    if(!redirecting)submit.disabled=false;
+  }
+});
 
 function withinTime(request){
   let timer;
@@ -62,9 +103,9 @@ async function logout(reason='manual'){
     const {error}=await withinTime(db().auth.signOut());
     if(error)throw error;
     session=null;
-    location.replace('/?access=collaborator&status='+(reason==='inactive'?'inactive':'signed_out'));
+    location.replace('/centro-operaciones-prueba/?status='+(reason==='inactive'?'inactive':'signed_out'));
   }catch{
-    accessStatus('No se pudo confirmar el cierre de sesión. Reintentá antes de continuar.',{stopped:true});
+    accessStatus('No se pudo confirmar el cierre de sesión. Reintentá antes de continuar.',{stopped:true,retry:true});
     const retry=document.getElementById('opsAccessRetry');
     retry.hidden=false;
     retry.onclick=()=>logout(reason);
@@ -91,9 +132,10 @@ function registerActivity(force=false){
   lastActivity=now; if(away){away=false;updatePresence('online').catch(()=>{});} armTimers();
 }
 async function forcePasswordChange(){
-  modal(`<h2 id="modalTitle">Creá tu contraseña personal</h2><p style="color:var(--muted)">Por seguridad, reemplazá la contraseña temporal antes de comenzar.</p><form id="passwordChangeForm" class="form-grid"><label>Nueva contraseña<input name="password" type="password" minlength="10" required autocomplete="new-password"></label><label>Repetir contraseña<input name="confirm" type="password" minlength="10" required autocomplete="new-password"></label><div class="modal-actions" style="grid-column:1/-1"><button type="submit" class="button primary">Guardar y continuar</button></div></form>`,true);
+  modal(`<h2 id="modalTitle">Creá tu contraseña personal</h2><p style="color:var(--muted)">Por seguridad, reemplazá la contraseña temporal antes de comenzar.</p><form id="passwordChangeForm" class="form-grid" method="post"><div data-password-field><label for="opsNewPassword">Nueva contraseña</label><input id="opsNewPassword" name="password" type="password" minlength="10" required autocomplete="new-password"></div><div data-password-field><label for="opsConfirmPassword">Repetir contraseña</label><input id="opsConfirmPassword" name="confirm" type="password" minlength="10" required autocomplete="new-password"></div><div class="modal-actions" style="grid-column:1/-1"><button type="submit" class="button primary">Guardar y continuar</button></div></form>`,true);
+  window.CVStudioPasswordFields.enhance(document.getElementById('passwordChangeForm'));
   document.getElementById('passwordChangeForm').onsubmit=async event=>{
-    event.preventDefault(); const form=event.currentTarget,p=form.password.value,c=form.confirm.value,btn=form.querySelector('button');
+    event.preventDefault(); const form=event.currentTarget,p=form.password.value,c=form.confirm.value,btn=form.querySelector('[type=submit]');
     if(p!==c){alert('Las contraseñas no coinciden.');return;} if(p.length<10){alert('Usá al menos 10 caracteres.');return;}
     btn.disabled=true;btn.textContent='Guardando…';
     const metadata={...(session.user.user_metadata||{}),must_change_password:false};
@@ -123,13 +165,14 @@ async function bootstrapSession(){
   const stored=await withinTime(client.auth.getSession());
   if(stored.error&&!isExpired(stored.error))throw new Error('No se pudo recuperar la sesión del servicio de acceso.');
   if(!stored.data?.session?.user||stored.error){
-    accessStatus('No hay una sesión activa. Si ya habías ingresado, la sesión pudo haber vencido.',{stopped:true});
+    const status=new URLSearchParams(location.search).get('status');
+    accessStatus(Object.hasOwn(loginMessages,status)?loginMessages[status]:'',{stopped:true,login:true});
     return;
   }
   accessStatus('Verificando la sesión con el servicio de acceso…');
   const verified=await withinTime(client.auth.getUser());
   if(isExpired(verified.error)){
-    accessStatus('La sesión venció o se cerró. Volvé a ingresar.',{stopped:true});
+    accessStatus('La sesión venció o se cerró. Volvé a ingresar.',{stopped:true,login:true});
     return;
   }
   if(verified.error||!verified.data?.user)throw new Error('El servicio de acceso no pudo confirmar la sesión.');
@@ -151,8 +194,7 @@ async function bootstrapSession(){
   if((!collab&&!isOwner)||blocked){
     accessStatus(blocked
       ? 'El perfil de esta cuenta está inactivo.'
-      : 'Confirmamos tu identidad, pero esta cuenta no está vinculada a un perfil habilitado para el Centro de Operaciones. Si usás más de un correo, ingresá con el que tiene acceso al Centro.',{stopped:true});
-    document.getElementById('opsAccessLogin').textContent='Usar otra cuenta';
+      : 'Confirmamos tu identidad, pero esta cuenta no está vinculada a un perfil habilitado para el Centro de Operaciones. Ingresá con otra cuenta.',{stopped:true,login:true});
     return;
   }
   window.CVStudioAccess.set(accessLevel,collab,isOwner);
@@ -175,7 +217,7 @@ async function bootstrapSession(){
       session=null;
       clearTimeout(warningTimer);clearTimeout(logoutTimer);clearInterval(presenceTimer);
       document.getElementById('appModal').hidden=true;
-      accessStatus('La sesión se cerró. Volvé a ingresar.',{stopped:true});
+      accessStatus('La sesión se cerró. Volvé a ingresar.',{stopped:true,login:true});
     }
   });
 }

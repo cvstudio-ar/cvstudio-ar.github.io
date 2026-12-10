@@ -89,10 +89,10 @@
 </div>
 <header class="header" id="header">
 <div class="header-container">
-<button aria-haspopup="dialog" aria-controls="cvstudio-access-dialog" aria-label="Acceder a CVStudio Argentina" class="logo logo-access" data-brand-access id="cvstudioAccessOpen" type="button">
+<a href="/centro-operaciones-prueba/" aria-label="Acceder al Centro de Operaciones" class="logo logo-access" id="cvstudioAccessOpen">
 <span class="logo-symbol">CV</span>
 <span class="logo-name">Studio<span class="brand-country">Argentina<sup class="brand-registration" data-brand-mark data-brand-registered hidden></sup></span></span>
-</button>
+</a>
 <button aria-controls="main-navigation" aria-expanded="false" aria-label="Abrir menú" class="menu-button" type="button">
 <span></span>
 <span></span>
@@ -605,29 +605,9 @@
   </div>
 </div>
 
-<div class="cv-access-modal" id="cvstudio-access-dialog" hidden>
-  <div class="cv-access-backdrop" data-access-close></div>
-  <section class="cv-access-panel" role="dialog" aria-modal="true" aria-labelledby="cvAccessTitle">
-    <button class="cv-access-close" type="button" data-access-close aria-label="Cerrar">×</button>
-    <div class="cv-access-brand"><span>CV</span><strong data-brand-name>CVStudio Argentina</strong></div>
-    <h2 id="cvAccessTitle">Acceso a <span data-brand-name>CVStudio Argentina</span></h2>
-    <p>Seleccioná el espacio al que querés ingresar.</p>
-    <div class="cv-access-options">
-      <button class="cv-access-option" id="collaboratorAccess" type="button"><b>Colaborador</b><span>Ingresá al Centro de Operaciones con tu usuario corporativo.</span></button>
-      <button class="cv-access-option" id="clientAccess" type="button"><b>Cliente <em>Disponible</em></b><span>Administrá tu portfolio, catálogo y espacio personalizado.</span></button>
-    </div>
-    <form class="cv-access-login" id="collaboratorLogin" hidden>
-      <button class="cv-access-back" type="button" id="accessBack">← Volver</button>
-      <label>Correo corporativo<input name="email" type="email" placeholder="nombre@cvstudio.com.ar" autocomplete="username" required></label>
-      <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
-      <button class="cv-access-submit" type="submit">Ingresar al Centro de Operaciones</button>
-      <p class="cv-access-message" id="accessMessage" aria-live="polite"></p>
-    </form>
-  </section>
-</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" defer></script>
 <script defer src="js/supabase-config.js?v=2.9.1"></script>
-<script defer src="js/access-portal.js?v=1.2.0-acceso"></script>
+<script defer src="js/access-portal.js?v=20261210-centro"></script>
 
 </body>
 </html>

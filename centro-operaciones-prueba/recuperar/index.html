@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Recuperar contraseña · Centro de Operaciones</title>
+  <link rel="icon" href="/assets/favicons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../access.css?v=20261210-acceso-equipo">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" defer></script>
+  <script src="/js/supabase-config.js?v=20261210-acceso-equipo" data-auth-recovery defer></script>
+  <script src="../access-fields.js?v=20261210-acceso-equipo" defer></script>
+  <script src="../access-recovery.js?v=20261210-acceso-equipo" defer></script>
+</head>
+<body class="ops-recovery-page">
+  <main class="ops-access" aria-labelledby="recoveryTitle">
+    <img class="ops-access-logo" src="/assets/brand/cvstudio-isotipo-oficial.webp" width="56" height="56" alt="CVStudio Argentina">
+    <h1 id="recoveryTitle">Recuperar contraseña</h1>
+    <p class="ops-access-intro" id="recoveryIntro">Centro de Operaciones de CVStudio Argentina.</p>
+    <form id="recoveryRequest" class="ops-access-form" method="post" hidden>
+      <label for="recoveryEmail">Correo electrónico registrado</label>
+      <input id="recoveryEmail" name="email" type="email" autocomplete="username" required>
+      <button type="submit" class="button primary">Enviar enlace de recuperación</button>
+    </form>
+    <form id="recoveryPassword" class="ops-access-form" method="post" hidden>
+      <div data-password-field>
+        <label for="recoveryNew">Nueva contraseña</label>
+        <input id="recoveryNew" name="password" type="password" minlength="10" autocomplete="new-password" required>
+      </div>
+      <div data-password-field>
+        <label for="recoveryConfirm">Confirmar nueva contraseña</label>
+        <input id="recoveryConfirm" name="confirm" type="password" minlength="10" autocomplete="new-password" required>
+      </div>
+      <button type="submit" class="button primary">Guardar nueva contraseña</button>
+    </form>
+    <p id="recoveryMessage" role="status">Cargando la conexión segura…</p>
+    <a class="ops-access-link ops-access-return" href="../">Volver al inicio de sesión</a>
+  </main>
+</body>
+</html>

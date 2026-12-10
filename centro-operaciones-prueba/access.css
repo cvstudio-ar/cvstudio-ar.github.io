@@ -1,0 +1,27 @@
+body.ops-recovery-page { margin:0; background:#07111f; color:#e9effa; font: 1rem/1.5 system-ui,sans-serif; }
+.ops-access { box-sizing:border-box; width:min(100% - 2rem,29rem); margin:clamp(1rem,10vh,6rem) auto; padding:clamp(1.25rem,5vw,2.25rem); border:1px solid #324964; border-radius:1.25rem; color:#e9effa; background:linear-gradient(155deg,#15263f,#101a28 65%); box-shadow:0 18px 60px #04091385; }
+.ops-access [hidden] { display:none !important; }
+.ops-access-logo { display:block; margin-bottom:1rem; }
+.ops-access h1 { margin:0; font-size:clamp(1.6rem,5vw,2.1rem); line-height:1.18; }
+.ops-access-intro { color:#bdcbe0; margin:.65rem 0 1.5rem; }
+.ops-access-form { display:grid; gap:.65rem; }
+.ops-access-form label,[data-password-field] label { display:block; color:#dce7f8; font-weight:600; }
+[data-password-field] label { margin-bottom:.38rem; }
+.ops-access-form input { width:100%; box-sizing:border-box; border:1px solid #455e82; border-radius:.65rem; min-height:3rem; color:#edf4ff; background:#0b1525; padding:.65rem .8rem; font:inherit; }
+.ops-access-form > input { margin-bottom:.3rem; }
+.ops-password-control { position:relative; width:100%; }
+.ops-password-control input { padding-right:3.3rem; }
+.ops-password-toggle { display:grid; place-items:center; position:absolute; inset:0 0 0 auto; width:3rem; min-height:44px; padding:0; color:#b9d4ff; background:transparent; border:0; border-radius:.55rem; cursor:pointer; }
+.ops-password-toggle:hover { color:#fff; }
+.ops-eye-slash { display:none; }
+.ops-password-toggle[aria-pressed="true"] .ops-eye-slash { display:block; }
+.ops-access :focus-visible,.ops-password-toggle:focus-visible { outline:2px solid #a4c2ff; outline-offset:3px; }
+.ops-access-link { color:#b9d4ff; width:fit-content; text-underline-offset:3px; }
+.ops-access .button { box-sizing:border-box; border-radius:.65rem; min-height:2.85rem; padding:.65rem 1rem; font:inherit; font-weight:650; cursor:pointer; }
+.ops-access .button.primary { margin-top:.35rem; color:#f1f5ff; background:#315ca7; border:1px solid #688fdb; box-shadow:none; }
+.ops-access .button.primary:hover { background:#3a68b7; }
+.ops-access .button:disabled { opacity:.65; cursor:wait; }
+.ops-access .button.secondary { color:#e9effa; background:#212e43; border:1px solid #455a79; }
+.ops-access [role="status"] { color:#d3dff0; margin:1rem 0 .25rem; }
+.ops-access [role="status"]:empty { margin:0; }
+.ops-access-return { display:inline-block; margin-top:1rem; }

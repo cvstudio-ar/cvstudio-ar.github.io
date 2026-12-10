@@ -10,10 +10,13 @@ window.cvstudioSupabaseReady = Boolean(
   !window.CVSTUDIO_SUPABASE_PUBLISHABLE_KEY.includes('PEGAR_AQUI')
 );
 
+const cvstudioRecoveryOnly = document.currentScript?.hasAttribute('data-auth-recovery') === true;
 window.cvstudioSupabase = window.cvstudioSupabaseReady
   ? window.supabase.createClient(
       window.CVSTUDIO_SUPABASE_URL,
       window.CVSTUDIO_SUPABASE_PUBLISHABLE_KEY,
-      { auth: { persistSession: true, autoRefreshToken: true } }
+      { auth: cvstudioRecoveryOnly
+        ? { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'cvstudio-ops-recovery' }
+        : { persistSession: true, autoRefreshToken: true } }
     )
   : null;

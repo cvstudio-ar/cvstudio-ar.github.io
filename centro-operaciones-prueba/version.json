@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "build": "20261210-accesos",
+  "build": "20261210-acceso-equipo",
   "date": "2026-12-10",
-  "description": "Accesos y credenciales de clientes"
+  "description": "Acceso directo y recuperación de contraseña del equipo"
 }
