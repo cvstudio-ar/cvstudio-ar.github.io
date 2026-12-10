@@ -33,15 +33,39 @@ async function readBody(request) {
 
 const safeText = (value, limit) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
 
+async function serveAsset(request, env, url, file) {
+  const media = /\.(?:mp3|webm)$/.test(file);
+  const forwarded = new Headers(request.headers);
+  const range = media && request.method === 'GET' ? forwarded.get('Range') : null;
+  if (media) forwarded.delete('Range');
+  const response = await env.ASSETS.fetch(new Request(new URL(`/${slug}/${file}`, url), {method:request.method, headers:forwarded}));
+  const result = new Headers(response.headers);
+  result.set('X-Robots-Tag', 'noindex, nofollow');
+  if (!media || response.status !== 200) return new Response(response.body, {status:response.status, headers:result});
+  result.set('Accept-Ranges','bytes');
+  if (!range || (forwarded.has('If-Range') && forwarded.get('If-Range') !== result.get('ETag'))) return new Response(response.body, {status:200, headers:result});
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+  const bytes = await response.arrayBuffer();
+  const size = bytes.byteLength;
+  const start = match?.[1] ? Number(match[1]) : Math.max(0,size-Number(match?.[2]));
+  const end = match?.[1] && match[2] ? Math.min(size-1,Number(match[2])) : size-1;
+  result.delete('Content-Encoding');
+  if (!match || !Number.isSafeInteger(start) || start >= size || start > end) {
+    result.set('Content-Range',`bytes */${size}`);
+    result.set('Content-Length','0');
+    return new Response(null, {status:416, headers:result});
+  }
+  result.set('Content-Range',`bytes ${start}-${end}/${size}`);
+  result.set('Content-Length',String(end-start+1));
+  return new Response(bytes.slice(start,end+1), {status:206, headers:result});
+}
+
 export async function undergroundRadio(request, env, url) {
   if (url.pathname === base.slice(0, -1) || url.pathname === `${base}admin`) return new Response(null, {status: 308, headers: {...headers, Location: `${url.pathname}/`}});
   if (['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith(assetPath)) {
     const file = url.pathname.slice(assetPath.length);
     if (!/^[a-z0-9.-]+\.(?:css|js|mjs|mp3|webm|webp|svg)$/.test(file)) return json({error:'Archivo inexistente'}, 404);
-    const response = await env.ASSETS.fetch(new Request(new URL(`/${slug}/${file}`, url), request));
-    const result = new Response(response.body, response);
-    result.headers.set('X-Robots-Tag', 'noindex, nofollow');
-    return result;
+    return serveAsset(request, env, url, file);
   }
   if (['GET', 'HEAD'].includes(request.method) && [base, `${base}admin/`].includes(url.pathname)) {
     const content = `<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#070810"><title>${url.pathname.endsWith('/admin/') ? 'Panel · ' : ''}UR Underground Radio</title><link rel="icon" href="${assetPath}logo.svg"><link rel="stylesheet" href="${assetPath}radio.css"><script type="module" src="${assetPath}radio.mjs"></script></head><body><div id="app" data-mode="${url.pathname.endsWith('/admin/') ? 'admin' : 'public'}"><p class="loading">Cargando Underground Radio…</p></div><noscript>Activá JavaScript para usar el reproductor y el panel de pruebas.</noscript></body></html>`;
