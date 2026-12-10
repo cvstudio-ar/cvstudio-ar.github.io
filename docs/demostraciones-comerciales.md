@@ -25,6 +25,19 @@ Las credenciales se cargan directamente en GitHub o Cloudflare. Para el alta con
 5. **Asociar la ruta pública una sola vez.** En [Workers Routes de cvstudio.com.ar](https://dash.cloudflare.com/?to=/:account/cvstudio.com.ar/workers/routes), agregar exactamente `cvstudio.com.ar/demos/*` y seleccionar `cvstudio-demos`. Mantener todas las reglas existentes. La demo piloto queda en `/demos/agenda-de-estudio/` y su panel en `/demos/agenda-de-estudio/admin/`. Para cada demo nueva, publicar su registro y código en el Worker existente. Usar enlaces con barra final y, si hace falta una URL corta, crear el redireccionamiento estático solo en un slug libre de Pages. [Rutas de Workers](https://developers.cloudflare.com/workers/configuration/routing/routes/)
 6. **Verificar.** Revisar portada en escritorio y móvil, login `demo / demo2026`, acceso directo al panel, reinicio de demo, fuentes y archivos. En demos dinámicas probar que una sesión nueva no vea los cambios de otra y que un slug no acceda a los datos de otro. Abrir una URL vecina y el Centro de Operaciones para comprobar que siguen en su destino. Registrar commit, versión activa y restauración posible. Si falla, restablecer la última versión comprobada del Worker o el último commit del desarrollo estático.
 
+## Fuentes en repositorios privados independientes
+
+El token automático de GitHub Actions está limitado al repositorio que ejecuta el workflow. El token exclusivo de Cloudflare publica el Worker y tampoco concede acceso a código en GitHub. Cuando una demo usa un repositorio privado, completá una vez el alta de su acceso de lectura en GitHub.
+
+1. Creá una clave SSH exclusiva del repositorio privado y registrá su parte pública en **Settings → Deploy keys** con **Allow write access** desactivado. No reutilices una clave entre dos repositorios.
+2. Cargá la parte privada como secreto cifrado de **Actions** en el repositorio central. Usá un nombre específico del proyecto y eliminá la copia temporal una vez guardado el secreto. La contraseña del panel va en la bóveda privada de CVStudio.
+3. En el workflow central, referenciá explícitamente el repositorio autorizado y el SHA completo de la versión revisada. Usá la clave sólo para la descarga con `persist-credentials: false`. Prepará el código y el binding de la demo dentro del runner, conservando la ruta y los manejadores de otras demos. Evitá subir la fuente privada al repositorio central público o incluirla en artefactos públicos.
+4. Ejecutá **validar** y luego **publicar** conforme al flujo existente. Para una actualización, cambiá el SHA revisado y volvé a usar el secreto del proyecto. Si la demo cambia de titularidad o se retira, revocá su deploy key y retirá ese secreto cuando ya no lo necesite el workflow.
+
+Si la demo necesita mostrar ediciones en distintos dispositivos, comprobá la visibilidad del catálogo publicado desde dos sesiones independientes y el aislamiento de las cuentas y del panel. Guardá los datos compartidos de la demo en su recurso dedicado y mantené los registros privados fuera de las respuestas públicas.
+
+[Claves de despliegue en GitHub](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys) · [Checkout de repositorios privados](https://github.com/actions/checkout#checkout-multiple-repos-private)
+
 ## Archivar, retirar y entregar
 
 - **Respaldo.** Registrar el commit o versión y guardar en una ubicación privada un paquete con código, assets, semillas, migraciones y manifiesto de archivos con huellas. Si corresponde, exportar la base de demo y copiar los objetos bajo su prefijo. Verificar el archivo y ensayar su recuperación en un entorno aislado. Guardar nombres de variables y bindings separados de los valores secretos.
