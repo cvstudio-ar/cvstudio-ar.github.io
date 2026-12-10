@@ -72,3 +72,7 @@
   .cw-root [data-cw-saving]::before { animation:cw-saving .75s linear infinite; }
 }
 @keyframes cw-saving { to { transform:rotate(360deg); } }
+
+.cw-vault [data-vault-editor]:empty,.cw-vault [data-vault-message]:empty,.cw-vault [data-vault-secret]:empty { display:none; }
+.cw-vault [data-vault-secret] { padding:8px 0 4px; }
+.cw-vault .cw-secret { max-width:100%; padding:5px 8px; border-radius:6px; background:#101a2a; color:#dfedff; white-space:pre-wrap; overflow-wrap:anywhere; user-select:none; }

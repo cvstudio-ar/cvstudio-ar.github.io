@@ -226,8 +226,13 @@
         '<label>Orden<select data-cw-order><option value="asc">Nombre A–Z</option><option value="desc"'+(order==='desc'?' selected':'')+'>Nombre Z–A</option></select></label>'+
         '<label>Vista<select data-cw-view><option value="grid">Cuadrícula</option><option value="list"'+(view==='list'?' selected':'')+'>Listado</option></select></label></div><div data-cw-list></div>';
     }
+    let disposeVault;
     function render() {
+      disposeVault?.();
+      disposeVault=null;
       root.innerHTML='<p data-cw-message role="status" class="cw-message">'+esc(message)+'</p>'+(selected()?detail(selected()):dashboard())+'<div data-cw-editor></div>';
+      const vault=root.querySelector('[data-client-vault]');
+      if(vault)disposeVault=window.CVStudioClientVault.bind(vault,current,Boolean(selected().archived_at));
       list();
     }
     async function load(apply=()=>true) {
@@ -315,14 +320,15 @@
       if(tab==='infra') content='<div class="cw-grid">'+['mail','cloudflare','supabase','github','domain','hosting'].map(entityPanel).join('')+'</div>'+
         '<section class="cw-box"><h3>Historial de transferencias</h3><ul class="cw-events">'+items.filter(i=>i.kind==='transfer').map(i=>
           '<li>'+date(i.data.date)+' · '+esc(i.data.title)+' · '+esc(i.data.from || 'Sin titular anterior')+' → '+esc(i.data.to)+'</li>').join('')+'</ul></section>';
-      if(tab==='access') content='<section class="cw-box"><h3>Gestor de contraseñas</h3><p>Registrá el identificador del elemento en tu gestor. Las contraseñas se guardan y se consultan ahí, con la autenticación del gestor.</p>'+
-        button('Generar contraseña','generator')+'</section>'+entityPanel('access');
+      if(tab==='access') content='<section class="cw-box cw-vault" data-client-vault></section>'+
+        '<div class="cw-actions">'+button('Generar contraseña','generator')+'</div>'+
+        (items.some(item=>item.kind==='access')?entityPanel('access'):'');
       if(tab==='document'||tab==='reminder') content=entityPanel(tab);
       if(tab==='maintenance') content=entityPanel('maintenance')+'<section class="cw-box"><h3>Ventanas de monitoreo</h3>'+eventList('maintenance')+
         button('Programar mantenimiento','edit',row.id)+'</section>';
       return '<header class="cw-box cw-header"><div><h2>'+esc(info.name)+'</h2><p>'+esc(row.site_url)+'</p>'+pill(row)+'</div><div class="cw-actions">'+
         button('Volver a clientes','back')+button('Configuración','edit',row.id)+button('Comprobar ahora','probe',row.id,true)+'</div></header>'+
-        '<nav class="cw-tabs" aria-label="Ficha del cliente">'+Object.entries(tabs).map(([key,label])=>'<button type="button" data-cw="tab" data-value="'+key+'" aria-pressed="'+(key===tab)+'">'+label+'</button>').join('')+'</nav>'+
+        '<nav class="cw-tabs" aria-label="Ficha del cliente">'+Object.entries(tabs).filter(([key])=>key!=='access'||window.CVStudioAccess.owner===true).map(([key,label])=>'<button type="button" data-cw="tab" data-value="'+key+'" aria-pressed="'+(key===tab)+'">'+label+'</button>').join('')+'</nav>'+
         content;
     }
     const editor = () => root.querySelector('[data-cw-editor]');
@@ -349,10 +355,10 @@
     }
     function editItem(kind,item) {
       const [label,definitions]=entities[kind];
-      const instructions=kind==='access'?'<p>Usá el identificador del elemento. Ingresá solamente el usuario y los datos de referencia.</p>':
+      const instructions=kind==='access'?'<p>Usá el identificador del elemento. Guardá las contraseñas y las observaciones con «Agregar acceso».</p>':
         kind==='document'?'<p>PDF, PNG, JPG, WebP, TXT o ZIP (máximo 10 MB por archivo y 20 archivos en total). Retirá cualquier contraseña o clave antes de subir el archivo.</p>':'';
       showEditor(label,'<form data-cw-form="item" data-kind="'+kind+'" data-id="'+esc(item?.id)+'">'+instructions+'<div class="cw-fields">'+
-        field(['title','Nombre'],item?.data||{},true)+definitions.map(def=>field(def,item?.data||{status:kind==='access'?'Activo':kind==='reminder'?'Pendiente':undefined},['reference','due','status'].includes(def[0]) && ['access','reminder'].includes(kind))).join('')+
+        field(['title','Nombre'],item?.data||{},true)+definitions.filter(([key])=>kind!=='access'||key!=='notes').map(def=>field(def,item?.data||{status:kind==='access'?'Activo':kind==='reminder'?'Pendiente':undefined},['reference','due','status'].includes(def[0]) && ['access','reminder'].includes(kind))).join('')+
         (kind==='document'&&!item?'<label>Archivo privado<input name="documentFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.zip" required></label>':'')+
         '</div><button class="button primary" type="submit">Guardar registro</button></form>');
     }
@@ -609,7 +615,7 @@
       try {
         if(action==='new'||action==='edit') edit(row);
         else if(action==='close')editor().replaceChildren();
-        else if(action==='tab'){tab=value;render();}
+        else if(action==='tab'&&(value!=='access'||window.CVStudioAccess.owner===true)){tab=value;render();}
         else if(action==='back'){current=null;render();}
         else if(action==='open'){await readDetail(row); current=value; tab='summary'; render();}
         else if(action==='refresh')await refresh('Estado actualizado.');
