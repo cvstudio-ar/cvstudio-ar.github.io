@@ -110,11 +110,13 @@ test('database permissions, encrypted payload persistence and project isolation'
     await sql("insert into public.cvstudio_web_targets values($1,'https://first.example.org/',null),($2,'https://second.example.org/',null)",[first,second]);
     await db.exec(fs.readFileSync(path.join(__dirname,'../docs/supabase/CLIENTES_BOVEDA_ACCESOS.sql'),'utf8'));
     const migrations=path.join(__dirname,'../supabase/migrations');
-    const hosting=fs.readdirSync(migrations).find(name=>name.endsWith('_cvstudio_client_vault_hosting.sql'));
-    await db.exec(fs.readFileSync(path.join(migrations,hosting),'utf8'));
+    for(const migration of fs.readdirSync(migrations).filter(name=>/_cvstudio_client_vault_/.test(name)).sort()){
+      await db.exec(fs.readFileSync(path.join(migrations,migration),'utf8'));
+    }
+    let activeSession=session;
     const operation=(target,record,action,fields=null,envelope=null,revision=null)=>sql(
       'select public.cvstudio_client_credential_operation($1,$2,$3,$4,$5,$6,$7,$8) result',
-      [actor,session,target,record,action,fields,envelope,revision]).then(r=>r[0].result);
+      [actor,activeSession,target,record,action,fields,envelope,revision]).then(r=>r[0].result);
     await db.exec('set role authenticated');
     await assert.rejects(operation(first,null,'list'),{code:'42501'});
     assert.equal((await sql('select public.cvstudio_client_credential_context() result'))[0].result,null);
@@ -130,6 +132,15 @@ test('database permissions, encrypted payload persistence and project isolation'
     const listed=(await operation(first,null,'list'))[0];
     assert.deepEqual(listed.fields,fields);
     assert.equal(listed.sealed,undefined);
+    await db.exec('reset role');
+    await sql('delete from auth.sessions where id=$1',[activeSession]);
+    await db.exec('set role service_role');
+    await assert.rejects(operation(first,null,'list'),{code:'42501'});
+    await db.exec('reset role');
+    activeSession=crypto.randomUUID();
+    await sql('insert into auth.sessions values($1,$2,null)',[activeSession,actor]);
+    await db.exec('set role service_role');
+    assert.deepEqual(await operation(first,null,'list'),[listed]);
     await operation(first,item,'save',{...fields,name:'Repositorio'},null,1);
     await assert.rejects(operation(first,item,'delete',null,null,1),{code:'40001'});
     assert.equal((await operation(first,item,'seal-read')).data,envelope.data);
@@ -140,7 +151,7 @@ test('database permissions, encrypted payload persistence and project isolation'
     assert.deepEqual(await operation(first,null,'list'),[]);
     await db.exec('reset role');
     assert.equal((await sql('select count(*)::int n from public.cvstudio_brand_log'))[0].n,4);
-    await sql('delete from auth.sessions where id=$1',[session]);
+    await sql('delete from auth.sessions where id=$1',[activeSession]);
     await db.exec('set role service_role');
     await assert.rejects(operation(first,null,'list'),{code:'42501'});
   }finally{await db.close();}
