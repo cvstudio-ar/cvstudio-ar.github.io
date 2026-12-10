@@ -1,0 +1,82 @@
+name: Cloudflare Demos
+
+on:
+  workflow_dispatch:
+    inputs:
+      operacion:
+        description: Operación para cvstudio-demos
+        type: choice
+        default: validar
+        options: [validar, publicar]
+      confirmar:
+        description: Confirmo la publicación de una versión en cvstudio-demos
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-cvstudio-demos
+  cancel-in-progress: false
+
+jobs:
+  demos:
+    if: >-
+      github.repository == 'cvstudio-ar/cvstudio-ar.github.io' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'cvstudio-ar' && github.triggering_actor == 'cvstudio-ar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DEMO_CONFIG: config/cloudflare/demos/wrangler.json
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Descargar el código de main
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validar configuración y destino
+        id: preparar
+        env:
+          DEMO_OPERATION: ${{ inputs.operacion }}
+          DEMO_CONFIRM: ${{ inputs.confirmar }}
+        run: node config/cloudflare/validate-demos.mjs
+
+      - name: Instalar Wrangler
+        if: steps.preparar.outputs.configurado == 'true'
+        run: npm install --prefix "$RUNNER_TEMP/cvstudio-demos-cli" --no-audit --no-fund wrangler@4.172.1
+
+      - name: Compilar sin publicar
+        if: steps.preparar.outputs.configurado == 'true'
+        run: >-
+          "$RUNNER_TEMP/cvstudio-demos-cli/node_modules/.bin/wrangler" versions upload
+          --config "$DEMO_CONFIG" --dry-run
+
+      - name: Publicar la versión del Worker existente
+        if: steps.preparar.outputs.configurado == 'true' && inputs.operacion == 'publicar' && inputs.confirmar
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEMOS_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node config/cloudflare/validate-demos.mjs verificar-worker
+          wrangler="$RUNNER_TEMP/cvstudio-demos-cli/node_modules/.bin/wrangler"
+          output=$(mktemp "$RUNNER_TEMP/cvstudio-demos-version.XXXXXX")
+          trap 'rm -f -- "$output"' EXIT
+          if ! WRANGLER_OUTPUT_FILE_PATH="$output" "$wrangler" versions upload --config "$DEMO_CONFIG" --keep-vars --strict > /dev/null 2>&1; then
+            echo 'Wrangler no pudo subir la versión de cvstudio-demos.' >&2
+            exit 1
+          fi
+          version=$(jq -ser 'map(select(.type == "version-upload" and .worker_name == "cvstudio-demos")) | last | .version_id // empty' "$output")
+          if [[ ! "$version" =~ ^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$ ]]; then
+            echo 'Wrangler no devolvió un ID de versión válido para cvstudio-demos.' >&2
+            exit 1
+          fi
+          if ! "$wrangler" versions deploy "$version@100%" --config "$DEMO_CONFIG" --yes > /dev/null 2>&1; then
+            echo "La versión $version se subió pero Wrangler no confirmó su activación." >&2
+            exit 1
+          fi
+          echo "Versión activa de cvstudio-demos: $version"

@@ -44,6 +44,7 @@ jobs:
             --exclude '.git/' \
             --exclude '.github/' \
             --exclude '_site/' \
+            --exclude '/AGENTS.md' \
             --exclude 'docs/' \
             --exclude '/tienda-de-concreto/' \
             --exclude '/cesar-laciar/' \
@@ -94,6 +95,7 @@ jobs:
         shell: bash
         run: |
           test ! -e _site/WORKER_CVSTUDIO_CONTACTO_ESTABLE.js
+          test ! -e _site/AGENTS.md
           test ! -e _site/centro-operaciones-prueba/panel-20260806-1208.html
           test ! -e "_site/js/siac-loader 1.js"
           # Fail closed if a future commit accidentally contains private assets.

@@ -1,0 +1,18 @@
+# Demostraciones comerciales de CVStudio Argentina
+
+Aplicá este protocolo a cada demo nueva. Usá el repositorio y las cuentas centrales de CVStudio. Reservá una cuenta, dominio o infraestructura definitiva para la entrega cuando corresponda. Los proyectos activos, integraciones y datos de clientes quedan fuera del alcance de una demo. Consultá la [guía de operación](docs/demostraciones-comerciales.md).
+
+## Desarrollo y publicación
+
+- Reservá un slug en minúsculas con letras ASCII, números y guiones. Antes de asignarlo, comprobá el repositorio, las rutas en producción, las redirecciones y el inventario. No reutilices una ruta ocupada por el sitio principal, el Centro de Operaciones, Consultoría, MG Deportivo, demos vigentes o un cliente.
+- Publicá la portada en `https://cvstudio.com.ar/<slug>/` y el panel en `https://cvstudio.com.ar/<slug>/admin/`. Mostrá las credenciales públicas **demo / demo2026** en la pantalla de ingreso, con un aviso de que es una simulación. Estas credenciales jamás deben dar acceso a sistemas reales.
+- Prepará una portada panorámica para escritorio y una composición o recorte específico para móvil. Usá `picture` y WebP cuando corresponda. Probá ambas vistas y mantené el texto independiente de la imagen.
+- Para una demo sin backend creá `<slug>/index.html` y `<slug>/admin/index.html`. Usá GitHub Pages y su publicación habitual desde `main`. Simulá el panel con datos sintéticos en memoria o `sessionStorage`, con claves aisladas por slug. Incluí un reinicio de los datos de prueba.
+- Para una demo con backend usá exclusivamente `cvstudio-demos`. Restringí las rutas a slugs activos y el panel a su sesión de demo. Usá datos sintéticos, sesión opaca y temporal, cookies `HttpOnly`, `Secure` y `SameSite` con `Path=/<slug>/`, controles de origen para escrituras y caducidad de los cambios. Enviá las respuestas de sesión y del panel con `Cache-Control: no-store`. El servidor debe derivar el slug de la ruta validada y la sesión de la cookie. Aplicá ambos filtros a cada operación de datos. Probá dos sesiones independientes y dos slugs. Mantené los pagos, envíos, webhooks de producción, datos personales y servicios críticos fuera de las demos.
+- Usá D1 solo si la demo requiere persistencia relacional. Preferí una base distinta por demo con datos mutables y sembrado sintético. Si hay una base compartida, exigí claves y filtros por slug y sesión en cada operación desde el servidor. Usá assets versionados para imágenes y documentos fijos. Para cargas de prueba en R2, usá bucket privado de demos, prefijo por slug y sesión, validación de tipo y tamaño, acceso desde el Worker y vencimiento. No hagas públicas las escrituras ni los listados de objetos.
+- Mantené un registro por demo con slug, estado, destino, fuente, recursos, commit, ruta pública y fecha de revisión. Validá los cambios antes de integrarlos en `main`. Para demos dinámicas usá el workflow manual **Cloudflare Demos** y el token exclusivo de ese Worker. Conservá las rutas existentes y los flujos de GitHub Pages.
+
+## Retiro y exportación
+
+- Antes de retirar una demo, verificá dependencias y prepará un respaldo privado recuperable del código, assets, semillas, migraciones y configuración sin secretos. Conservá el commit y la referencia de versión. Probá la restauración, verificá si corresponde conservar una redirección y solicitá autorización antes de eliminar recursos persistentes.
+- Exportá fuentes, assets, esquema, migraciones, semillas autorizadas e instrucciones de publicación. Configurá credenciales y servicios nuevos en la infraestructura definitiva cuando se apruebe la entrega. Excluí las credenciales públicas, sesiones temporales y datos de prueba que no deban migrarse.
