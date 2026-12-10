@@ -2,6 +2,8 @@
 
 Las reglas de desarrollo están en [AGENTS.md](../AGENTS.md). Esta guía cubre el alta, publicación, pruebas y retiro. GitHub Pages sigue siendo la salida de las demos estáticas. El Worker `cvstudio-demos` concentra las demos con backend y queda separado de `cvstudio-portfolios`, del sitio principal y del Centro de Operaciones. Los datos y objetos de prueba se aíslan por demo y sesión dentro de esa infraestructura común.
 
+Todas las demos, incluidas sus áreas administrativas, deben cumplir el [protocolo estándar de diseño de CVStudio](protocolo-diseno-cvstudio.md) antes de publicarse.
+
 ## Alta del Worker y permisos
 
 | Operación | Dónde configurarla | Alcance mínimo |

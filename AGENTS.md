@@ -1,6 +1,12 @@
-# Demostraciones comerciales de CVStudio Argentina
+# Desarrollo y demostraciones de CVStudio Argentina
 
 Aplicá este protocolo a cada demo nueva. Usá el repositorio y las cuentas centrales de CVStudio. Reservá una cuenta, dominio o infraestructura definitiva para la entrega cuando corresponda. Los proyectos activos, integraciones y datos de clientes quedan fuera del alcance de una demo. Consultá la [guía de operación](docs/demostraciones-comerciales.md).
+
+## Diseño obligatorio para todos los proyectos
+
+- Aplicá el [protocolo estándar de diseño](docs/protocolo-diseno-cvstudio.md) a cada web, demo y panel administrativo nuevo o en revisión. En escritorio y ultrapanorámico, el contenedor principal debe utilizar entre el 94% y el 96% del ancho disponible, con márgenes laterales pequeños, simétricos y uniformes. Alineá encabezado, navegación, reproductores, secciones, tarjetas, pie de página y paneles con esa misma guía.
+- Usá cuadrículas adaptables para distribuir el contenido en las pantallas anchas. Conservá una longitud legible para párrafos y formularios puntuales. Las restricciones de ancho de esos elementos no se aplican al contenedor general.
+- Usá portadas panorámicas de extremo a extremo, con textos y botones HTML que respeten la zona segura de la foto y una composición específica para celular. Mantené botones bien definidos y tarjetas proporcionadas. Verificá escritorio, ultrapanorámico, tablet y celular, sin desplazamiento horizontal de página.
 
 ## Desarrollo y publicación
 

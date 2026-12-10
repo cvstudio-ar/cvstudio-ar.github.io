@@ -297,7 +297,7 @@ function adminView(authenticated) {
     root.innerHTML=`<main class="wrap login"><a href="${base}">← Volver a la radio</a><div class="box"><img src="${assets}logo.svg" width="65" height="65" alt="UR"><p class="eyebrow">Administración · Demo</p><h1>Entrá al panel</h1><p>Usuario <strong>demo</strong> · Contraseña <strong>demo2026</strong></p><form data-login><label>Usuario<input name="user" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Ingresar</button></form><p data-status role="status"></p></div></main>`;
     return;
   }
-  root.innerHTML=`<div class="admin-layout"><aside class="admin-side"><a class="brand" href="${base}"><img src="${assets}logo.svg" alt=""><span>Underground Radio</span></a><nav aria-label="Administración">${nav.map(([id,label])=>`<button type="button" data-tab="${id}" ${tab===id?'aria-current="page"':''}>${esc(label)}</button>`).join('')}</nav></aside><main class="admin-main"><header class="admin-head"><div><p class="eyebrow">Panel de demostración</p><h1>${esc(nav.find(([id])=>id===tab)?.[1])}</h1></div><div class="inline"><a href="${base}" target="_blank" rel="noopener">Previsualizar web ↗</a><button type="button" data-logout>Salir</button></div></header><p class="muted">Datos de prueba de este navegador. Las publicaciones y los mensajes se ven en esta misma demo.</p><p data-status role="status"></p>${contentPanel()}</main></div>`;
+  root.innerHTML=`<div class="admin-layout"><aside class="admin-side"><a class="brand" href="${base}"><img src="${assets}logo.svg" alt=""><span>Underground Radio</span></a><nav aria-label="Administración">${nav.map(([id,label])=>`<button type="button" data-tab="${id}" ${tab===id?'aria-current="page"':''}>${esc(label)}</button>`).join('')}</nav><label class="admin-jump">Sección del panel<select aria-label="Sección del panel" data-admin-jump>${nav.map(([id,label])=>`<option value="${id}" ${tab===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label></aside><main class="admin-main"><header class="admin-head"><div><p class="eyebrow">Panel de demostración</p><h1>${esc(nav.find(([id])=>id===tab)?.[1])}</h1></div><div class="inline"><a href="${base}" target="_blank" rel="noopener">Previsualizar web ↗</a><button type="button" data-logout>Salir</button></div></header><p class="muted">Datos de prueba de este navegador. Las publicaciones y los mensajes se ven en esta misma demo.</p><p data-status role="status"></p>${contentPanel()}</main></div>`;
 }
 
 async function save(content, message='Cambios guardados.') {
@@ -346,8 +346,19 @@ root.addEventListener('submit', async event=>{
   } finally { if (button) button.disabled=false; }
 });
 
+async function openAdminTab(section) {
+  tab=section;
+  if (['chat','inbox','stats'].includes(tab) && localStorage.getItem(`${storage}:record`)) acknowledge(await api('read',{}));
+  adminView(true);
+}
+
 root.addEventListener('change', async event=>{
   const upload=event.target;
+  if ('adminJump' in upload.dataset) {
+    try { await openAdminTab(upload.value); }
+    catch (error) { status(error.message,true); }
+    return;
+  }
   if(!upload.dataset.upload || !upload.files?.[0]) return;
   try {
     const target=upload.form.elements[upload.dataset.upload];
@@ -362,11 +373,7 @@ root.addEventListener('click', async event=>{
   if (!button || button.disabled) return;
   const {dataset}=button;
   try {
-    if (dataset.tab) {
-      tab=dataset.tab;
-      if (['chat','inbox','stats'].includes(tab) && localStorage.getItem(`${storage}:record`)) acknowledge(await api('read',{}));
-      adminView(true);
-    }
+    if (dataset.tab) await openAdminTab(dataset.tab);
     if ('logout' in dataset) { await api('logout',{}); adminView(false); }
     if ('reset' in dataset && confirm('¿Restablecer los datos de prueba de este navegador?')) {
       acknowledge(await api('reset',{})); tab='overview'; adminView(true); status('Datos de prueba restablecidos.');
