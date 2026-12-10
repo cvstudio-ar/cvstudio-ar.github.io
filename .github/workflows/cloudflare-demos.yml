@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: cvstudio-ar/myn-styl-american
-          ref: c1bae4d1871564ef202b10eb255ffe11c587e80e
+          ref: fa99e9f090b4d42d4ca28c42b2f89be7d8bc56e5
           path: .myn-styl-source
           persist-credentials: false
           ssh-key: ${{ secrets.MYN_SOURCE_DEPLOY_KEY }}
