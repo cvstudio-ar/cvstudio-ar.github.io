@@ -1,14 +1,18 @@
 import { readSession, sessionCookie } from './session.mjs';
 import { undergroundRadio } from './underground-radio.mjs';
 import registry from './registry.json';
+import privateAgendas from './private-agendas.generated.json';
 
 // Los slugs registrados se publican debajo de la única ruta /demos/ de la zona.
 const demos = new Map([['agenda-de-estudio', {
   title: 'Agenda de estudio',
   slots: ['Lunes · 10:00', 'Miércoles · 14:30', 'Viernes · 16:00'],
-}]]);
+}], ...Object.entries(privateAgendas)]);
+const escapeHtml = value => value.replace(/[&<>"']/g, char => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
+})[char]);
 
-const style = `*{box-sizing:border-box}body{margin:0;background:#0b1321;color:#eef3fc;font:16px/1.55 system-ui,sans-serif}main{max-width:59rem;margin:auto;padding:clamp(1.25rem,5vw,4rem)}.hero{padding:clamp(1.5rem,6vw,4rem);border:1px solid #344765;border-radius:1.5rem;background:radial-gradient(ellipse at 100% 0,#244891,transparent 70%),#131f31;box-shadow:0 1.5rem 4rem #04091280}.lead{max-width:38rem;color:#cbd9ee}h1{font-size:clamp(2.25rem,7vw,4.3rem);line-height:1.06;margin:.5rem 0 1.25rem}a{color:#a9ccff}.label{color:#bad3ff;font-weight:650}form,article{margin-top:1.25rem}article{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:#182537;border:1px solid #354662;border-radius:.75rem;padding:1rem}article form{margin:0}label,input,button{display:block}input,button,.button{border-radius:.55rem;padding:.7rem 1rem;font:inherit}input{margin:.3rem 0 1rem;background:#0b1321;color:#eef3fc;border:1px solid #6c80a1;width:min(100%,20rem)}button,.button{border:1px solid #719ce7;background:#204b98;color:white;cursor:pointer;text-decoration:none;display:inline-block;font-weight:650}:focus-visible{outline:2px solid #c5ddff;outline-offset:4px}.status{color:#b9cae2}.actions{display:flex;gap:.75rem;flex-wrap:wrap}footer{margin-top:2rem;color:#b9cae2}@media(max-width:36rem){article{align-items:flex-start;flex-direction:column}}`;
+const style = `*{box-sizing:border-box}body{margin:0;background:#0b1321;color:#eef3fc;font:16px/1.55 system-ui,sans-serif}main{max-width:59rem;margin:auto;padding:clamp(1.25rem,5vw,4rem)}main.master-qa{max-width:none;width:95%;padding-inline:0} .hero{padding:clamp(1.5rem,6vw,4rem);border:1px solid #344765;border-radius:1.5rem;background:radial-gradient(ellipse at 100% 0,#244891,transparent 70%),#131f31;box-shadow:0 1.5rem 4rem #04091280}.lead{max-width:38rem;color:#cbd9ee}h1{font-size:clamp(2.25rem,7vw,4.3rem);line-height:1.06;margin:.5rem 0 1.25rem}a{color:#a9ccff}.label{color:#bad3ff;font-weight:650}form,article{margin-top:1.25rem}article{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:#182537;border:1px solid #354662;border-radius:.75rem;padding:1rem}article form{margin:0}label,input,button{display:block}input,button,.button{border-radius:.55rem;padding:.7rem 1rem;font:inherit}input{margin:.3rem 0 1rem;background:#0b1321;color:#eef3fc;border:1px solid #6c80a1;width:min(100%,20rem)}button,.button{border:1px solid #719ce7;background:#204b98;color:white;cursor:pointer;text-decoration:none;display:inline-block;font-weight:650}:focus-visible{outline:2px solid #c5ddff;outline-offset:4px}.status{color:#b9cae2}.actions{display:flex;gap:.75rem;flex-wrap:wrap}footer{margin-top:2rem;color:#b9cae2}@media(max-width:36rem){main.master-qa{width:calc(100% - 2rem)}article{align-items:flex-start;flex-direction:column}}`;
 
 const headers = {
   'Cache-Control': 'private, no-store',
@@ -18,8 +22,8 @@ const headers = {
   'X-Robots-Tag': 'noindex, nofollow',
 };
 
-function page(title, content, status = 200) {
-  return new Response(`<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | CVStudio</title><style>${style}</style><main>${content}<footer>Demostración de CVStudio Argentina · Datos de prueba</footer></main></html>`, { status, headers });
+function page(title, content, status = 200, wide = false) {
+  return new Response(`<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)} | CVStudio</title><style>${style}</style><main${wide?' class="master-qa"':''}>${content}<footer>Demostración de CVStudio Argentina · Datos de prueba</footer></main></html>`, { status, headers });
 }
 
 function redirect(location, cookie) {
@@ -29,7 +33,7 @@ function redirect(location, cookie) {
 }
 
 function publicPage(demo, base) {
-  return page(demo.title, `<section class="hero"><div class="label">Demostración interactiva</div><h1>${demo.title}</h1><p class="lead">Probá cómo se gestionan los horarios de un estudio. Los cambios que hagas quedan en esta sesión de prueba.</p><a class="button" href="${base}admin/">Abrir panel de demostración</a></section>`);
+  return page(demo.title, `<section class="hero"><div class="label">Demostración interactiva</div><h1>${escapeHtml(demo.title)}</h1><p class="lead">Probá cómo se gestionan los horarios de un estudio. Los cambios que hagas quedan en esta sesión de prueba.</p><a class="button" href="${base}admin/">Abrir panel de demostración</a></section>`, 200, base!=='/demos/agenda-de-estudio/');
 }
 
 function loginPage(base, invalid = false) {
@@ -39,7 +43,7 @@ function loginPage(base, invalid = false) {
 function adminPage(demo, base, session) {
   const rows = demo.slots.map((slot, index) => {
     const reserved = session.slots.includes(index);
-    return `<article><div><strong>${slot}</strong><div class="status" data-slot="${index}">${reserved ? 'Reservado' : 'Disponible'}</div></div><form method="post" action="${base}admin/cambiar/"><input type="hidden" name="turno" value="${index}"><button aria-label="${reserved ? 'Liberar' : 'Reservar'} ${slot}">${reserved ? 'Liberar' : 'Reservar'}</button></form></article>`;
+    return `<article><div><strong>${escapeHtml(slot)}</strong><div class="status" data-slot="${index}">${reserved ? 'Reservado' : 'Disponible'}</div></div><form method="post" action="${base}admin/cambiar/"><input type="hidden" name="turno" value="${index}"><button aria-label="${reserved ? 'Liberar' : 'Reservar'} ${escapeHtml(slot)}">${reserved ? 'Liberar' : 'Reservar'}</button></form></article>`;
   }).join('');
   return page('Panel de agenda', `<a href="${base}">Volver a la portada</a><h1>Turnos de prueba</h1><p>Reservá o liberá un horario. Los cambios se aplican solo a esta sesión.</p>${rows}<div class="actions"><form method="post" action="${base}admin/reiniciar/"><button>Reiniciar datos de prueba</button></form><form method="post" action="${base}admin/salir/"><button>Cerrar sesión</button></form></div>`);
 }
@@ -48,7 +52,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const match = /^\/demos\/([a-z0-9-]+)(\/.*)?$/.exec(url.pathname);
-    const registered = match && Object.hasOwn(registry,match[1]) && registry[match[1]];
+    const registered = match && (Object.hasOwn(registry,match[1]) ? registry[match[1]] : {
+      active:Object.hasOwn(privateAgendas,match[1]), worker:'agenda',
+    });
     if (!registered?.active) return page('Ruta no disponible', '<h1>Demostración no disponible</h1>', 404);
     if (registered.worker === 'radio') return undergroundRadio(request, env, url);
     const demo = match && demos.get(match[1]);

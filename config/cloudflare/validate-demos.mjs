@@ -53,7 +53,10 @@ async function verifyExistingWorker() {
   }
   if (process.argv[2] === 'preparar-secretos') {
     if (!process.env.DEMO_SECRETS_FILE || !Array.isArray(settings.result.bindings)) throw new Error('No se pudieron verificar los bindings del Worker.');
-    const secrets = {DEMO_SESSION_KEY:randomBytes(32).toString('base64url')};
+    const secrets = {};
+    if (!settings.result.bindings.some(binding => binding.name === 'DEMO_SESSION_KEY' && binding.type === 'secret_text')) {
+      secrets.DEMO_SESSION_KEY = randomBytes(32).toString('base64url');
+    }
     if (!settings.result.bindings.some(binding => binding.name === 'DEMO_RADIO_STATE_KEY' && binding.type === 'secret_text')) {
       secrets.DEMO_RADIO_STATE_KEY = randomBytes(32).toString('base64url');
     }

@@ -36,6 +36,8 @@ jobs:
       github.actor == 'cvstudio-ar' && github.triggering_actor == 'cvstudio-ar'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      version: ${{ steps.publicar.outputs.version }}
     env:
       DEMO_CONFIG: config/cloudflare/demos/wrangler.json
       WRANGLER_SEND_METRICS: 'false'
@@ -58,6 +60,39 @@ jobs:
       - name: Preparar la integración aislada de MyN Styl
         if: inputs.operacion == 'validar' || inputs.operacion == 'publicar'
         run: node .myn-styl-source/scripts/integrate.mjs .
+
+      - name: Validar el catálogo de agendas privadas
+        id: fuentes
+        if: inputs.operacion == 'validar' || inputs.operacion == 'publicar'
+        run: node config/cloudflare/prepare-private-agendas.mjs list
+
+      - name: Obtener la fuente privada del piloto
+        if: steps.fuentes.outputs.piloto == 'true'
+        uses: actions/checkout@v6
+        with:
+          repository: cvstudio-ar/cvstudio-demo-master-qa
+          ref: ${{ steps.fuentes.outputs.sha_piloto }}
+          path: .master-qa-source
+          persist-credentials: false
+          ssh-key: ${{ secrets.MASTER_QA_SOURCE_DEPLOY_KEY }}
+
+      - name: Emitir un token temporal para las fuentes declaradas
+        id: github-app
+        if: steps.fuentes.outputs.repos != ''
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.CVSTUDIO_DEMO_SOURCES_APP_ID }}
+          private-key: ${{ secrets.CVSTUDIO_DEMO_SOURCES_APP_PRIVATE_KEY }}
+          owner: cvstudio-ar
+          repositories: ${{ steps.fuentes.outputs.repos }}
+          permission-contents: read
+
+      - name: Preparar solo los datos públicos de las agendas
+        if: inputs.operacion == 'validar' || inputs.operacion == 'publicar'
+        env:
+          DEMO_PILOT_DIR: ${{ github.workspace }}/.master-qa-source
+          DEMO_APP_TOKEN: ${{ steps.github-app.outputs.token }}
+        run: node config/cloudflare/prepare-private-agendas.mjs
 
       - name: Validar configuración y destino
         id: preparar
@@ -85,6 +120,7 @@ jobs:
         run: node config/cloudflare/validate-demos.mjs verificar-worker
 
       - name: Publicar la versión del Worker existente
+        id: publicar
         if: steps.preparar.outputs.configurado == 'true' && inputs.operacion == 'publicar' && inputs.confirmar
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -97,7 +133,9 @@ jobs:
           session=$(mktemp "$RUNNER_TEMP/cvstudio-demos-session.XXXXXX")
           trap 'rm -f -- "$output" "$session"' EXIT
           DEMO_SECRETS_FILE="$session" node config/cloudflare/validate-demos.mjs preparar-secretos
-          if ! WRANGLER_OUTPUT_FILE_PATH="$output" "$wrangler" versions upload --config "$DEMO_CONFIG" --keep-vars --strict --secrets-file "$session" > /dev/null 2>&1; then
+          secret_args=()
+          if jq -e 'length > 0' "$session" > /dev/null; then secret_args=(--secrets-file "$session"); fi
+          if ! WRANGLER_OUTPUT_FILE_PATH="$output" "$wrangler" versions upload --config "$DEMO_CONFIG" --keep-vars --strict "${secret_args[@]}" > /dev/null 2>&1; then
             echo 'Wrangler no pudo subir la versión de cvstudio-demos.' >&2
             exit 1
           fi
@@ -111,7 +149,14 @@ jobs:
             exit 1
           fi
           echo "Versión activa de cvstudio-demos: $version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
           printf '### cvstudio-demos\n\nVersión activa: `%s`\nCommit: `%s`\n' "$version" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verificar las demos en las URLs oficiales
+        if: steps.preparar.outputs.configurado == 'true' && inputs.operacion == 'publicar' && inputs.confirmar
+        run: |
+          node config/cloudflare/check-demo-release.mjs
+          echo 'Portadas, paneles y operaciones del piloto verificados.' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Consultar historial del Worker
         if: steps.preparar.outputs.configurado == 'true' && inputs.operacion == 'historial'
@@ -150,3 +195,20 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEMOS_API_TOKEN }}
         run: node config/cloudflare/validate-demos.mjs acceso-de-prueba
+
+  registrar:
+    needs: demos
+    if: needs.demos.outputs.version != '' && inputs.operacion == 'publicar' && inputs.confirmar
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Registrar únicamente después de las pruebas públicas
+        env:
+          DEMO_WORKER_VERSION: ${{ needs.demos.outputs.version }}
+        run: node config/cloudflare/register-demo-release.mjs
