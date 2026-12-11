@@ -35,8 +35,10 @@ Solo se sondean rutas de `https://cvstudio.com.ar/demos/<slug>/` y su panel que 
 
 Guardar por separado `CLOUDFLARE_D1_PROVISION_TOKEN` y `CLOUDFLARE_R2_PROVISION_TOKEN` en **Settings → Secrets and variables → Actions**. Limitar ambos a la cuenta que aloja `cvstudio-demos`. Usar respectivamente **D1 → Edit** y **Workers R2 Storage → Edit**. Después, ejecutar **CVStudio Master · comprobar provisión** para confirmar que ambas API responden. Este ensayo realiza lecturas y no crea recursos ni configura facturación. La creación y la persistencia se comprueban con un proyecto aislado una vez autorizados los productos.
 
+Para una base nueva, ejecutar **CVStudio Master · aprovisionar D1 privada**, ingresar el slug nuevo y confirmar la creación. El trabajo crea `cvstudio-demo-<slug>`, aplica la migración base con Wrangler, compila su binding `DB` sin publicar un Worker y confirma la persistencia en dos llamadas remotas independientes. Si la base ya existe, detiene el alta sin usarla. La prueba real creó `cvstudio-demo-master-infra-qa`. [Ejecución verificada](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48699685234)
+
 ### Vencimiento de los tokens
 
 El registro interno de CVStudio Master conserva únicamente el destino, la fecha confirmada de vencimiento y el estado del token. El cron revisa a las 09:00 de Argentina y publica avisos en **Seguridad y Protección de Marca → Alertas** a 30, 14 y 7 días del vencimiento y cuando vence. Cada aviso se registra una sola vez por token, fecha y umbral. Un token pendiente de emisión queda sin fecha.
 
-Al rotar un token, guardar su reemplazo en GitHub Actions, comprobar el acceso e informar la fecha confirmada a Dirección para actualizar el registro privado. Marcar como revisada la alerta anterior en el Centro de Operaciones. La fecha inicial de D1 es 10/03/2027 y su estado es **requiere rotación**. R2 está **pendiente de emisión**.
+Al rotar un token, guardar su reemplazo en GitHub Actions, comprobar el acceso e informar la fecha confirmada a Dirección para actualizar el registro privado. Resolver la alerta anterior después de probar el reemplazo. El token D1 actual está **activo** y vence el **10/03/2027** a las **23:59 de Argentina**. R2 sigue **pendiente de emisión**.
