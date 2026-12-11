@@ -8,6 +8,8 @@
 4. Verificar el resultado de **Verificar las demos en las URLs oficiales** y del trabajo **registrar**. El piloto comprueba inicio de sesión, cambio persistente en la sesión, aislamiento frente a una sesión nueva y otro slug, reinicio y salida. El registro usa el testigo temporal OIDC de GitHub en un trabajo separado, con el repositorio, la rama y el workflow restringidos. Las fichas existentes gestionadas manualmente, archivadas o retiradas quedan fuera de las escrituras automáticas.
 5. Consultar la ficha en **Desarrollos y despliegues**. El registro confirma la versión, las URLs, el repositorio, los recursos y el historial. El resultado del monitor periódico se verifica por separado. Si hay un fallo después de activar el Worker, inspeccionar el resumen, corregir la causa y repetir la comprobación. Restaurar una versión compartida requiere la confirmación del procedimiento existente.
 
+El piloto [Master App QA](https://cvstudio.com.ar/demos/master-app-qa/) comprobó el 11/12/2026 la creación del repositorio privado, el primer commit de la App, el acceso con un segundo token limitado a lectura y la publicación sin una clave SSH propia. El panel usa datos sintéticos aislados por sesión. [Alta en GitHub Actions](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48791547587) · [Publicación y registro](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48791805198)
+
 ## Alcance y comprobaciones
 
 | Componente | Flujo actual |
