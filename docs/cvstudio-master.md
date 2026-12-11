@@ -49,7 +49,7 @@ El piloto [Master App QA](https://cvstudio.com.ar/demos/master-app-qa/) comprob�
 
 Las publicaciones automáticas se registran como **Demo publicada** en **Desarrollos y despliegues**. Las siguientes publicaciones actualizan la versión y el historial y conservan el estado comercial ya definido por Dirección. El monitor sigue verificando las rutas publicadas con independencia del estado comercial.
 
-Dirección registra una contratación con **Convertir en cliente** en la ficha del desarrollo. La acción vincula una ficha de Clientes existente cuando coincide el sitio. Si todavía no existe, crea una ficha vinculada con el monitor de clientes pausado para evitar una segunda comprobación automática del mismo sitio. La demo conserva el monitor de Master. Las demos que ya tenían un registro técnico, como MyN Styl American, conservan ese registro y su frecuencia. Mientras estén pendientes de contratación, su historial está disponible en **Clientes y monitoreo web → Demos con monitoreo de clientes** y quedan fuera del contador de clientes confirmados.
+Dirección registra una contratación con **Convertir en cliente** en la ficha del desarrollo. La acción reutiliza la ficha de Clientes cuando coincide el sitio. Los sitios que todavía no tienen monitoreo de Master se activan al confirmar la contratación y pasan a **En línea** cuando el monitor registra una respuesta satisfactoria. Las demos publicadas que ya están en la cola de Master conservan ese monitoreo. Las demos con monitoreo heredado, como MyN Styl American, conservan su ficha y frecuencia y cuentan con un cupo separado de los cuatro clientes confirmados. Su historial queda en **Clientes y monitoreo web → Demos con monitoreo de clientes**.
 
 ## Alcance y comprobaciones
 
