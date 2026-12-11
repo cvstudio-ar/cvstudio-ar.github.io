@@ -76,6 +76,14 @@ La cancelación invalida la invitación. La eliminación definitiva borra la ide
 
 Antes de entregar, probar alta, invitación, reenvío, cancelación, inicio de sesión, baja, protección de la cuenta principal, aislamiento y reutilización del mismo correo después del borrado. Usar cuentas de prueba y comprobar la desaparición en Auth y en el registro administrativo. Para correo institucional compartido, comprobar el flujo del cliente y una ruta de control de otro cliente antes de aceptar el cambio.
 
+### Invitaciones por correo y activación del acceso
+
+Para un proyecto multicliente, verificar el dominio remitente y limitar la credencial al envío del sitio autorizado. Guardar la clave en el almacén de secretos de ejecución. Si un cliente necesita un diseño propio, aplicar el asunto y el cuerpo en su flujo. Antes de cambiar un transporte compartido, verificar que los demás clientes conserven sus remitentes, plantillas y rutas de acceso.
+
+Las invitaciones de un solo uso deben abrir primero una pantalla del dominio definitivo que no consuma el token en una visita GET. Verificar el token al enviar la contraseña o al confirmar explícitamente el acceso. Mantener separados los mensajes y rutas de invitación y recuperación. Ante un enlace vencido, indicar cómo pedir otro para ese mismo flujo. Evitar el seguimiento de clics en enlaces de autenticación.
+
+Antes de entregar, comprobar la recepción en un buzón de prueba, revisar el mensaje con imágenes habilitadas y bloqueadas, y abrir el enlace dos veces sin enviar el formulario para simular el escaneo de correo. Completar la activación, ingresar con la nueva contraseña, verificar los permisos del rol comercial y eliminar la cuenta de prueba. Si el proveedor coloca el correo en spam, revisar los resultados de SPF, DKIM y DMARC y documentar la ubicación real del mensaje. Registrar la cuenta principal en la bóveda con el acceso de Dirección.
+
 ## Capacidad del monitor
 
 El cron existente procesa hasta 40 rutas de demos cada cinco minutos. El piloto y los destinos con incidentes se programan cada cinco minutos, sujetos a la capacidad de la cola. Las demos sanas, salvo el piloto, tienen una frecuencia inicial de una hora. El techo es de 11.520 consultas HTTP diarias para el monitor de demos. En un mes de 30 días son hasta 345.600 solicitudes adicionales al Worker. Con dos rutas por demo, el máximo teórico es de 240 demos por hora. Los reintentos, los incidentes y los picos de carga reducen esa capacidad. Revisar la cola y la facturación antes de ampliar el lote o acortar la frecuencia. [Precios y cuotas de Workers](https://developers.cloudflare.com/workers/platform/pricing/)
