@@ -8,5 +8,11 @@
     "repository": "cvstudio-ar/cvstudio-demo-master-app-qa",
     "commit": "f125007259b51b8c94ce65a6c33ee8d5b7d188b6",
     "name": "CVStudio Master App QA"
+  },
+  "master-final-qa": {
+    "repository": "cvstudio-ar/cvstudio-demo-master-final-qa",
+    "commit": "a9f52f025b27318a25bf605df748296a679eef52",
+    "name": "CVStudio Master Final QA",
+    "persistent": true
   }
 }

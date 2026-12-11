@@ -1,5 +1,6 @@
 import { readSession, sessionCookie } from './session.mjs';
 import { undergroundRadio } from './underground-radio.mjs';
+import { resources, matchesAdmin, slots, toggleSlot, panelFile } from './persistent-agenda.mjs';
 import registry from './registry.json';
 import privateAgendas from './private-agendas.generated.json';
 
@@ -33,19 +34,23 @@ function redirect(location, cookie) {
 }
 
 function publicPage(demo, base) {
-  return page(demo.title, `<section class="hero"><div class="label">Demostración interactiva</div><h1>${escapeHtml(demo.title)}</h1><p class="lead">Probá cómo se gestionan los horarios de un estudio. Los cambios que hagas quedan en esta sesión de prueba.</p><a class="button" href="${base}admin/">Abrir panel de demostración</a></section>`, 200, base!=='/demos/agenda-de-estudio/');
+  const guidance=demo.persistent?'Consultá la agenda de prueba. El equipo registra los cambios compartidos desde el panel privado.':'Probá cómo se gestionan los horarios de un estudio. Los cambios que hagas quedan en esta sesión de prueba.';
+  return page(demo.title, `<section class="hero"><div class="label">Demostración interactiva</div><h1>${escapeHtml(demo.title)}</h1><p class="lead">${guidance}</p><a class="button" href="${base}admin/">Abrir panel de demostración</a></section>`, 200, base!=='/demos/agenda-de-estudio/');
 }
 
-function loginPage(base, invalid = false) {
-  return page('Ingresar a la demo', `<a href="${base}">Volver a la portada</a><h1>Panel de agenda</h1><p>Usuario <strong>demo</strong> · Contraseña <strong>demo2026</strong></p>${invalid ? '<p role="alert">Revisá las credenciales de demostración.</p>' : ''}<form method="post" action="${base}admin/login/"><label>Usuario<input name="usuario" autocomplete="username" required maxlength="32"></label><label>Contraseña<input type="password" name="clave" autocomplete="current-password" required maxlength="32"></label><button>Ingresar</button></form>`, invalid ? 401 : 200);
+function loginPage(base, invalid = false, persistent = false) {
+  return page('Ingresar a la demo', `<a href="${base}">Volver a la portada</a><h1>Panel de agenda</h1><p>Usuario <strong>demo</strong> · Contraseña <strong>demo2026</strong>${persistent?' · Acceso de consulta':''}</p>${invalid ? '<p role="alert">Revisá las credenciales.</p>' : ''}<form method="post" action="${base}admin/login/"><label>Usuario<input name="usuario" autocomplete="username" required maxlength="32"></label><label>Contraseña<input type="password" name="clave" autocomplete="current-password" required maxlength="${persistent?64:32}"></label><button>Ingresar</button></form>`, invalid ? 401 : 200);
 }
 
 function adminPage(demo, base, session) {
+  const canWrite=!demo.persistent||session.admin===true;
   const rows = demo.slots.map((slot, index) => {
     const reserved = session.slots.includes(index);
-    return `<article><div><strong>${escapeHtml(slot)}</strong><div class="status" data-slot="${index}">${reserved ? 'Reservado' : 'Disponible'}</div></div><form method="post" action="${base}admin/cambiar/"><input type="hidden" name="turno" value="${index}"><button aria-label="${reserved ? 'Liberar' : 'Reservar'} ${escapeHtml(slot)}">${reserved ? 'Liberar' : 'Reservar'}</button></form></article>`;
+    return `<article><div><strong>${escapeHtml(slot)}</strong><div class="status" data-slot="${index}">${reserved ? 'Reservado' : 'Disponible'}</div></div>${canWrite?`<form method="post" action="${base}admin/cambiar/"><input type="hidden" name="turno" value="${index}"><button aria-label="${reserved ? 'Liberar' : 'Reservar'} ${escapeHtml(slot)}">${reserved ? 'Liberar' : 'Reservar'}</button></form>`:''}</article>`;
   }).join('');
-  return page('Panel de agenda', `<a href="${base}">Volver a la portada</a><h1>Turnos de prueba</h1><p>Reservá o liberá un horario. Los cambios se aplican solo a esta sesión.</p>${rows}<div class="actions"><form method="post" action="${base}admin/reiniciar/"><button>Reiniciar datos de prueba</button></form><form method="post" action="${base}admin/salir/"><button>Cerrar sesión</button></form></div>`);
+  const file=demo.persistent&&canWrite?`<section><h2>Archivo de prueba</h2><form method="post" action="${base}admin/guardar-archivo/"><label>Contenido de texto<input name="archivo" required maxlength="280"></label><button>Guardar o reemplazar</button></form><a href="${base}admin/archivo/">Descargar archivo</a><form method="post" action="${base}admin/borrar-archivo/"><button>Eliminar archivo de prueba</button></form></section>`:'';
+  const guidance=demo.persistent?'La agenda refleja los cambios compartidos registrados por administración.':'Reservá o liberá un horario. Los cambios se aplican solo a esta sesión.';
+  return page('Panel de agenda', `<a href="${base}">Volver a la portada</a><h1>Turnos de prueba</h1><p>${guidance}</p>${rows}${file}<div class="actions">${canWrite?`<form method="post" action="${base}admin/reiniciar/"><button>Reiniciar datos de prueba</button></form>`:''}<form method="post" action="${base}admin/salir/"><button>Cerrar sesión</button></form></div>`);
 }
 
 export default {
@@ -62,16 +67,24 @@ export default {
     const slug = match[1];
     const base = `/demos/${slug}/`;
     const suffix = match[2] ?? '';
+    const storage=demo.persistent?resources(env,slug):null;
+    if(storage&&(!storage.db||!storage.bucket||!storage.token))return page('Pendiente','<h1>Panel temporalmente indisponible</h1>',503);
+    if(storage&&suffix==='/admin/archivo/'&&['GET','PUT','DELETE'].includes(request.method)){
+      if(request.method!=='GET'&&request.headers.get('Origin')!==url.origin)return page('Origen inválido','<h1>Solicitud rechazada</h1>',403);
+      const session=await readSession(request,env.DEMO_SESSION_KEY,slug);
+      return panelFile(request,storage,session?.admin===true);
+    }
     if (request.method === 'GET') {
       if (!suffix) return redirect(base);
       if (suffix === '/') return publicPage(demo, base);
       if (suffix === '/admin') return redirect(`${base}admin/`);
       if (suffix === '/admin/') {
         const session = await readSession(request, env.DEMO_SESSION_KEY, slug);
-        return session ? adminPage(demo, base, session) : loginPage(base);
+        return session ? adminPage(demo,base,storage?{...session,slots:await slots(storage.db)}:session) : loginPage(base,false,demo.persistent);
       }
     }
     const operations = ['/admin/login/', '/admin/cambiar/', '/admin/reiniciar/', '/admin/salir/'];
+    if(storage)operations.push('/admin/guardar-archivo/','/admin/borrar-archivo/');
     if (!operations.includes(suffix) || request.method !== 'POST') return page('Ruta no disponible', '<h1>Ruta no disponible</h1>', 404);
     if (request.headers.get('Origin') !== url.origin) return page('Origen inválido', '<h1>Solicitud rechazada</h1>', 403);
     const target = `${base}admin/`;
@@ -88,7 +101,7 @@ export default {
         const {done, value} = await reader.read();
         if (done) break;
         length += value.byteLength;
-        if (length > 512) { await reader.cancel(); throw new Error(); }
+        if (length > (storage?4096:512)) { await reader.cancel(); throw new Error(); }
         body += decoder.decode(value, {stream: true});
       }
       form = new URLSearchParams(body + decoder.decode());
@@ -96,12 +109,29 @@ export default {
       return page('Solicitud inválida', '<h1>Solicitud inválida</h1>', 400);
     }
     if (suffix === '/admin/login/') {
-      if (form.get('usuario') !== 'demo' || form.get('clave') !== 'demo2026') return loginPage(base, true);
+      const admin=storage&&form.get('usuario')==='admin'&&await matchesAdmin(form.get('clave'),storage.token);
+      if (!admin&&(form.get('usuario') !== 'demo' || form.get('clave') !== 'demo2026')) return loginPage(base,true,demo.persistent);
       const initial = { id: crypto.randomUUID(), expires: Date.now() + 3600000, slots: [] };
+      if(admin)initial.admin=true;
       return redirect(target, await sessionCookie(initial, env.DEMO_SESSION_KEY, slug, base));
     }
     const session = await readSession(request, env.DEMO_SESSION_KEY, slug);
     if (!session) return page('Sesión requerida', `<h1>Sesión requerida</h1><a href="${target}">Ingresar</a>`, 401);
+    if(storage){
+      if(!session.admin)return page('Consulta de demo','<h1>Se requiere autorización administrativa</h1>',403);
+      if(suffix==='/admin/reiniciar/')await storage.db.prepare("DELETE FROM items WHERE id LIKE 'agenda-slot-%'").run();
+      if(suffix==='/admin/cambiar/'){
+        const index=form.get('turno');
+        if(!/^[0-7]$/.test(index??'')||!demo.slots[Number(index)])return page('Turno inválido','<h1>Turno inválido</h1>',400);
+        await toggleSlot(storage.db,Number(index));
+      }
+      if(suffix==='/admin/guardar-archivo/'||suffix==='/admin/borrar-archivo/'){
+        const method=suffix==='/admin/guardar-archivo/'?'PUT':'DELETE';
+        const result=await panelFile(new Request(request.url,{method,body:method==='PUT'?(form.get('archivo')||''):undefined}),storage,true);
+        if(!result.ok)return page('Archivo no disponible','<h1>No se pudo modificar el archivo</h1>',result.status);
+      }
+      return redirect(target);
+    }
     if (suffix === '/admin/reiniciar/') session.slots = [];
     if (suffix === '/admin/cambiar/') {
       const index = form.get('turno');

@@ -11,7 +11,7 @@ const fixedSlug = 'master-qa';
 for (const [slug, source] of Object.entries(sources)) {
   if (!slugPattern.test(slug) || slug.length > 40 || source.repository !== `cvstudio-ar/cvstudio-demo-${slug}` ||
       !shaPattern.test(source.commit) || typeof source.name !== 'string' || !source.name.trim() ||
-      source.name.length > 100) throw new Error(`Origen privado inválido para ${slug}.`);
+      source.name.length > 100 || (source.persistent !== undefined && source.persistent !== true)) throw new Error(`Origen privado inválido para ${slug}.`);
 }
 const appSources = Object.entries(sources).filter(([slug]) => slug !== fixedSlug);
 if (process.argv[2] === 'list') {
@@ -44,7 +44,7 @@ if (process.argv[2] === 'list') {
         demo.slots.length > 8 || !demo.slots.every(label) || Object.keys(demo).some(key=>!['slug','title','slots'].includes(key))) {
       throw new Error(`Descriptor de agenda inválido para ${slug}.`);
     }
-    demos[slug] = {title:demo.title, slots:demo.slots};
+    demos[slug] = {title:demo.title, slots:demo.slots, ...(source.persistent?{persistent:true}:{})};
   }
   await writeFile(resolve(directory, 'private-agendas.generated.json'), JSON.stringify(demos, null, 2)+'\n');
   console.log(`Fuentes de agendas privadas verificadas: ${Object.keys(demos).length}.`);

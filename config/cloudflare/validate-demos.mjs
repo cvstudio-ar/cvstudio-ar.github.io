@@ -2,6 +2,7 @@ import { appendFileSync, readFileSync, realpathSync, statSync, writeFileSync } f
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { bindingSuffix } from './demos/persistent-agenda.mjs';
 
 const workerName = 'cvstudio-demos';
 const configPath = fileURLToPath(new URL('./demos/wrangler.json', import.meta.url));
@@ -59,6 +60,14 @@ async function verifyExistingWorker() {
     }
     if (!settings.result.bindings.some(binding => binding.name === 'DEMO_RADIO_STATE_KEY' && binding.type === 'secret_text')) {
       secrets.DEMO_RADIO_STATE_KEY = randomBytes(32).toString('base64url');
+    }
+    const sources=JSON.parse(readFileSync(new URL('./demos/private-agenda-sources.json',import.meta.url),'utf8'));
+    for(const [slug,source] of Object.entries(sources)){
+      if(!source.persistent)continue;
+      const binding='MASTER_ADMIN_'+bindingSuffix(slug);
+      if(!settings.result.bindings.some(item=>item.name===binding&&item.type==='secret_text')){
+        secrets[binding]=randomBytes(32).toString('base64url');
+      }
     }
     writeFileSync(process.env.DEMO_SECRETS_FILE, JSON.stringify(secrets), {mode:0o600});
     return;

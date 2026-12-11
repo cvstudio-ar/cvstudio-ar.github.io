@@ -15,6 +15,7 @@ if(Object.keys(sources).length){
   const {value:token}=await oidc.json();
   if(typeof token!=='string'||token.length>8192) throw new Error('GitHub devolvió un testigo inválido.');
   for(const [slug,source] of Object.entries(sources)){
+    if(process.argv[2]==='persistentes'&&!source.persistent)continue;
     const reply=await fetch(endpoint,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
       body:JSON.stringify({slug,name:source.name,sourceCommit:source.commit,version}),
       redirect:'error',signal:AbortSignal.timeout(12000)});
