@@ -7,7 +7,10 @@
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   const web=value=>{try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';}catch{return '';}};
   const db=()=>window.cvstudioSupabase;
-  const commercial={demo:'Demo comercial',desarrollo:'En desarrollo',contratado:'Cliente contratado',independiente:'Cliente independiente'};
+  const commercial={potencial:'Potencial cliente',demo_desarrollo:'Demo en desarrollo',demo:'Demo publicada',
+    aprobacion:'Pendiente de aprobación',presupuesto:'Presupuesto enviado',contratado:'Contratado',
+    definitivo:'En desarrollo definitivo',activo:'Cliente activo',no_contratado:'No contratado',archivado:'Archivado'};
+  const confirmed=new Set(['contratado','definitivo','activo']);
   const publication={pendiente:'Pendiente',publicado:'Publicado',retirado:'Retirado'};
   const monitorStatus={pending:'Pendiente',online:'En línea',warning:'Respuesta irregular',down:'Caída confirmada'};
   const endpointName=endpoint=>endpoint==='admin'?'Panel administrativo':'Web pública';
@@ -45,7 +48,11 @@
       const row=selected;
       const central=Boolean(row.demo_actions_run)||(web(row.repository)?.replace(/\/$/,'')===repository && row.hosting.toLowerCase().includes('cvstudio-demos'));
       const isNew=!row.id;
-      detail.innerHTML=`<form data-dev-form><h3>${isNew?'Nuevo desarrollo':esc(row.name)}</h3><div class="dev-fields">${fields.map(([key,label,type])=>`<label${type?' class="dev-full"':''}>${label}${type?`<textarea name="${key}" maxlength="3500">${esc(row[key])}</textarea>`:`<input name="${key}" value="${esc(row[key])}" maxlength="${key==='slug'?70:key==='name'?150:1000}" ${['slug','name'].includes(key)?'required':''} ${key==='slug'?'pattern="[a-z0-9]+(?:-[a-z0-9]+)*"':''}>`}</label>`).join('')}<label>Estado comercial${select('commercial_status',commercial,row.commercial_status)}</label><label>Publicación${select('publish_status',publication,row.publish_status)}</label></div><button class="button primary" type="submit">Guardar ficha</button></form>${isNew?'':`<div class="dev-tools"><p>Creado ${format(row.created_at)} · Actualizado ${format(row.updated_at)}</p><div class="dev-actions">${link('Abrir web',row.public_url)}${link('Abrir panel',row.admin_url)}${button('Copiar enlaces','copy')}${button('Instrucciones para Codex','prompt')}${button('Validar publicación','validate')}${row.demo_actions_run?button('Monitoreo periódico','monitor'):''}${button('Descargar ficha JSON','download')}${button(row.archived_at?'Desarchivar ficha':'Archivar ficha','archive')}</div><h3>Integración de despliegue</h3>${central?`<div class="dev-actions">${link('Publicar o restaurar en GitHub',actions)}${button('Consultar GitHub Actions','runs')}${row.slug==='underground-radio'?link('Preparar archivo de proyecto en GitHub',exports):''}</div><p>Ejecutá las operaciones sensibles en GitHub con tu cuenta autorizada. La restauración cambia la versión del Worker compartido.</p>`:`<p>Publicación central no configurada para este proyecto.</p>${link('Abrir repositorio',row.repository)}`}<div data-dev-output></div></div>`}`;
+      const isClient=confirmed.has(row.commercial_status);
+      const commercialOptions=Object.fromEntries(Object.entries(commercial).filter(([key])=>key!=='archivado'&&confirmed.has(key)===isClient));
+      if(row.commercial_status==='archivado')commercialOptions.archivado=commercial.archivado;
+      const canConvert=window.CVStudioAccess?.owner===true&&!row.archived_at&&row.commercial_status!=='archivado'&&!isClient;
+      detail.innerHTML=`<form data-dev-form><h3>${isNew?'Nuevo desarrollo':esc(row.name)}</h3><div class="dev-fields">${fields.map(([key,label,type])=>`<label${type?' class="dev-full"':''}>${label}${type?`<textarea name="${key}" maxlength="3500">${esc(row[key])}</textarea>`:`<input name="${key}" value="${esc(row[key])}" maxlength="${key==='slug'?70:key==='name'?150:1000}" ${['slug','name'].includes(key)?'required':''} ${key==='slug'?'pattern="[a-z0-9]+(?:-[a-z0-9]+)*"':''}>`}</label>`).join('')}<label>Estado comercial${select('commercial_status',commercialOptions,row.commercial_status)}</label><label>Publicación${select('publish_status',publication,row.publish_status)}</label></div><button class="button primary" type="submit">Guardar ficha</button></form>${isNew?'':`<div class="dev-tools"><p>Creado ${format(row.created_at)} · Actualizado ${format(row.updated_at)}</p><div class="dev-actions">${canConvert?button('Convertir en cliente','convert'):''}${link('Abrir web',row.public_url)}${link('Abrir panel',row.admin_url)}${button('Copiar enlaces','copy')}${button('Instrucciones para Codex','prompt')}${button('Validar publicación','validate')}${row.demo_actions_run?button('Monitoreo periódico','monitor'):''}${button('Descargar ficha JSON','download')}${button(row.archived_at?'Desarchivar ficha':'Archivar ficha','archive')}</div><h3>Integración de despliegue</h3>${central?`<div class="dev-actions">${link('Publicar o restaurar en GitHub',actions)}${button('Consultar GitHub Actions','runs')}${row.slug==='underground-radio'?link('Preparar archivo de proyecto en GitHub',exports):''}</div><p>Ejecutá las operaciones sensibles en GitHub con tu cuenta autorizada. La restauración cambia la versión del Worker compartido.</p>`:`<p>Publicación central no configurada para este proyecto.</p>${link('Abrir repositorio',row.repository)}`}<div data-dev-output></div></div>`}`;
     }
 
     async function showMonitor(row){
@@ -87,7 +94,7 @@
       const control=event.target.closest('button');if(!control)return;
       const {devAction,devId}=control.dataset;
       if(devId){selected=rows.find(row=>row.id===devId);updateList();showDetail();return;}
-      if(devAction==='new'){selected={commercial_status:'desarrollo',publish_status:'pendiente'};updateList();showDetail();return;}
+      if(devAction==='new'){selected={commercial_status:'potencial',publish_status:'pendiente'};updateList();showDetail();return;}
       if(!selected?.id||!devAction||control.disabled)return;
       const row=selected;
       control.disabled=true;
@@ -104,6 +111,11 @@
           const restore=Boolean(row.archived_at);
           unwrap(await db().from(table).update({archived_at:restore?null:new Date().toISOString()}).eq('id',row.id).select('id').single());
           await reload(row.id);show(restore?'Ficha desarchivada.':'Ficha archivada en el inventario.');
+        }
+        if(devAction==='convert'){
+          if(window.CVStudioAccess?.owner!==true||!confirm('¿Confirmás que '+row.name+' contrató el servicio? Se conservarán las referencias y el monitoreo.'))return;
+          unwrap(await db().rpc('cvstudio_development_convert',{target:row.id}));
+          await reload(row.id);show('Contratación confirmada. La ficha ya se contabiliza en Clientes.');
         }
         if(devAction==='monitor')await showMonitor(row);
         if(devAction==='validate'){

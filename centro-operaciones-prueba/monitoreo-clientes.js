@@ -2,7 +2,7 @@
   'use strict';
   const db = () => window.cvstudioSupabase;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-  const stamp = new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Argentina/Buenos_Aires'});
+  const stamp = new Intl.DateTimeFormat('es-AR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZone:'America/Argentina/Buenos_Aires'});
   const time = value => value ? stamp.format(new Date(value)) : '—';
   const date = value => value ? value.split('-').reverse().join('/') : '—';
   const local = value => value ? new Date(new Date(value).valueOf()-10800000).toISOString().slice(0,16) : '';
@@ -63,31 +63,66 @@
   const onMaintenance = row => row.maintenance_from && Date.parse(row.maintenance_from)<=Date.now() && Date.parse(row.maintenance_until)>Date.now();
   const status = row => row.archived_at?'archive':!row.enabled?'paused':onMaintenance(row)?'maintenance':
     row.last_web && Date.parse(row.next_web)<Date.now()-600000?'warning':row.last_web?.state || 'pending';
-  const pill = row => '<span class="cw-status cw-'+status(row)+'"><i></i>'+statuses[status(row)]+'</span>';
+  const legend = () => '<ul class="cw-legend" aria-label="Leyenda del monitoreo">'+[['online','Operativo'],['warning','Advertencia'],['down','Caída confirmada'],['pending','Sin medición'],['maintenance','Mantenimiento (estado actual)']].map(([tone,label])=>'<li class="cw-'+tone+'"><i></i>'+label+'</li>').join('')+'</ul>';
+  const pill = row => {
+    const current=status(row);
+    const label=current==='warning'&&row.last_web?.state!=='warning'?'Comprobación atrasada':statuses[current];
+    return '<span class="cw-status cw-'+current+'"><i></i>'+label+'</span>';
+  };
   const sums = stats => stats.reduce((all,s) => {
     for (const key of Object.keys(all)) all[key]+=Number(s[key]||0);
     return all;
   },{online:0,down:0,warning:0,ms_sum:0,ms_count:0});
   const uptime = s => s.online+s.down ? (100*s.online/(s.online+s.down)).toLocaleString('es-AR',{maximumFractionDigits:2})+' %' : '—';
   const ms = n => Number.isFinite(n) ? Math.round(n)+' ms' : '—';
-  const from = days => new Date(Date.now()-days*86400000).toISOString();
   const errors = {network:'Conexión fallida',timeout:'Tiempo de espera agotado',dns:'Sin resolución pública IPv4',resolver:'Resolvedor no disponible',
     tls:'Validación TLS fallida',address_blocked:'Dirección no permitida',redirect_blocked:'Destino de redirección no autorizado',
     redirect_loop:'Bucle o límite de redirecciones',redirect_no_location:'Redirección sin destino'};
-  const chart = (stats,days) => {
-    const buckets = Array.from({length:days===1?24:days},()=>[]);
-    const span = (days===1?1:24)*3600000;
-    const end = Math.floor(Date.now()/span)*span+span;
-    for (const item of stats) {
-      const index = buckets.length-1-Math.floor((end-1-Date.parse(item.bucket))/span);
-      if (buckets[index]) buckets[index].push(item);
+  const bucketSpan = days => (days===1?1:24)*3600000;
+  const bucketEnd = days => Math.floor(Date.now()/bucketSpan(days))*bucketSpan(days)+bucketSpan(days);
+  const chart = (row,stats,days) => {
+    const count=days===1?24:days, span=bucketSpan(days), first=bucketEnd(days)-count*span;
+    const buckets=Array.from({length:count},()=>[]);
+    for(const item of stats){
+      const index=Math.floor((Date.parse(item.bucket)-first)/span);
+      buckets[index]?.push(item);
     }
-    return '<div class="cw-chart" role="img" aria-label="Disponibilidad por '+(days===1?'hora':'día')+'">'+buckets.map(bucket => {
-      const summary = sums(bucket);
-      const tone = summary.down?'down':summary.warning?'warning':summary.online?'online':'pending';
-      return '<span class="cw-'+tone+'" title="'+esc(bucket.length?uptime(summary)+' disponible':'Sin datos')+'"></span>';
-    }).join('')+'</div>';
+    return '<div data-cw-chart><div class="cw-chart" role="group" aria-label="Historial por '+(days===1?'hora':'día')+'">'+buckets.map((bucket,index)=>{
+      const summary=sums(bucket), start=first+index*span, end=start+span;
+      const tone=summary.down?'down':summary.warning?'warning':summary.online?'online':'pending';
+      const label=time(start)+' · '+statuses[tone]+' · '+summary.online+' en línea, '+summary.warning+' advertencias, '+summary.down+' caídas';
+      return '<button type="button" class="cw-'+tone+'" data-cw-sample="'+row.id+'" data-start="'+start+'" data-end="'+end+
+        '" data-online="'+summary.online+'" data-warning="'+summary.warning+'" data-down="'+summary.down+
+        '" aria-label="'+esc(label)+'" aria-expanded="false" title="'+esc(label)+'"></button>';
+    }).join('')+'</div><div data-cw-sample-detail class="cw-sample-detail" aria-live="polite" hidden></div></div>';
   };
+  function probeReason(probe){
+    if(!probe)return '';
+    const error=errors[probe.error]||probe.error;
+    if(error)return error;
+    if(probe.http!=null && (probe.http<200||probe.http>=400))return 'Respuesta HTTP '+probe.http;
+    return '';
+  }
+  function describeCheck(check){
+    const web=check.result?.web;
+    if(!web)return check.state==='failed'?'Falló la ejecución del monitor':'Sin resultado';
+    const causes=[['Principal',web.apex],['Variante alternativa',web.www]]
+      .map(([label,probe])=>probeReason(probe)?label+': '+probeReason(probe):'').filter(Boolean);
+    if(causes.length)return causes.join(' · ');
+    if(web.state==='warning')return 'El monitor registró una advertencia sin causa adicional en la evidencia.';
+    return web.state==='down'?'Caída confirmada por el monitor':'Respuesta operativa';
+  }
+  function sampleMarkup(check){
+    const web=check.result?.web;
+    const display=(label,probe)=>{
+      if(!probe)return '';
+      const hops=probe.hops?.filter(hop=>hop.http!=null).map(hop=>hop.http)||[];
+      const http=probe.http==null?(hops.length?'HTTP '+hops.join(' → ')+' → sin respuesta final':'Sin HTTP'):'HTTP '+probe.http;
+      return '<span>'+label+' · '+esc(http)+' · '+ms(probe.ms)+'</span>';
+    };
+    return '<li><strong>'+esc(time(check.finished_at||check.requested_at))+' · '+esc(statuses[web?.state]||'Sin resultado')+
+      '</strong>'+display('Principal',web?.apex)+display('Variante alternativa',web?.www)+'<span>'+esc(describeCheck(check))+'</span></li>';
+  }
   const fields = [
     ['name','Nombre comercial','text'],['site_url','URL pública','text'],['admin','Panel administrativo','text'],
     ['contact','Nombre de contacto'],['whatsapp','WhatsApp','tel'],['email','Correo electrónico','email'],['hosting','Proveedor de hosting'],
@@ -185,10 +220,11 @@
     const root=container.querySelector('[data-cw-root]');
     if (!root || !window.CVStudioAccess?.canModule('monitoreo-clientes')) return;
     let targets=[], stats=[], alerts=[], items=[], checks=[], events=[], detailStats=[], current=null, tab='summary';
-    let mask='all', order='asc', view='grid', search='', days=1, message='', busy=false;
+    let mask='all', order='asc', view='grid', search='', days=1, message='', busy=false, showDemos=false;
     const selected = () => targets.find(row=>row.id===current);
     const clientAlerts = id => alerts.filter(a=>!id||a.data.clientTarget===id);
     const pending = a => a.data.status==='Pendiente';
+    const confirmed = () => targets.filter(row=>!row.commercial_demo);
     const statsFor = id => stats.filter(s=>s.target_id===id);
     function rowCard(row) {
       const info=row.client;
@@ -196,31 +232,33 @@
         ? '<img class="cw-logo" alt="" src="'+esc(info.logo)+'">' : '<span class="cw-logo">'+esc(info.name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase())+'</span>';
       return '<article class="cw-card"><div class="cw-heading">'+avatar+'<div><h3>'+esc(info.name)+'</h3><p>'+esc(row.hostname)+'</p></div>'+pill(row)+'</div>'+
         '<dl class="cw-values"><div><dt>Respuesta</dt><dd>'+ms(row.last_web?.apex?.ms)+'</dd></div><div><dt>Disponibilidad 24 h</dt><dd>'+uptime(sums(statsFor(row.id)))+'</dd></div>'+
-        '<div><dt>Última comprobación</dt><dd>'+time(row.last_web?.checkedAt)+'</dd></div></dl>'+chart(statsFor(row.id),1)+
+        '<div><dt>Última comprobación</dt><dd>'+time(row.last_web?.checkedAt)+'</dd></div></dl>'+chart(row,statsFor(row.id),1)+
         '<div class="cw-actions">'+link('Abrir web',row.site_url)+link('Panel',info.admin)+button('Detalles','open',row.id,true)+button('Configuración','edit',row.id)+'</div></article>';
     }
     function list() {
       const grid=root.querySelector('[data-cw-list]');
       if (!grid) return;
       grid.className='cw-'+view;
-      const filtered=targets.filter(row=>(mask==='all'?!row.archived_at:status(row)===mask) &&
+      const filtered=targets.filter(row=>Boolean(row.commercial_demo)===showDemos).filter(row=>(mask==='all'?!row.archived_at:status(row)===mask) &&
         (row.client.name+' '+row.hostname).toLocaleLowerCase('es-AR').includes(search.toLocaleLowerCase('es-AR')))
         .sort((a,b)=>a.client.name.localeCompare(b.client.name,'es-AR')*(order==='desc'?-1:1));
       grid.innerHTML=filtered.length?filtered.map(rowCard).join(''):'<div class="cw-box"><h3>'+(targets.length?'No hay resultados':'Todavía no hay clientes registrados')+'</h3><p>'+(targets.length?'Probá con otro filtro.':'Agregá un cliente con una URL pública autorizada para iniciar el seguimiento.')+'</p></div>';
     }
     function figuresMarkup() {
-      const live=targets.filter(row=>!row.archived_at);
+      const live=targets.filter(row=>!row.archived_at&&Boolean(row.commercial_demo)===showDemos);
       const now=sums(stats.filter(s=>live.some(row=>row.id===s.target_id&&row.enabled)));
       const count=key=>live.filter(row=>status(row)===key).length;
-      const figures=[['Clientes registrados',targets.length],['Webs monitoreadas',live.filter(row=>row.enabled).length],['En línea',count('online')],['Caídas',count('down')],
-        ['Advertencias',count('warning')],['En mantenimiento',count('maintenance')],['Respuesta promedio',ms(now.ms_count?now.ms_sum/now.ms_count:null)],
-        ['Disponibilidad 24 h',uptime(now)],['Alertas pendientes',alerts.filter(pending).length]];
+      const figures=[['Clientes confirmados',confirmed().filter(row=>!row.archived_at).length],['Webs monitoreadas',live.filter(row=>row.enabled).length],['En línea',count('online')],['Caídas',count('down')],
+        ['Advertencias actuales',count('warning')],['En mantenimiento',count('maintenance')],['Respuesta promedio',ms(now.ms_count?now.ms_sum/now.ms_count:null)],
+        ['Disponibilidad 24 h',uptime(now)],['Alertas pendientes',alerts.filter(a=>pending(a)&&live.some(row=>row.id===a.data.clientTarget)).length]];
       return figures.map(([label,value])=>'<dl class="cw-box"><dt>'+label+'</dt><dd>'+value+'</dd></dl>').join('');
     }
     function dashboard() {
       return '<header class="cw-box cw-header"><div><h2>Clientes y monitoreo web</h2><p>Proyectos, infraestructura y disponibilidad de sitios públicos autorizados.</p></div><div class="cw-actions">'+
-        button('Agregar cliente','new','',true)+button('Comprobar todos los sitios ahora','all')+button('Actualizar','refresh')+'</div></header>'+
+        (showDemos?'':button('Agregar cliente','new','',true))+button('Comprobar sitios habilitados','all')+button('Actualizar','refresh')+'</div></header>'+
         '<div class="cw-figures">'+figuresMarkup()+'</div>'+
+        '<nav class="cw-tabs" aria-label="Listados"><button type="button" data-cw="commercial" data-value="clients" aria-pressed="'+!showDemos+'">Clientes confirmados</button><button type="button" data-cw="commercial" data-value="demos" aria-pressed="'+showDemos+'">Demos con monitoreo de clientes</button></nav>'+legend()+
+        '<p class="cw-hint">Disponibilidad = comprobaciones en línea ÷ (en línea + caídas confirmadas). Las advertencias y los períodos sin mediciones se muestran por separado.</p>'+
         '<div class="cw-box cw-controls"><label>Buscar<input type="search" data-cw-search value="'+esc(search)+'" placeholder="Nombre o dominio"></label>'+
         '<label>Estado<select data-cw-filter><option value="all">Todos los activos y pausados</option>'+Object.entries(statuses).map(([key,label])=>'<option value="'+key+'"'+(mask===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
         '<label>Orden<select data-cw-order><option value="asc">Nombre A–Z</option><option value="desc"'+(order==='desc'?' selected':'')+'>Nombre Z–A</option></select></label>'+
@@ -248,7 +286,7 @@
       return true;
     }
     async function readDetail(row) {
-      const start=from(days);
+      const start=new Date(bucketEnd(days)-(days===1?24:days)*bucketSpan(days)).toISOString();
       const [fetched,runs,incidents,rollup]=await Promise.all([
         readPages(()=>db().from('cvstudio_web_project_items').select('*').eq('target_id',row.id).order('created_at',{ascending:false}).order('id')),
         db().from('cvstudio_web_checks').select('requested_at,finished_at,scheduled,state,result').eq('target_id',row.id).eq('site_url',row.site_url)
@@ -282,14 +320,14 @@
         '</div>'+entries([['Disponibilidad',uptime(total)],['Comprobaciones en línea',String(total.online)],['Confirmadas como caída',String(total.down)],
           ['Respuestas irregulares',String(total.warning)],['Respuesta promedio',ms(total.ms_count?total.ms_sum/total.ms_count:null)],
           ['Próxima comprobación',row.enabled?time(row.next_web):'Pausada'],
-          ['TLS',!tls?'Sin verificar':tls.valid?'Válido':'Validación fallida'],['Vencimiento TLS',tls?.expires?time(tls.expires):'—']])+chart(detailStats,days)+
-        '<p class="cw-hint">Verde: respuesta correcta. Rojo: caída. Amarillo: advertencia. Gris: sin datos. El monitoreo web mide disponibilidad pública.</p></section>'+
+          ['TLS',!tls?'Sin verificar':tls.valid?'Válido':'Validación fallida'],['Vencimiento TLS',tls?.expires?time(tls.expires):'—']])+chart(row,detailStats,days)+
+        legend()+'<p class="cw-hint">Los colores del historial resumen cada período. Las advertencias quedan fuera del porcentaje de disponibilidad. El mantenimiento programado se muestra en el estado actual.</p></section>'+
         '<div class="cw-grid"><section class="cw-box"><h3>Última verificación</h3>'+evidence(row.last_web?.apex)+(row.check_www?'<h4>Variante WWW</h4>'+evidence(row.last_web?.www):'')+'</section>'+
         '<section class="cw-box"><h3>Caídas y restablecimientos</h3>'+eventList('outage')+'</section></div>'+
         '<section class="cw-box"><h3>Comprobaciones recientes</h3><p>Se conservan siete días de detalle y 90 de estadísticas. Se muestran hasta 200 comprobaciones recientes.</p>'+
         (checks.length?'<div class="cw-table"><table><thead><tr><th>Fecha (Argentina)</th><th>Resultado</th><th>HTTP</th><th>Respuesta</th><th>Detalle</th></tr></thead><tbody>'+
-        checks.map(c=>'<tr><td>'+time(c.requested_at)+'</td><td>'+esc(statuses[c.result?.web?.state] || (c.state==='failed'?'Ejecución fallida':'En proceso'))+'</td>'+
-          '<td>'+esc(c.result?.web?.apex?.http || '—')+'</td><td>'+ms(c.result?.web?.apex?.ms)+'</td><td>'+(c.result?'<details><summary>Evidencia</summary>'+evidence(c.result.web.apex)+'</details>':'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p>Sin comprobaciones en el período.</p>')+'</section>'+
+        checks.map(c=>'<tr><td>'+time(c.finished_at||c.requested_at)+'</td><td>'+esc(statuses[c.result?.web?.state] || (c.state==='failed'?'Ejecución fallida':'En proceso'))+'</td>'+
+          '<td>'+esc(c.result?.web?.apex?.http || '—')+'</td><td>'+ms(c.result?.web?.apex?.ms)+'</td><td>'+(c.result?'<details><summary>'+esc(describeCheck(c))+'</summary>'+evidence(c.result.web.apex)+(c.result.web.www?'<h4>Variante alternativa</h4>'+evidence(c.result.web.www):'')+'</details>':esc(describeCheck(c)))+'</td></tr>').join('')+'</tbody></table></div>':'<p>Sin comprobaciones en el período.</p>')+'</section>'+
         '<section class="cw-box"><h3>Alertas asociadas</h3>'+alertList(row.id)+'</section>';
     }
     function alertList(id) {
@@ -327,7 +365,7 @@
       if(tab==='maintenance') content=entityPanel('maintenance')+'<section class="cw-box"><h3>Ventanas de monitoreo</h3>'+eventList('maintenance')+
         button('Programar mantenimiento','edit',row.id)+'</section>';
       return '<header class="cw-box cw-header"><div><h2>'+esc(info.name)+'</h2><p>'+esc(row.site_url)+'</p>'+pill(row)+'</div><div class="cw-actions">'+
-        button('Volver a clientes','back')+button('Configuración','edit',row.id)+button('Comprobar ahora','probe',row.id,true)+'</div></header>'+
+        button('Volver al listado','back')+button('Configuración','edit',row.id)+button('Comprobar ahora','probe',row.id,true)+'</div></header>'+
         '<nav class="cw-tabs" aria-label="Ficha del cliente">'+Object.entries(tabs).filter(([key])=>key!=='access'||window.CVStudioAccess.owner===true).map(([key,label])=>'<button type="button" data-cw="tab" data-value="'+key+'" aria-pressed="'+(key===tab)+'">'+label+'</button>').join('')+'</nav>'+
         content;
     }
@@ -351,7 +389,7 @@
         '<p>Ingresá enlaces sin parámetros ni credenciales. Podés conservar hasta cuatro sitios de clientes activos y 40 registros en total.</p>'+
         '<p class="cw-form-status" data-cw-form-status role="status" aria-live="polite"></p>'+
         '<div class="cw-actions"><button class="button primary" type="submit">'+(row?.archived_at?'Restaurar cliente':'Guardar cliente')+'</button>'+
-        (row&&!row.archived_at?button('Archivar','archive',row.id):'')+(row?button('Eliminar cliente','delete',row.id):'')+'</div></form>');
+        (row&&!row.commercial_demo&&!row.archived_at?button('Archivar','archive',row.id):'')+(row&&!row.commercial_demo?button('Eliminar cliente','delete',row.id):'')+'</div></form>');
     }
     function editItem(kind,item) {
       const [label,definitions]=entities[kind];
@@ -591,7 +629,8 @@
         if(!root.isConnected) return;
         const overview=root.querySelector('.cw-figures');
         const canApply=()=>overview?.isConnected&&!busy&&!editor()?.childElementCount&&!document.hidden&&
-          !root.querySelector('[data-cw-list]')?.contains(document.activeElement);
+          !root.querySelector('[data-cw-list]')?.contains(document.activeElement)&&
+          !root.querySelector('[data-cw-sample][aria-expanded="true"]');
         if(canApply()){
           try {
             if(await load(canApply)){
@@ -616,6 +655,7 @@
         if(action==='new'||action==='edit') edit(row);
         else if(action==='close')editor().replaceChildren();
         else if(action==='tab'&&(value!=='access'||window.CVStudioAccess.owner===true)){tab=value;render();}
+        else if(action==='commercial'){showDemos=value==='demos';mask='all';render();}
         else if(action==='back'){current=null;render();}
         else if(action==='open'){await readDetail(row); current=value; tab='summary'; render();}
         else if(action==='refresh')await refresh('Estado actualizado.');
@@ -655,6 +695,75 @@
         }
       } catch(error){say(error.message);}
       finally{busy=false;}
+    });
+    const sampleCache=new Map();
+    let sampleTimer;
+    async function inspectSample(control){
+      if(!control.isConnected)return;
+      const chart=control.closest('[data-cw-chart]');
+      const panel=chart.querySelector('[data-cw-sample-detail]');
+      for(const other of root.querySelectorAll('[data-cw-sample][aria-expanded="true"]')){
+        other.setAttribute('aria-expanded','false');
+        const otherPanel=other.closest('[data-cw-chart]').querySelector('[data-cw-sample-detail]');
+        otherPanel.hidden=true;
+      }
+      control.setAttribute('aria-expanded','true');
+      panel.hidden=false;
+      panel.textContent=control.title+' · Consultando mediciones…';
+      const {cwSample,start,end,online,warning,down}=control.dataset;
+      try{
+        const row=targets.find(target=>target.id===cwSample);
+        const key=cwSample+':'+start+':'+online+':'+warning+':'+down;
+        if(!sampleCache.has(key)){
+          const result=await db().from('cvstudio_web_checks').select('requested_at,finished_at,state,result')
+            .eq('target_id',cwSample).eq('site_url',row.site_url).eq('state','complete')
+            .gte('finished_at',new Date(Number(start)).toISOString()).lt('finished_at',new Date(Number(end)).toISOString())
+            .order('finished_at',{ascending:false}).limit(400);
+          const measurements=unwrap(result);
+          if(sampleCache.size>=30)sampleCache.clear();
+          sampleCache.set(key,measurements);
+        }
+        if(control.getAttribute('aria-expanded')!=='true'||!control.isConnected)return;
+        const observations=sampleCache.get(key);
+        panel.innerHTML='<strong>'+esc(control.title)+'</strong>'+(observations.length?
+          '<ul>'+observations.map(sampleMarkup).join('')+'</ul>':
+          '<p>'+((Number(online)+Number(warning)+Number(down))?'El detalle de esta franja ya no está disponible. Se conserva el resumen.':'Sin mediciones registradas en esta franja.')+'</p>');
+      }catch(error){
+        if(control.getAttribute('aria-expanded')==='true')panel.textContent='No se pudieron cargar las mediciones. Volvé a seleccionar el indicador.';
+      }
+    }
+    root.addEventListener('pointerover',event=>{
+      const control=event.target.closest('[data-cw-sample]');
+      if(control&&event.pointerType==='mouse'){
+        clearTimeout(sampleTimer);
+        sampleTimer=setTimeout(()=>inspectSample(control),250);
+      }
+    });
+    root.addEventListener('pointerout',event=>{
+      if(event.target.closest('[data-cw-sample]'))clearTimeout(sampleTimer);
+    });
+    root.addEventListener('click',event=>{
+      const control=event.target.closest('[data-cw-sample]');
+      if(control){
+        clearTimeout(sampleTimer);
+        const wasPinned=control.dataset.pinned==='true'&&control.getAttribute('aria-expanded')==='true';
+        if(wasPinned){
+          control.setAttribute('aria-expanded','false');
+          delete control.dataset.pinned;
+          control.closest('[data-cw-chart]').querySelector('[data-cw-sample-detail]').hidden=true;
+        }else{
+          control.dataset.pinned='true';
+          inspectSample(control);
+        }
+      }
+    });
+    root.addEventListener('keydown',event=>{
+      if(event.key!=='Escape')return;
+      const control=event.target.closest('[data-cw-sample]');
+      if(!control)return;
+      control.setAttribute('aria-expanded','false');
+      delete control.dataset.pinned;
+      control.closest('[data-cw-chart]').querySelector('[data-cw-sample-detail]').hidden=true;
     });
     root.innerHTML='<p role="status">Cargando clientes y monitoreo…</p>';
     autoRefresh();

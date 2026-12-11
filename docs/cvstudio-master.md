@@ -10,6 +10,12 @@
 
 El piloto [Master App QA](https://cvstudio.com.ar/demos/master-app-qa/) comprobó el 11/12/2026 la creación del repositorio privado, el primer commit de la App, el acceso con un segundo token limitado a lectura y la publicación sin una clave SSH propia. El panel usa datos sintéticos aislados por sesión. [Alta en GitHub Actions](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48791547587) · [Publicación y registro](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48791805198)
 
+## Registro comercial
+
+Las publicaciones automáticas se registran como **Demo publicada** en **Desarrollos y despliegues**. Las siguientes publicaciones actualizan la versión y el historial y conservan el estado comercial ya definido por Dirección. El monitor sigue verificando las rutas publicadas con independencia del estado comercial.
+
+Dirección registra una contratación con **Convertir en cliente** en la ficha del desarrollo. La acción vincula una ficha de Clientes existente cuando coincide el sitio. Si todavía no existe, crea una ficha vinculada con el monitor de clientes pausado para evitar una segunda comprobación automática del mismo sitio. La demo conserva el monitor de Master. Las demos que ya tenían un registro técnico, como MyN Styl American, conservan ese registro y su frecuencia. Mientras estén pendientes de contratación, su historial está disponible en **Clientes y monitoreo web → Demos con monitoreo de clientes** y quedan fuera del contador de clientes confirmados.
+
 ## Alcance y comprobaciones
 
 | Componente | Flujo actual |
