@@ -1,0 +1,38 @@
+name: CVStudio Master · aprovisionar R2 privada
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Slug nuevo de demostración
+        type: string
+        required: true
+      confirmar:
+        description: Confirmo la creación de un bucket privado nuevo
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: cvstudio-master-r2-provisioning
+  cancel-in-progress: false
+
+jobs:
+  aprovisionar:
+    if: >-
+      github.repository == 'cvstudio-ar/cvstudio-ar.github.io' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'cvstudio-ar' && github.triggering_actor == 'cvstudio-ar' &&
+      inputs.confirmar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Crear bucket privado y verificar operaciones de archivos
+        env:
+          DEMO_PROJECT_SLUG: ${{ inputs.slug }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_R2_PROVISION_TOKEN: ${{ secrets.CLOUDFLARE_R2_PROVISION_TOKEN }}
+        run: node config/desarrollos/aprovisionar-r2.mjs

@@ -45,8 +45,18 @@ Guardar por separado `CLOUDFLARE_D1_PROVISION_TOKEN` y `CLOUDFLARE_R2_PROVISION_
 
 Para una base nueva, ejecutar **CVStudio Master · aprovisionar D1 privada**, ingresar el slug nuevo y confirmar la creación. El trabajo crea `cvstudio-demo-<slug>`, aplica la migración base con Wrangler, compila su binding `DB` sin publicar un Worker y confirma la persistencia en dos llamadas remotas independientes. Si la base ya existe, detiene el alta sin usarla. La prueba real creó `cvstudio-demo-master-infra-qa`. [Ejecución verificada](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48699685234)
 
+Para un bucket nuevo, ejecutar **CVStudio Master · aprovisionar R2 privada** con un slug libre. El flujo usa almacenamiento Standard, confirma que no haya acceso por `r2.dev` ni por dominios personalizados y comprueba escritura, lectura, reemplazo y eliminación con un solo objeto sintético. Conserva el bucket vacío para el desarrollo. Si ya existe un bucket con ese nombre, el flujo se detiene antes de escribir.
+
+### Cuotas y facturación
+
+La plantilla de desarrollos nuevos limita cada archivo a 5 MB y el almacenamiento registrado a 50 MB por proyecto. Aplica además 100 intentos de carga y 1.000 intentos de descarga por día UTC, con contadores atómicos en la D1 dedicada. Mantener el bucket privado y acceder únicamente desde el Worker. Los límites de la aplicación controlan ese proyecto; el consumo hecho desde otras integraciones se revisa en la cuenta.
+
+En Cloudflare, revisar **Billing → Billable Usage → Budget alerts** y conservar la alerta de la cuenta que cubre el uso facturable de R2. Cloudflare envía un aviso cuando el gasto acumulado cruza el umbral. El aviso no detiene las operaciones. No aplicar límites de gasto globales a Workers para controlar R2: pueden afectar los demás desarrollos de la cuenta. [Alertas de presupuesto de Cloudflare](https://developers.cloudflare.com/billing/manage/budget-alerts/)
+
+Cuando se confirme una exposición, revocar la credencial anterior y sustituir exclusivamente el secreto correspondiente en GitHub Actions. Para la App, generar primero otro par de claves en la misma aplicación para conservar el App ID y la instalación. Antes de aprovisionar, confirmar la revocación y volver a comprobar el acceso con los secretos de reemplazo. Registrar solo la fecha de vencimiento y el resultado del ensayo.
+
 ### Vencimiento de los tokens
 
 El registro interno de CVStudio Master conserva únicamente el destino, la fecha confirmada de vencimiento y el estado del token. El cron revisa a las 09:00 de Argentina y publica avisos en **Seguridad y Protección de Marca → Alertas** a 30, 14 y 7 días del vencimiento y cuando vence. Cada aviso se registra una sola vez por token, fecha y umbral. Un token pendiente de emisión queda sin fecha.
 
-Al rotar un token, guardar su reemplazo en GitHub Actions, comprobar el acceso e informar la fecha confirmada a Dirección para actualizar el registro privado. Resolver la alerta anterior después de probar el reemplazo. El token D1 actual está **activo** y vence el **10/03/2027** a las **23:59 de Argentina**. R2 sigue **pendiente de emisión**.
+Al rotar un token, guardar su reemplazo en GitHub Actions, comprobar el acceso e informar la fecha confirmada a Dirección para actualizar el registro privado. Resolver la alerta anterior después de probar el reemplazo. El token D1 actual está **activo** y vence el **10/03/2027** a las **23:59 de Argentina**. Actualizar la fecha de R2 después de verificar el token de reemplazo.

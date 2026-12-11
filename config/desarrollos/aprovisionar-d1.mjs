@@ -1,4 +1,4 @@
-import { copyFile, mkdtemp, mkdir, writeFile, appendFile } from 'node:fs/promises';
+import { cp, mkdtemp, writeFile, appendFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -36,8 +36,7 @@ console.log('Cloudflare creó una base D1 dedicada.');
 
 const output=await mkdtemp(join(tmpdir(),'cvstudio-d1-project-'));
 const config=join(output,'wrangler.json');
-await mkdir(join(output,'migrations'));
-await copyFile(new URL('./plantilla/migrations/0001_baseline.sql',import.meta.url),join(output,'migrations','0001_baseline.sql'));
+await cp(new URL('./plantilla/migrations/',import.meta.url),join(output,'migrations'),{recursive:true});
 await writeFile(join(output,'worker.mjs'),"export default {fetch(_request,env){return env.DB.prepare('SELECT 1').first().then(result=>Response.json(result));}};\n");
 await writeFile(config,JSON.stringify({name:'cvstudio-master-d1-check',main:'worker.mjs',compatibility_date:'2026-12-10',
   workers_dev:false,preview_urls:false,d1_databases:[{binding:'DB',database_name:name,database_id:id}]},null,2)+'\n');

@@ -6,6 +6,17 @@ const supported = new Map([['image/png','.png'],['image/jpeg','.jpg'],['image/we
 const json = (value,status=200) => Response.json(value,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex'}});
 const text = (value,max) => typeof value==='string'?value.trim().slice(0,max):'';
 const idFormat = /^[a-f0-9-]{36}$/i;
+const dailyFileOperations = {upload:100,read:1000};
+
+async function allowFileOperation(db,kind){
+  const result=await db.prepare(`INSERT INTO file_operation_budget(kind,utc_day,used)
+    VALUES(?,date('now'),1)
+    ON CONFLICT(kind) DO UPDATE SET utc_day=excluded.utc_day,
+      used=CASE WHEN file_operation_budget.utc_day=excluded.utc_day THEN file_operation_budget.used+1 ELSE 1 END
+    WHERE file_operation_budget.utc_day<>excluded.utc_day OR file_operation_budget.used<?`)
+    .bind(kind,dailyFileOperations[kind]).run();
+  return result.meta.changes===1;
+}
 
 async function authorize(request,env) {
   const supplied = request.headers.get('Authorization')?.replace(/^Bearer /,'');
@@ -31,6 +42,7 @@ async function upload(request,env) {
     bytes.set(value,offset);offset+=value.length;
   }
   if (offset!==length) return json({error:'Archivo incompleto'},400);
+  if (!await allowFileOperation(env.DB,'upload')) return json({error:'Se alcanzó el límite diario de cargas'},429);
   const key=`temp/${crypto.randomUUID()}`;
   const label=`archivo${supported.get(type)}`;
   const quota=await env.DB.prepare('UPDATE usage SET bytes=bytes+? WHERE id=1 AND bytes+?<=?').bind(length,length,budget).run();
@@ -83,6 +95,7 @@ async function run(request,env) {
   const file=/^\/api\/admin\/files\/([a-f0-9-]{36})$/i.exec(pathname);
   if (method==='GET' && file && env.FILES) {
     const record=await env.DB.prepare('SELECT label FROM files WHERE id=? AND expires_at>CURRENT_TIMESTAMP').bind(file[1]).first();
+    if (record && !await allowFileOperation(env.DB,'read')) return json({error:'Se alcanzó el límite diario de descargas'},429);
     const object=record && await env.FILES.get(`temp/${file[1]}`);
     if (object) return new Response(object.body,{headers:{'Content-Type':'application/octet-stream','Content-Disposition':`attachment; filename="${record.label}"`,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   }
