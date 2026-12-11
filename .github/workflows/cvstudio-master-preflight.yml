@@ -1,6 +1,12 @@
 name: CVStudio Master · comprobar provisión
 on:
   workflow_dispatch:
+    inputs:
+      producto:
+        description: Producto que se va a comprobar
+        type: choice
+        options: [todos, d1, r2]
+        default: todos
 
 permissions:
   contents: read
@@ -17,8 +23,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Comprobar acceso de lectura a D1 y R2
+      - name: Comprobar el token y el acceso de lectura al producto
         env:
+          CVSTUDIO_PROVISION_PRODUCT: ${{ inputs.producto }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_D1_PROVISION_TOKEN: ${{ secrets.CLOUDFLARE_D1_PROVISION_TOKEN }}
           CLOUDFLARE_R2_PROVISION_TOKEN: ${{ secrets.CLOUDFLARE_R2_PROVISION_TOKEN }}
