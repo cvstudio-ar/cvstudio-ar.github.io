@@ -43,8 +43,8 @@ jobs:
         uses: actions/create-github-app-token@v2
         with:
           owner: cvstudio-ar
-          app-id: ${{ vars.CVSTUDIO_DEMO_SOURCES_APP_ID }}
-          private-key: ${{ secrets.CVSTUDIO_DEMO_SOURCES_APP_PRIVATE_KEY }}
+          app-id: ${{ vars.CVSTUDIO_DEMO_SOURCE_APP_ID }}
+          private-key: ${{ secrets.CVSTUDIO_DEMO_SOURCE_APP_PRIVATE_KEY }}
       - name: Crear e inicializar la fuente privada
         id: fuente
         env:
@@ -60,8 +60,8 @@ jobs:
           owner: cvstudio-ar
           repositories: ${{ steps.fuente.outputs.repository }}
           permission-contents: read
-          app-id: ${{ vars.CVSTUDIO_DEMO_SOURCES_APP_ID }}
-          private-key: ${{ secrets.CVSTUDIO_DEMO_SOURCES_APP_PRIVATE_KEY }}
+          app-id: ${{ vars.CVSTUDIO_DEMO_SOURCE_APP_ID }}
+          private-key: ${{ secrets.CVSTUDIO_DEMO_SOURCE_APP_PRIVATE_KEY }}
       - name: Confirmar el aislamiento público y la lectura sin SSH
         env:
           DEMO_NEW_SLUG: ${{ inputs.slug }}
