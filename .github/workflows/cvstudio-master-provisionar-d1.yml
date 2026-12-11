@@ -1,0 +1,41 @@
+name: CVStudio Master · aprovisionar D1 privada
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Identificador del proyecto de demostración nuevo
+        type: string
+        required: true
+      confirmar:
+        description: Confirmo la creación de una base D1 dedicada nueva
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: cvstudio-master-d1-provisioning
+  cancel-in-progress: false
+
+jobs:
+  aprovisionar:
+    if: >-
+      github.repository == 'cvstudio-ar/cvstudio-ar.github.io' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'cvstudio-ar' && github.triggering_actor == 'cvstudio-ar' &&
+      inputs.confirmar
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Instalar la versión fijada de Wrangler
+        run: npm install --prefix "$RUNNER_TEMP/cvstudio-d1-cli" --no-audit --no-fund wrangler@4.172.1
+      - name: Crear, migrar y probar una D1 nueva
+        env:
+          DEMO_PROJECT_SLUG: ${{ inputs.slug }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_PROVISION_TOKEN: ${{ secrets.CLOUDFLARE_D1_PROVISION_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: node config/desarrollos/aprovisionar-d1.mjs "$RUNNER_TEMP/cvstudio-d1-cli/node_modules/.bin/wrangler"
