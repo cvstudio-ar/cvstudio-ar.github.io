@@ -3,5 +3,10 @@
     "repository": "cvstudio-ar/cvstudio-demo-master-qa",
     "commit": "4765874028889064e291db08f3e509ec6efcc253",
     "name": "CVStudio Master · Agenda de prueba"
+  },
+  "master-app-qa": {
+    "repository": "cvstudio-ar/cvstudio-demo-master-app-qa",
+    "commit": "f125007259b51b8c94ce65a6c33ee8d5b7d188b6",
+    "name": "CVStudio Master App QA"
   }
 }
