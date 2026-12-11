@@ -68,6 +68,14 @@ Informar nombre, URL pública, panel, credenciales de demostración, funcionalid
 
 Para retirar una agenda privada, quitar su entrada del catálogo, revisar el destino y publicar una nueva versión. Confirmar HTTP 404 en el slug y comprobar los proyectos vecinos. Conservar el repositorio y los respaldos hasta que el retiro de esos recursos se autorice por separado.
 
+## Gestión de usuarios en desarrollos para clientes
+
+Cuando un desarrollo incluye gestión de usuarios, el administrador principal debe poder crear e invitar cuentas, editar nombre y correo, reenviar o cancelar invitaciones pendientes, restablecer contraseñas, desactivar, reactivar, revocar y eliminar cuentas con confirmación explícita. Los administradores comerciales no pueden administrar ni eliminar la cuenta principal. Aplicar esta restricción en el servidor y en el acceso a datos.
+
+La cancelación invalida la invitación. La eliminación definitiva borra la identidad de Auth y su registro administrativo, revoca las sesiones renovables y debe cortar de inmediato los permisos del sitio aunque un token emitido todavía no haya vencido. En infraestructura compartida, comprobar la pertenencia antes de borrar. Conservar las identidades compartidas y los datos del sitio, incluidos los archivos que deban permanecer publicados. Si hay recursos asociados que impiden un borrado seguro, indicar el motivo y mantener el estado consistente.
+
+Antes de entregar, probar alta, invitación, reenvío, cancelación, inicio de sesión, baja, protección de la cuenta principal, aislamiento y reutilización del mismo correo después del borrado. Usar cuentas de prueba y comprobar la desaparición en Auth y en el registro administrativo. Para correo institucional compartido, comprobar el flujo del cliente y una ruta de control de otro cliente antes de aceptar el cambio.
+
 ## Capacidad del monitor
 
 El cron existente procesa hasta 40 rutas de demos cada cinco minutos. El piloto y los destinos con incidentes se programan cada cinco minutos, sujetos a la capacidad de la cola. Las demos sanas, salvo el piloto, tienen una frecuencia inicial de una hora. El techo es de 11.520 consultas HTTP diarias para el monitor de demos. En un mes de 30 días son hasta 345.600 solicitudes adicionales al Worker. Con dos rutas por demo, el máximo teórico es de 240 demos por hora. Los reintentos, los incidentes y los picos de carga reducen esa capacidad. Revisar la cola y la facturación antes de ampliar el lote o acortar la frecuencia. [Precios y cuotas de Workers](https://developers.cloudflare.com/workers/platform/pricing/)
