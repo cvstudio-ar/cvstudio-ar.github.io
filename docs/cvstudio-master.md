@@ -68,6 +68,12 @@ Informar nombre, URL pública, panel, credenciales de demostración, funcionalid
 
 Para retirar una agenda privada, quitar su entrada del catálogo, revisar el destino y publicar una nueva versión. Confirmar HTTP 404 en el slug y comprobar los proyectos vecinos. Conservar el repositorio y los respaldos hasta que el retiro de esos recursos se autorice por separado.
 
+## Monitoreo de clientes con alojamiento previo
+
+Antes de activar el monitoreo de un cliente existente, verificá si su portada y panel están admitidos por la cola periódica de Master. Actualmente, la cola exige un despliegue registrado por el workflow institucional, una portada en `https://cvstudio.com.ar/demos/<slug>/` y un panel en `admin/` bajo esa ruta. La ficha de cliente confirmado por sí sola no incorpora las rutas a la cola.
+
+Si el sitio conserva un dominio o alojamiento externo, registrá en la ficha las URLs verificadas y el estado **Pendiente de alta en el monitor de Master**. La opción **Monitoreo activo** de la ficha del cliente pertenece al sistema anterior y sus cuatro cupos no representan la capacidad de Master. Conservá el alojamiento, las URLs y los monitores existentes. Escalá al responsable de Master el alta de las dos rutas HTTPS verificadas en la cola central mediante un mecanismo autorizado para destinos externos. Registrá el monitoreo como verificado únicamente después de comprobar la primera medición de portada y panel, incluido HTTP, TLS y fecha.
+
 ## Capacidad del monitor
 
 El cron existente procesa hasta 40 rutas de demos cada cinco minutos. El piloto y los destinos con incidentes se programan cada cinco minutos, sujetos a la capacidad de la cola. Las demos sanas, salvo el piloto, tienen una frecuencia inicial de una hora. El techo es de 11.520 consultas HTTP diarias para el monitor de demos. En un mes de 30 días son hasta 345.600 solicitudes adicionales al Worker. Con dos rutas por demo, el máximo teórico es de 240 demos por hora. Los reintentos, los incidentes y los picos de carga reducen esa capacidad. Revisar la cola y la facturación antes de ampliar el lote o acortar la frecuencia. [Precios y cuotas de Workers](https://developers.cloudflare.com/workers/platform/pricing/)
