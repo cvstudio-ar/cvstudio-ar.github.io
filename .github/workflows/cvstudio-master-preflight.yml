@@ -1,0 +1,25 @@
+name: CVStudio Master · comprobar provisión
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    if: >-
+      github.repository == 'cvstudio-ar/cvstudio-ar.github.io' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'cvstudio-ar' && github.triggering_actor == 'cvstudio-ar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Comprobar acceso de lectura a D1 y R2
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_PROVISION_TOKEN: ${{ secrets.CLOUDFLARE_D1_PROVISION_TOKEN }}
+          CLOUDFLARE_R2_PROVISION_TOKEN: ${{ secrets.CLOUDFLARE_R2_PROVISION_TOKEN }}
+        run: node config/desarrollos/validar-aprovisionamiento.mjs

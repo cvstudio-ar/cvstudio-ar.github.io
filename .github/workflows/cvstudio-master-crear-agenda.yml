@@ -1,0 +1,54 @@
+name: CVStudio Master · crear agenda privada
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Identificador de la demo nueva (sin prefijo)
+        type: string
+        required: true
+      titulo:
+        description: Título comercial de la agenda
+        type: string
+        required: true
+      horarios:
+        description: Hasta ocho horarios ficticios separados por |
+        type: string
+        required: true
+      confirmar:
+        description: Confirmo la creación de un repositorio privado nuevo
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: cvstudio-master-source-creation
+  cancel-in-progress: false
+
+jobs:
+  crear:
+    if: >-
+      github.repository == 'cvstudio-ar/cvstudio-ar.github.io' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'cvstudio-ar' && github.triggering_actor == 'cvstudio-ar' &&
+      inputs.confirmar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Obtener token temporal de la App de demos
+        id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          owner: cvstudio-ar
+          app-id: ${{ vars.CVSTUDIO_DEMO_SOURCES_APP_ID }}
+          private-key: ${{ secrets.CVSTUDIO_DEMO_SOURCES_APP_PRIVATE_KEY }}
+      - name: Crear e inicializar la fuente privada
+        env:
+          DEMO_NEW_SLUG: ${{ inputs.slug }}
+          DEMO_NEW_TITLE: ${{ inputs.titulo }}
+          DEMO_NEW_SLOTS: ${{ inputs.horarios }}
+          DEMO_APP_TOKEN: ${{ steps.app.outputs.token }}
+        run: node config/desarrollos/crear-repo-demo.mjs

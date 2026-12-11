@@ -1,0 +1,45 @@
+import { appendFile } from 'node:fs/promises';
+
+const owner='cvstudio-ar';
+const slugFormat=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const label=value=>typeof value==='string'&&value.trim()&&value.length<=100;
+const hash=value=>typeof value==='string'&&/^[a-f0-9]{40}$/.test(value);
+
+export async function createDemoSource({slug,title,slots,token}, request=fetch){
+  if(!slugFormat.test(slug??'')||slug.length>40||!label(title)||!Array.isArray(slots)||
+     slots.length===0||slots.length>8||!slots.every(label)||!token){
+    throw Error('Se requiere slug, título, hasta ocho horarios sintéticos y un token de GitHub App.');
+  }
+  const api=async(path,method,body)=>{
+    const response=await request(`https://api.github.com${path}`,{
+      method,redirect:'error',signal:AbortSignal.timeout(15000),
+      headers:{Authorization:`Bearer ${token}`,Accept:'application/vnd.github+json',
+        'Content-Type':'application/json','X-GitHub-Api-Version':'2026-03-10'},
+      body:JSON.stringify(body),
+    });
+    if(!response.ok)throw Error(`GitHub devolvió HTTP ${response.status} en ${method==='POST'?'el alta privada':'la inicialización'}.`);
+    return response.json();
+  };
+  const name=`cvstudio-demo-${slug}`;
+  const repository=await api('/user/repos','POST',{
+    name,private:true,auto_init:true,description:'Fuente privada de una demo de CVStudio Master.',
+  });
+  if(repository.full_name!==`${owner}/${name}`||repository.private!==true||repository.visibility!=='private'||
+     !['main','master'].includes(repository.default_branch))throw Error('No se confirmó el repositorio privado esperado.');
+  const seed=JSON.stringify({slug,title:title.trim(),slots:slots.map(slot=>slot.trim())},null,2)+'\n';
+  const result=await api(`/repos/${repository.full_name}/contents/demo.json`,'PUT',{
+    message:'Inicializar la agenda demostrativa',branch:repository.default_branch,
+    content:Buffer.from(seed).toString('base64'),
+  });
+  if(!hash(result.commit?.sha))throw Error('GitHub no confirmó el commit de inicialización.');
+  return {repository:repository.full_name,commit:result.commit.sha,name:title.trim()};
+}
+
+if(process.argv[1]?.endsWith('crear-repo-demo.mjs')){
+  const slug=process.env.DEMO_NEW_SLUG;
+  const slots=(process.env.DEMO_NEW_SLOTS||'').split('|').map(value=>value.trim()).filter(Boolean);
+  const source=await createDemoSource({slug,title:process.env.DEMO_NEW_TITLE,slots,token:process.env.DEMO_APP_TOKEN});
+  console.log(`Repositorio privado y commit inicial confirmados para ${slug}.`);
+  if(process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY,
+     `### Fuente para el catálogo central\n\n\`\`\`json\n${JSON.stringify({[slug]:source},null,2)}\n\`\`\`\n`);
+}

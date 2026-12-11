@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "build": "20261210-acceso-equipo",
+  "build": "20261210-monitor-master",
   "date": "2026-12-10",
-  "description": "Acceso directo y recuperación de contraseña del equipo"
+  "description": "Monitoreo periódico en las fichas de CVStudio Master"
 }
