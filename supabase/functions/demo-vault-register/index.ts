@@ -32,17 +32,20 @@ Deno.serve(async req=>{
       if(bytes>512){await reader.cancel();return reply(400,{error:'Datos inválidos.'});}
       raw+=decoder.decode(value,{stream:true});
     }
-    const {slug,password}=JSON.parse(raw+decoder.decode());
+    const {slug,password,operation}=JSON.parse(raw+decoder.decode());
+    const statusOnly=operation==='status';
     if(typeof slug!=='string'||slug.length>40||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||
-       typeof password!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(password))return reply(400,{error:'Datos inválidos.'});
+       (!statusOnly&&(typeof password!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(password))))return reply(400,{error:'Datos inválidos.'});
     const base=Deno.env.get('SUPABASE_URL'), service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if(!base||!service)return reply(503,{error:'Bóveda indisponible.'});
     const send=(path:string,body?:object)=>fetch(base+path,{method:body?'POST':'GET',redirect:'error',
       signal:AbortSignal.timeout(8000),headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json'},
       body:body?JSON.stringify(body):undefined});
-    const found=await send('/rest/v1/cvstudio_developments?select=id&slug=eq.'+slug+'&demo_actions_run=eq.'+claims.run_id);
+    const found=await send('/rest/v1/rpc/cvstudio_master_demo_admin_status',
+      {slug_value:slug,deployment_run:statusOnly?null:Number(claims.run_id)});
     if(!found.ok)return reply(502,{error:'No se pudo confirmar el desarrollo registrado.'});
-    const [project]=await found.json();
+    const project=await found.json();
+    if(statusOnly)return reply(200,{prepared:project?.prepared===true});
     if(!/^[a-f0-9-]{36}$/.test(project?.id??''))return reply(404,{error:'Desarrollo de esta ejecución no encontrado.'});
     const cipher=vaultCrypto(Deno.env.get('CVSTUDIO_CLIENT_VAULT_KEYS'));
     const sealed=await cipher.encrypt(project.id,project.id,password);

@@ -8,6 +8,24 @@ const workerName = 'cvstudio-demos';
 const configPath = fileURLToPath(new URL('./demos/wrangler.json', import.meta.url));
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+async function storedCredential(slug){
+  const issuer=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+  if(issuer.protocol!=='https:')throw new Error('Emisor de GitHub inválido.');
+  issuer.searchParams.set('audience','cvstudio-demo-vault');
+  const oidc=await fetch(issuer,{headers:{Authorization:`Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}`},
+    redirect:'error',signal:AbortSignal.timeout(12000)});
+  if(!oidc.ok)throw new Error(`GitHub no confirmó la identidad para la bóveda (HTTP ${oidc.status}).`);
+  const {value}=await oidc.json();
+  const answer=await fetch('https://eqepkoegzyqklpxkrkhm.supabase.co/functions/v1/demo-vault-register',{
+    method:'POST',headers:{Authorization:`Bearer ${value}`,'Content-Type':'application/json'},
+    body:JSON.stringify({slug,operation:'status'}),redirect:'error',signal:AbortSignal.timeout(12000),
+  });
+  if(!answer.ok)throw new Error(`No se comprobó la bóveda de ${slug} (HTTP ${answer.status}).`);
+  const {prepared}=await answer.json();
+  if(typeof prepared!=='boolean')throw new Error('La bóveda devolvió un estado inválido.');
+  return prepared;
+}
+
 async function verifyExistingWorker() {
   const token = process.env.CLOUDFLARE_API_TOKEN;
   const account = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -65,7 +83,10 @@ async function verifyExistingWorker() {
     for(const [slug,source] of Object.entries(sources)){
       if(!source.persistent)continue;
       const binding='MASTER_ADMIN_'+bindingSuffix(slug);
-      if(!settings.result.bindings.some(item=>item.name===binding&&item.type==='secret_text')){
+      const installed=settings.result.bindings.some(item=>item.name===binding&&item.type==='secret_text');
+      const stored=await storedCredential(slug);
+      if(stored&&!installed)throw new Error(`Falta el binding existente de ${slug}; se conserva su credencial en la bóveda.`);
+      if(!stored){
         secrets[binding]=randomBytes(32).toString('base64url');
       }
     }
