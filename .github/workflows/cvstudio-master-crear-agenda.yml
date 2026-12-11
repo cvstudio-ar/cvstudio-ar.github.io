@@ -46,9 +46,25 @@ jobs:
           app-id: ${{ vars.CVSTUDIO_DEMO_SOURCES_APP_ID }}
           private-key: ${{ secrets.CVSTUDIO_DEMO_SOURCES_APP_PRIVATE_KEY }}
       - name: Crear e inicializar la fuente privada
+        id: fuente
         env:
           DEMO_NEW_SLUG: ${{ inputs.slug }}
           DEMO_NEW_TITLE: ${{ inputs.titulo }}
           DEMO_NEW_SLOTS: ${{ inputs.horarios }}
           DEMO_APP_TOKEN: ${{ steps.app.outputs.token }}
         run: node config/desarrollos/crear-repo-demo.mjs
+      - name: Obtener un token de lectura solo para el nuevo repositorio
+        id: lectura
+        uses: actions/create-github-app-token@v2
+        with:
+          owner: cvstudio-ar
+          repositories: ${{ steps.fuente.outputs.repository }}
+          permission-contents: read
+          app-id: ${{ vars.CVSTUDIO_DEMO_SOURCES_APP_ID }}
+          private-key: ${{ secrets.CVSTUDIO_DEMO_SOURCES_APP_PRIVATE_KEY }}
+      - name: Confirmar el aislamiento público y la lectura sin SSH
+        env:
+          DEMO_NEW_SLUG: ${{ inputs.slug }}
+          DEMO_SOURCE_COMMIT: ${{ steps.fuente.outputs.commit }}
+          DEMO_APP_TOKEN: ${{ steps.lectura.outputs.token }}
+        run: node config/desarrollos/crear-repo-demo.mjs verificar
