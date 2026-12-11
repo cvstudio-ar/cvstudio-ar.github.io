@@ -1,4 +1,5 @@
 name: CVStudio Master · crear agenda privada
+run-name: Fuente privada · ${{ inputs.slug }}
 on:
   workflow_dispatch:
     inputs:

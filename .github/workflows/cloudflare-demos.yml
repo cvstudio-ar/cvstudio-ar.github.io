@@ -1,4 +1,5 @@
 name: Cloudflare Demos
+run-name: Cloudflare Demos · ${{ inputs.operacion }}
 
 on:
   workflow_dispatch:
@@ -7,7 +8,7 @@ on:
         description: Operación para cvstudio-demos
         type: choice
         default: validar
-        options: [validar, publicar, historial, restaurar]
+        options: [validar, publicar, historial, restaurar, verificar-boveda]
       confirmar:
         description: Confirmo el cambio de versión del Worker compartido cvstudio-demos
         type: boolean
@@ -49,6 +50,10 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+
+      - name: Verificar accesos cifrados sin revelarlos
+        if: inputs.operacion == 'verificar-boveda'
+        run: node config/cloudflare/check-master-persistent.mjs verify
 
       - name: Obtener la fuente privada de MyN Styl
         if: inputs.operacion == 'validar' || inputs.operacion == 'publicar'
@@ -113,7 +118,7 @@ jobs:
         run: node config/cloudflare/validate-demos.mjs
 
       - name: Instalar Wrangler
-        if: steps.preparar.outputs.configurado == 'true' && inputs.operacion != 'historial'
+        if: steps.preparar.outputs.configurado == 'true' && !contains(fromJSON('["historial","verificar-boveda"]'), inputs.operacion)
         run: npm install --prefix "$RUNNER_TEMP/cvstudio-demos-cli" --no-audit --no-fund wrangler@4.172.1
 
       - name: Compilar sin publicar
@@ -123,7 +128,7 @@ jobs:
           --config "$DEMO_CONFIG" --dry-run
 
       - name: Verificar acceso al Worker existente
-        if: steps.preparar.outputs.configurado == 'true'
+        if: steps.preparar.outputs.configurado == 'true' && inputs.operacion != 'verificar-boveda'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEMOS_API_TOKEN }}
@@ -163,6 +168,7 @@ jobs:
           DEMO_SECRETS_FILE="$session" node config/cloudflare/check-master-persistent.mjs test
           DEMO_WORKER_VERSION="$version" node config/cloudflare/register-demo-release.mjs persistentes
           DEMO_SECRETS_FILE="$session" node config/cloudflare/check-master-persistent.mjs vault
+          node config/cloudflare/check-master-persistent.mjs verify
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
           printf '### cvstudio-demos\n\nVersión activa: `%s`\nCommit: `%s`\n' "$version" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
 

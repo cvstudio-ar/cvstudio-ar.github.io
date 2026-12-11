@@ -3,15 +3,15 @@ import { bindingSuffix } from './demos/persistent-agenda.mjs';
 
 const origin='https://cvstudio.com.ar';
 const sources=JSON.parse(await readFile(new URL('./demos/private-agenda-sources.json',import.meta.url),'utf8'));
-const secrets=JSON.parse(await readFile(process.env.DEMO_SECRETS_FILE,'utf8'));
-const fresh=Object.entries(sources).filter(([slug,source])=>source.persistent&&secrets['MASTER_ADMIN_'+bindingSuffix(slug)]);
-if(!fresh.length)process.exit(0);
 const action=process.argv[2];
-if(!['test','vault'].includes(action))throw new Error('Se requiere una operación de verificación o guardado.');
+if(!['test','vault','verify'].includes(action))throw new Error('Se requiere una operación de verificación o guardado.');
+const secrets=action==='verify'?{}:JSON.parse(await readFile(process.env.DEMO_SECRETS_FILE,'utf8'));
+const fresh=Object.entries(sources).filter(([slug,source])=>source.persistent&&(action==='verify'||secrets['MASTER_ADMIN_'+bindingSuffix(slug)]));
+if(!fresh.length)process.exit(0);
 
 for(const [slug] of fresh){
   const password=secrets['MASTER_ADMIN_'+bindingSuffix(slug)];
-  if(action==='vault'){
+  if(action==='vault'||action==='verify'){
     const issuer=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
     if(issuer.protocol!=='https:')throw new Error('Emisor de GitHub inválido.');
     issuer.searchParams.set('audience','cvstudio-demo-vault');
@@ -21,10 +21,12 @@ for(const [slug] of fresh){
     const {value}=await oidc.json();
     const result=await fetch('https://eqepkoegzyqklpxkrkhm.supabase.co/functions/v1/demo-vault-register',{
       method:'POST',headers:{Authorization:`Bearer ${value}`,'Content-Type':'application/json'},
-      body:JSON.stringify({slug,password}),redirect:'error',signal:AbortSignal.timeout(15000),
+      body:JSON.stringify(action==='verify'?{slug,operation:'verify'}:{slug,password}),redirect:'error',signal:AbortSignal.timeout(35000),
     });
-    if(!result.ok||(await result.json()).stored!==true)throw new Error(`Bóveda sin confirmación para ${slug} (HTTP ${result.status}).`);
-    console.log(`Acceso guardado y cifrado verificado para ${slug}.`);
+    const receipt=await result.json().catch(()=>null);
+    if(!result.ok||receipt?.[action==='verify'?'verified':'stored']!==true)throw new Error(`Bóveda sin confirmación para ${slug} (HTTP ${result.status}).`);
+    if(receipt.skipped)continue;
+    console.log(action==='verify'?`Credencial cifrada recuperada y validada en el panel para ${slug}.`:`Acceso guardado y cifrado verificado para ${slug}.`);
     continue;
   }
 

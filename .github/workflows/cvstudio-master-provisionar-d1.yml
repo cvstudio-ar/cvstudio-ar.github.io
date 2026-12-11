@@ -1,4 +1,5 @@
 name: CVStudio Master · aprovisionar D1 privada
+run-name: D1 privada · ${{ inputs.slug }}
 on:
   workflow_dispatch:
     inputs:

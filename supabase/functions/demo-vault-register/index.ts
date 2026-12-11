@@ -34,13 +34,36 @@ Deno.serve(async req=>{
     }
     const {slug,password,operation}=JSON.parse(raw+decoder.decode());
     const statusOnly=operation==='status';
+    const verifyOnly=operation==='verify';
     if(typeof slug!=='string'||slug.length>40||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||
-       (!statusOnly&&(typeof password!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(password))))return reply(400,{error:'Datos inválidos.'});
+       (!statusOnly&&!verifyOnly&&(typeof password!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(password))))return reply(400,{error:'Datos inválidos.'});
     const base=Deno.env.get('SUPABASE_URL'), service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if(!base||!service)return reply(503,{error:'Bóveda indisponible.'});
     const send=(path:string,body?:object)=>fetch(base+path,{method:body?'POST':'GET',redirect:'error',
       signal:AbortSignal.timeout(8000),headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json'},
       body:body?JSON.stringify(body):undefined});
+    if(verifyOnly){
+      const read=await send('/rest/v1/rpc/cvstudio_master_verify_sealed_admin',{slug_value:slug});
+      if(!read.ok)return reply(502,{error:'No se pudo comprobar el acceso cifrado.'});
+      const stored=await read.json();
+      if(stored?.skip===true)return reply(200,{verified:true,skipped:true});
+      if(!stored?.id||!stored.sealed)return reply(404,{error:'No se encontró el acceso cifrado de la demo.'});
+      const decrypted=await vaultCrypto(Deno.env.get('CVSTUDIO_CLIENT_VAULT_KEYS')).decrypt(stored.id,stored.id,stored.sealed);
+      const origin='https://cvstudio.com.ar';
+      const admin=origin+'/demos/'+slug+'/admin/';
+      const login=await fetch(admin+'login/',{method:'POST',headers:{Origin:origin},
+        body:new URLSearchParams({usuario:'admin',clave:decrypted}),redirect:'manual',signal:AbortSignal.timeout(8000)});
+      const cookie=login.headers.get('Set-Cookie')?.split(';',1)[0];
+      if(login.status!==303||!cookie?.startsWith('__Secure-cvstudio_demo='))return reply(502,{error:'El panel no validó el acceso guardado.'});
+      try{
+        const panel=await fetch(admin,{headers:{Cookie:cookie},redirect:'error',signal:AbortSignal.timeout(8000)});
+        if(!panel.ok||!(await panel.text()).includes('Archivo de prueba'))return reply(502,{error:'No se confirmó el permiso de administración.'});
+        return reply(200,{verified:true});
+      }finally{
+        await fetch(admin+'salir/',{method:'POST',headers:{Origin:origin,Cookie:cookie},
+          redirect:'manual',signal:AbortSignal.timeout(8000)}).catch(()=>null);
+      }
+    }
     const found=await send('/rest/v1/rpc/cvstudio_master_demo_admin_status',
       {slug_value:slug,deployment_run:statusOnly?null:Number(claims.run_id)});
     if(!found.ok)return reply(502,{error:'No se pudo confirmar el desarrollo registrado.'});
