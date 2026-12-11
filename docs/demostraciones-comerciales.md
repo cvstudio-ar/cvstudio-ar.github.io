@@ -27,7 +27,7 @@ Las credenciales se cargan directamente en GitHub o Cloudflare. Para el alta con
 
 ## Fuentes en repositorios privados independientes
 
-Para una agenda nueva, el [flujo de CVStudio Master](cvstudio-master.md) usa un manifiesto de fuentes y automatiza el registro de publicaciones comprobadas. El procedimiento SSH de abajo describe la compatibilidad con integraciones privadas existentes como MyN Styl.
+Para una agenda nueva con persistencia compartida, iniciar en el repositorio central y usar el [comando único de CVStudio Master](cvstudio-master.md#alta-y-publicaci%C3%B3n-de-agendas-privadas). El comando prepara la fuente privada, D1 y R2, publica y registra la demo verificada. La ficha se mantiene como demo hasta la confirmación de Dirección. El procedimiento SSH de abajo describe la compatibilidad con integraciones privadas existentes como MyN Styl.
 
 El token automático de GitHub Actions está limitado al repositorio que ejecuta el workflow. El token exclusivo de Cloudflare publica el Worker y tampoco concede acceso a código en GitHub. Cuando una demo usa un repositorio privado, completá una vez el alta de su acceso de lectura en GitHub.
 

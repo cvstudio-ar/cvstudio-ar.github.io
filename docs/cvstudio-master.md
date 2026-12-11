@@ -4,18 +4,43 @@
 
 Para un proyecto nuevo con persistencia compartida, ejecutar `node --use-system-ca config/desarrollos/publicar-master.mjs <slug-nuevo> "<título>" "<horario>"` desde el repositorio central. El comando utiliza la sesión de Git Credential Manager ya configurada. Lanza los tres trabajos de creación de fuente privada, D1 y R2, comprueba sus resultados y escribe la referencia en el catálogo antes de invocar la publicación. Conserva los recursos creados al detectar un fallo para poder retomar el paso pendiente.
 
+Este ejemplo muestra la sintaxis para una agenda privada con dos horarios.
+
+```powershell
+node --use-system-ca config/desarrollos/publicar-master.mjs estudio-ejemplo "Agenda del estudio" "Lunes 10:00" "Viernes 14:00"
+```
+
+Usar un slug disponible de hasta 40 caracteres, en minúsculas ASCII, con números y guiones simples entre segmentos. Pasar de uno a ocho horarios como argumentos separados. Reservar el ejemplo para ilustrar la sintaxis y usar el slug del encargo real. La portada queda en `https://cvstudio.com.ar/demos/<slug>/` y el panel en `https://cvstudio.com.ar/demos/<slug>/admin/`. El comando corresponde al perfil de agenda persistente. Para otros perfiles, usar el flujo de publicación correspondiente del repositorio central.
+
 La agenda persistente separa el acceso público de consulta del usuario privado `admin`. GitHub Actions genera su clave, activa los bindings dedicados y verifica en producción una reserva visible desde otra sesión y las operaciones de archivos. El registro de la credencial usa un testigo OIDC limitado a la cuenta, repositorio, rama y workflow institucionales. La clave cifrada puede revelarse o copiarse desde **Clientes y monitoreo web → Demos con monitoreo de clientes → Detalles → Accesos y credenciales**, tras la validación de identidad de Dirección.
 
 El piloto real [Master Final QA](https://cvstudio.com.ar/demos/master-final-qa/) pasó las comprobaciones de [fuente privada](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48796341706), [D1](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48796056987), [R2](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48796231511), [publicación y registro](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48798093707) y [recuperación segura](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48798872627). Los trabajos se ejecutaron por separado durante la integración. El comando único consolida los mismos trabajos para el siguiente slug nuevo.
 
 El panel persistente usa un archivo de texto privado de hasta 4 KiB por demo. Sus límites diarios son 100 escrituras o eliminaciones y 1.000 descargas por proyecto. El perfil general de archivos de la plantilla conserva sus propias cuotas.
 
+## Criterios de aceptación de la próxima demo comercial
+
+Antes del alta, reunir en una sola intervención la rotación de las credenciales expuestas descrita más abajo. Una vez guardados los reemplazos y revocados los anteriores, Codex verifica su funcionamiento. La próxima agenda comercial compatible será la primera prueba del comando único desde un slug nuevo. Usar el encargo real y los datos sintéticos de la demo.
+
+| Etapa | Evidencia requerida |
+| --- | --- |
+| GitHub | Repositorio privado, commit inicial y lectura mediante token temporal de la App. |
+| Infraestructura | D1 dedicada con migraciones y persistencia entre sesiones. Bucket R2 privado con escritura, lectura, reemplazo y eliminación de un archivo sintético. |
+| Publicación | Portada y panel en el dominio oficial. Verificar el panel privado, el acceso de consulta y las rutas en escritorio y móvil. |
+| Registro comercial | Ficha con estado **Demo publicada**, repositorio, URLs y recursos en **Desarrollos y despliegues**. Comparar el contador de clientes confirmados antes y después. |
+| Bóveda | Credencial administrativa generada, guardada cifrada y recuperada en una nueva verificación contra el panel. Informar solo la ubicación del registro en la bóveda. |
+| Monitoreo | Primera lectura de portada y panel consolidada con HTTP 200 y TLS válido. Registrar las dos rutas y la hora de comprobación. |
+
+Guardar los enlaces a las ejecuciones, el commit fuente y la versión del Worker. Si algún paso falla, identificar la causa y retomar ese paso con los recursos ya creados. Informar el resultado de cada etapa por separado. La ficha conserva su condición de demo hasta que Dirección confirme la contratación.
+
+## Demos con almacenamiento de sesión
+
 Para el perfil de prueba limitado a una sesión, seguir el procedimiento manual del catálogo:
 
 1. Reservar un slug libre. Con la App habilitada, ejecutar **CVStudio Master · crear agenda privada**. El trabajo crea un repositorio `cvstudio-ar/cvstudio-demo-<slug>` privado y lo inicializa con `demo.json`. El descriptor solo admite `slug`, `title` y `slots` (hasta ocho textos). Su contenido se muestra en la demo pública. GitHub otorga a la App acceso a los repositorios que ella misma crea.
 2. Agregar una entrada a `config/cloudflare/demos/private-agenda-sources.json` con **repository**, **commit** (SHA completo) y **name** (el mismo título del descriptor). El alta devuelve estos tres valores en el resumen. Configurar una vez la variable `CVSTUDIO_DEMO_SOURCE_APP_ID` y el secreto `CVSTUDIO_DEMO_SOURCE_APP_PRIVATE_KEY` en el repositorio central. Para el alta, la App privada requiere **Repository creation → Write** y **Contents → Read and write**. Instalarla con **Only select repositories** limitado a demos autorizadas. Para publicar, el trabajo emite un token de **Contents → Read** para los repositorios del catálogo. Las integraciones anteriores, incluido el piloto original, siguen con sus claves de lectura hasta una migración autorizada. [Permisos de GitHub Apps](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app)
 3. Revisar el commit central en `main` y ejecutar **Cloudflare Demos → publicar** con la confirmación de cambio de versión. La misma ejecución verifica el acceso a Cloudflare, prepara las fuentes, compila sin publicar, activa la versión y comprueba el dominio oficial. La lectura de MyN Styl conserva su flujo y clave previos. La primera publicación crea secretos de sesión si faltan. Las siguientes conservan los existentes.
-4. Verificar el resultado de **Verificar las demos en las URLs oficiales** y del trabajo **registrar**. El piloto comprueba inicio de sesión, cambio persistente en la sesión, aislamiento frente a una sesión nueva y otro slug, reinicio y salida. El registro usa el testigo temporal OIDC de GitHub en un trabajo separado, con el repositorio, la rama y el workflow restringidos. Las fichas existentes gestionadas manualmente, archivadas o retiradas quedan fuera de las escrituras automáticas.
+4. Verificar las comprobaciones públicas del trabajo **demos** y el resultado del trabajo **registrar**. El piloto comprueba inicio de sesión, cambio persistente en la sesión, aislamiento frente a una sesión nueva y otro slug, reinicio y salida. El registro usa el testigo temporal OIDC de GitHub en un trabajo separado, con el repositorio, la rama y el workflow restringidos. Las fichas existentes gestionadas manualmente, archivadas o retiradas quedan fuera de las escrituras automáticas.
 5. Consultar la ficha en **Desarrollos y despliegues**. El registro confirma la versión, las URLs, el repositorio, los recursos y el historial. El resultado del monitor periódico se verifica por separado. Si hay un fallo después de activar el Worker, inspeccionar el resumen, corregir la causa y repetir la comprobación. Restaurar una versión compartida requiere la confirmación del procedimiento existente.
 
 El piloto [Master App QA](https://cvstudio.com.ar/demos/master-app-qa/) comprobó el 11/12/2026 la creación del repositorio privado, el primer commit de la App, el acceso con un segundo token limitado a lectura y la publicación sin una clave SSH propia. El panel usa datos sintéticos aislados por sesión. [Alta en GitHub Actions](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48791547587) · [Publicación y registro](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48791805198)
@@ -32,8 +57,8 @@ Dirección registra una contratación con **Convertir en cliente** en la ficha d
 | --- | --- |
 | Worker y rutas | Worker central ya creado y ruta común permanente. El token de publicación solo requiere acceso a ese Worker. El paso de compilación y las pruebas públicas informan por separado activación y resultado. |
 | Repositorios | El flujo de alta usa un token temporal de GitHub App y se limita al prefijo `cvstudio-demo-`. La App queda autorizada en las demos que crea. Cualquier repositorio preexistente adicional exige selección explícita. El piloto y MyN mantienen sus claves exclusivas hasta una migración autorizada. |
-| D1 y almacenamiento | El perfil de agenda guarda el estado sintético en una cookie cifrada y ligada al slug. Las demos con cambios compartidos requieren una base D1 dedicada o almacenamiento privado indicado en la entrega. Aprovisionar con las credenciales de producto separadas descritas en la [guía de ciclo de desarrollo](ciclo-desarrollos-cvstudio.md). |
-| Credenciales | `demo / demo2026` es público y se usa dentro del perfil sintético. Para contraseñas privadas se usa la bóveda de Dirección y su validación de identidad. La integración de escritura desde CI requiere un canal específico que pueda crear una credencial cifrada sin permiso para listarla o revelarla y un adaptador del proveedor que pueda aprovisionar el acceso con seguridad. |
+| D1 y almacenamiento | La agenda persistente usa D1 y R2 privados y dedicados al proyecto. La agenda de sesión guarda el estado sintético en una cookie cifrada y ligada al slug. |
+| Credenciales | `demo / demo2026` habilita la consulta pública de la agenda persistente. Actions genera la credencial privada y la entrega a la bóveda por OIDC. La verificación contra el panel devuelve únicamente el resultado y la recuperación por una persona requiere revalidación de Dirección. |
 | Monitoreo | El programador existente ejecuta cada cinco minutos una cola para portadas y paneles de las demos publicadas mediante el registro automático. La ficha muestra código HTTP, verificación TLS, tiempo desde el encolado, fecha de comprobación, próxima revisión e incidencias. La cola de demos es independiente de los cuatro cupos de clientes. |
 | Diseño | Para demos comerciales, aplicar el [protocolo de diseño](protocolo-diseno-cvstudio.md), comprobar escritorio y móvil y usar recursos y contactos de demostración. La agenda del piloto es una prueba funcional sintética. |
 
@@ -64,6 +89,12 @@ La plantilla de desarrollos nuevos limita cada archivo a 5 MB y el almacenamient
 En Cloudflare, revisar **Billing → Billable Usage → Budget alerts**. La cuenta de CVStudio tiene alertas de gasto facturable acumulado a USD 2 y USD 5, verificadas en el panel el 11/12/2026. Cloudflare envía un aviso cuando el gasto acumulado cruza el umbral. El aviso no detiene las operaciones. Evitar límites de gasto globales de Workers para controlar R2, porque podrían afectar los demás desarrollos de la cuenta. [Alertas de presupuesto de Cloudflare](https://developers.cloudflare.com/billing/manage/budget-alerts/)
 
 Cuando se confirme una exposición, revocar la credencial anterior y sustituir exclusivamente el secreto correspondiente en GitHub Actions. Para la App, generar primero otro par de claves en la misma aplicación para conservar el App ID y la instalación. Antes de aprovisionar, confirmar la revocación y volver a comprobar el acceso con los secretos de reemplazo. Registrar solo la fecha de vencimiento y el resultado del ensayo.
+
+### Rotación pendiente de R2 y GitHub App
+
+1. En Cloudflare, revocar el token R2 expuesto y crear su reemplazo con **Workers R2 Storage → Edit**, limitado a la cuenta de CVStudio. Actualizar `CLOUDFLARE_R2_PROVISION_TOKEN` en Actions. [Tokens de Cloudflare](https://dash.cloudflare.com/profile/api-tokens)
+2. En **CVStudio Master Automation → Credentials → Key pairs**, generar una clave nueva en la App existente. Actualizar `CVSTUDIO_DEMO_SOURCE_APP_PRIVATE_KEY` en Actions y eliminar la clave expuesta. Conservar el App ID, la instalación, los permisos y el token D1. [GitHub Apps](https://github.com/settings/apps) · [Secretos de Actions](https://github.com/cvstudio-ar/cvstudio-ar.github.io/settings/secrets/actions)
+3. Dirección confirma en un solo mensaje que los reemplazos están guardados y las credenciales anteriores revocadas, e informa únicamente la fecha de vencimiento del token R2. Codex verifica el acceso de ambos reemplazos y actualiza el aviso en el Centro. Realizar la rotación en el navegador habitual, sin copiar los valores al chat ni compartir capturas.
 
 ### Vencimiento de los tokens
 
