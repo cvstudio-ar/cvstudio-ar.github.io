@@ -60,10 +60,10 @@
     });
   }
 
-  function loadScript(src, build, external = false) {
+  function loadScript(src, build) {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = external ? src : withBuild(src, build);
+      script.src = withBuild(src, build);
       script.async = false;
       script.onload = resolve;
       script.onerror = () => reject(new Error(`No se pudo cargar ${src}`));
@@ -82,7 +82,7 @@
       const manifest = await getManifest();
       exposeRelease(manifest);
       await Promise.all(LOCAL_STYLES.map(path => loadStyle(path, manifest.build)));
-      await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0', manifest.build, true);
+      await loadScript('/centro-operaciones-prueba/vendor/supabase-2.102.0/supabase.js', manifest.build);
       for (const src of LOCAL_SCRIPTS) await loadScript(src, manifest.build);
     } catch (error) {
       showFatal(error);

@@ -78,6 +78,7 @@ function closeModal(){const host=document.getElementById('appModal');if(host&&ho
 async function ownCollaborator(){
   if(!session?.user)return null;
   const {data,error}=await withinTime(db().from(TABLE).select('id,payload').eq('workspace_id',WORKSPACE));
+  if(isExpired(error))throw error;
   if(error)throw new Error('No se pudo verificar el perfil y los permisos. Reintentá en unos instantes.');
   const rows=data||[];
   return rows.find(row=>row.payload?.authUserId===session.user.id) ||
@@ -157,24 +158,39 @@ async function forcePasswordChange(){
     updatePresence('online').catch(()=>{});
   };
 }
+function resetAccess(){
+  session=null;
+  clearTimeout(warningTimer);clearTimeout(logoutTimer);clearInterval(presenceTimer);
+  const access=window.CVStudioAccess;
+  if(access)Object.assign(access,{ready:false,owner:false,level:'Aprendiz',collaborator:null});
+  document.getElementById('appModal').hidden=true;
+}
+async function expiredSession(client){
+  resetAccess();
+  try{
+    const {error}=await withinTime(client.auth.signOut({scope:'local'}));
+    if(error&&!isExpired(error))console.warn('[CVStudio] No se pudo limpiar la sesión de este navegador.');
+  }catch{
+    console.warn('[CVStudio] No se pudo limpiar la sesión de este navegador.');
+  }
+  accessStatus('La sesión venció o se cerró. Volvé a ingresar.',{stopped:true,login:true});
+}
 async function bootstrapSession(){
   const client=db();
   if(!client)throw new Error('No se pudo cargar la conexión segura del Centro.');
   if(!window.CVStudioAccess)throw new Error('El Centro no terminó de cargar. Reintentá.');
   accessStatus('Recuperando la sesión guardada…');
   const stored=await withinTime(client.auth.getSession());
-  if(stored.error&&!isExpired(stored.error))throw new Error('No se pudo recuperar la sesión del servicio de acceso.');
-  if(!stored.data?.session?.user||stored.error){
+  if(isExpired(stored.error))return expiredSession(client);
+  if(stored.error)throw new Error('No se pudo recuperar la sesión del servicio de acceso.');
+  if(!stored.data?.session?.user){
     const status=new URLSearchParams(location.search).get('status');
     accessStatus(Object.hasOwn(loginMessages,status)?loginMessages[status]:'',{stopped:true,login:true});
     return;
   }
   accessStatus('Verificando la sesión con el servicio de acceso…');
   const verified=await withinTime(client.auth.getUser());
-  if(isExpired(verified.error)){
-    accessStatus('La sesión venció o se cerró. Volvé a ingresar.',{stopped:true,login:true});
-    return;
-  }
+  if(isExpired(verified.error))return expiredSession(client);
   if(verified.error||!verified.data?.user)throw new Error('El servicio de acceso no pudo confirmar la sesión.');
   if(verified.data.user.id!==stored.data.session.user.id)throw new Error('La cuenta activa cambió durante el acceso. Volvé a cargar el Centro.');
   session={...stored.data.session,user:verified.data.user};
@@ -182,7 +198,9 @@ async function bootstrapSession(){
   const [authority,row]=await Promise.all([
     withinTime(client.rpc('cvstudio_ops_is_director')),
     ownCollaborator()
+      .catch(error=>{if(isExpired(error))return {sessionError:error};throw error;})
   ]);
+  if(isExpired(authority.error)||row?.sessionError)return expiredSession(client);
   if(authority.error||typeof authority.data!=='boolean')throw new Error('No se pudo verificar la autorización de Dirección. Reintentá en unos instantes.');
   const collab=row?.payload;
   const blocked=collab&&(['suspendido','archivado','inactivo'].includes(String(collab.status||'').toLowerCase())||['suspendido','archivado','inactivo'].includes(String(collab.authStatus||'').toLowerCase()));
@@ -212,18 +230,17 @@ async function bootstrapSession(){
   if(!passwordComplete&&(authFlag===true||profileFlag===true))await forcePasswordChange();
   document.querySelector('[data-ops-access]').hidden=true;
   document.body.classList.remove('auth-pending');
-  client.auth.onAuthStateChange(event=>{
+  client.auth.onAuthStateChange((event,currentSession)=>{
+    if(event==='TOKEN_REFRESHED'&&session&&currentSession?.user?.id===session.user.id)session=currentSession;
     if(event==='SIGNED_OUT'&&!signingOut){
-      session=null;
-      clearTimeout(warningTimer);clearTimeout(logoutTimer);clearInterval(presenceTimer);
-      document.getElementById('appModal').hidden=true;
+      resetAccess();
       accessStatus('La sesión se cerró. Volvé a ingresar.',{stopped:true,login:true});
     }
   });
 }
 function isExpired(error){
   return Boolean(error&&(error.name==='AuthSessionMissingError'||error.status===401||
-    ['session_not_found','session_expired','refresh_token_not_found','refresh_token_already_used','bad_jwt'].includes(error.code)));
+    ['session_not_found','session_expired','refresh_token_not_found','refresh_token_already_used','bad_jwt','invalid_jwt','PGRST301','PGRST303'].includes(error.code)));
 }
 const ready=window.CVStudioAccess||document.readyState==='complete'
   ? Promise.resolve()
