@@ -1,5 +1,11 @@
 # Flujo de CVStudio Master
 
+## Infraestructura institucional
+
+Todo proyecto nuevo de CVStudio Argentina parte de CVStudio Master. Reutilizar la cuenta institucional de GitHub, Git Credential Manager, la App de fuentes privadas, GitHub Actions, la cuenta Cloudflare y el Centro de Operaciones. Aprovisionar recursos dedicados por slug y entorno con los permisos centrales existentes. Los secretos de plataforma se rotan por integración. Cada proyecto conserva sus accesos de aplicación en la bóveda con el alcance que corresponda.
+
+Separar evaluación y producción. Una alta comercial usa un slug libre y datos sintéticos hasta su aprobación. Las pruebas de infraestructura compartida validan accesos, compilan sin desplegar y leen las rutas existentes. Para probar creación y escritura, usar el alta autorizada de un proyecto nuevo y recursos dedicados al slug.
+
 ## Alta y publicación de agendas privadas
 
 Para un proyecto nuevo con persistencia compartida, ejecutar `node --use-system-ca config/desarrollos/publicar-master.mjs <slug-nuevo> "<título>" "<horario>"` desde el repositorio central. El comando utiliza la sesión de Git Credential Manager ya configurada. Lanza los tres trabajos de creación de fuente privada, D1 y R2, comprueba sus resultados y escribe la referencia en el catálogo antes de invocar la publicación. Conserva los recursos creados al detectar un fallo para poder retomar el paso pendiente.
@@ -18,9 +24,9 @@ El piloto real [Master Final QA](https://cvstudio.com.ar/demos/master-final-qa/)
 
 El panel persistente usa un archivo de texto privado de hasta 4 KiB por demo. Sus límites diarios son 100 escrituras o eliminaciones y 1.000 descargas por proyecto. El perfil general de archivos de la plantilla conserva sus propias cuotas.
 
-## Criterios de aceptación de la próxima demo comercial
+## Criterios de aceptación de nuevas demos
 
-Reunir la sustitución de las credenciales expuestas en una sola coordinación. Después de guardar los reemplazos, Codex verifica el acceso antes del retiro de las credenciales anteriores. La próxima agenda comercial compatible será la primera prueba del comando único desde un slug nuevo. Usar el encargo real y datos sintéticos de la demo.
+Aplicar estas comprobaciones según el perfil de cada demo comercial autorizada. Usar datos sintéticos. La siguiente agenda comercial compatible es la prueba real del comando único para ese perfil.
 
 | Etapa | Evidencia requerida |
 | --- | --- |
@@ -47,7 +53,9 @@ El piloto [Master App QA](https://cvstudio.com.ar/demos/master-app-qa/) comprob�
 
 ## Registro comercial
 
-Para una demo de servicios, crear la fuente privada con el perfil `servicios`, confirmar que su repositorio está aislado y fijar el commit que contiene la aplicación revisada. Agregarla al catálogo de fuentes con `profile: "servicios"` y `persistent: true`. **Cloudflare Demos** prepara el código y los assets aprobados, usa bindings D1 y R2 dedicados y aplica las migraciones al publicar. La validación previa compila el mismo paquete sin migrar ni activar una versión. El registro y la bóveda reutilizan el flujo central.
+Para una demo de servicios, crear la fuente privada con el perfil `servicios`, confirmar que su repositorio está aislado y fijar el commit que contiene la aplicación revisada. Agregarla a `config/cloudflare/demos/private-agenda-sources.json` con `profile: "servicios"` y `persistent: true`. **Cloudflare Demos** prepara el código y los assets aprobados, usa bindings D1 y R2 dedicados y aplica las migraciones al publicar. La validación previa compila el mismo paquete sin migrar ni activar una versión. El registro y la bóveda reutilizan el flujo central.
+
+El 13/12/2026 se completó el alta integral del perfil de servicios para **Aguirre Food Systems**. Se verificaron la [fuente privada](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/49145275384), [D1](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/49144811424), [R2](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/49144814673) y la [publicación, registro y bóveda](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/49145503271). El monitor consolidó HTTP 200 con TLS válido para la portada y el panel.
 
 Las publicaciones automáticas se registran como **Demo publicada** en **Desarrollos y despliegues**. Las siguientes publicaciones actualizan la versión y el historial y conservan el estado comercial ya definido por Dirección. El monitor sigue verificando las rutas publicadas con independencia del estado comercial.
 
@@ -114,10 +122,10 @@ Cuando se confirme una exposición, identificar primero las dependencias y prepa
 2. En **CVStudio Master Automation → Credentials → Key pairs**, generar una clave nueva en la App existente y actualizar `CVSTUDIO_DEMO_SOURCE_APP_PRIVATE_KEY` en Actions. Conservar el App ID, la instalación, los permisos y D1. [GitHub Apps](https://github.com/settings/apps) · [Secretos de Actions](https://github.com/cvstudio-ar/cvstudio-ar.github.io/settings/secrets/actions)
 3. Confirmar mediante metadatos que se actualizaron ambos secretos. Ejecutar el preflight de provisión y la validación de Cloudflare Demos. Cuando las comprobaciones pasen, identificar y revocar únicamente los valores previos. Registrar el nuevo vencimiento de R2 y confirmar el retiro de los valores anteriores.
 
-El 13/12/2026 se verificaron los reemplazos en [preflight de provisión](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/49144667634) y [validación de Cloudflare Demos](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/49144669381). Queda pendiente confirmar la revocación de los valores previos.
+Rotación cerrada el 13/12/2026 con retiro confirmado por Dirección. La comprobación posterior abarcó [D1 y R2](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/49147457403), [GitHub App y Cloudflare Demos](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/49147459527) y [recuperación de accesos en bóveda](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/49147461727).
 
 ### Vencimiento de los tokens
 
 El registro interno de CVStudio Master conserva únicamente el destino, la fecha confirmada de vencimiento y el estado del token. El cron revisa a las 09:00 de Argentina y publica avisos en **Seguridad y Protección de Marca → Alertas** a 30, 14 y 7 días del vencimiento y cuando vence. Cada aviso se registra una sola vez por token, fecha y umbral. Un token pendiente de emisión queda sin fecha.
 
-Al rotar un token, guardar su reemplazo en GitHub Actions, comprobar el acceso y actualizar el registro privado con la fecha confirmada. Resolver la alerta anterior al confirmar el retiro del valor previo. El token D1 está **activo** y vence el **10/03/2027** a las **23:59:59 de Argentina**. El nuevo token R2 está **activo** y vence el **13/12/2027** a las **23:59:59 de Argentina**.
+Al rotar un token, guardar su reemplazo en GitHub Actions, comprobar el acceso y actualizar el registro privado con la fecha confirmada. Resolver la alerta anterior al confirmar el retiro del valor previo. El token D1 está **activo** y vence el **10/03/2027** a las **23:59:59 de Argentina**. El token R2 está **activo** y vence el **13/12/2027** a las **23:59:59 de Argentina**. Sus avisos preventivos están programados para el **13/11**, **29/11** y **06/12 de 2027**, a las **09:00 de Argentina**.
