@@ -4,6 +4,20 @@
   const categories=['Panel administrativo','Cloudflare','GitHub','Supabase','NIC Argentina','Correo electrónico','Hosting','Otros servicios'];
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   const time=new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Argentina/Buenos_Aires'});
+  let authorization=null,actor=null,watchingAuth=false;
+  function watchAuth(){
+    if(watchingAuth)return;
+    watchingAuth=true;
+    window.cvstudioSupabase.auth.onAuthStateChange((event,session)=>{
+      const next=session?.user?.id??null;
+      if(event==='SIGNED_OUT'||(actor&&actor!==next))authorization=null;
+      actor=next;
+    });
+  }
+  function currentAuthorization(){
+    if(authorization&&performance.now()>=authorization.until)authorization=null;
+    return authorization;
+  }
   const action=(label,command,id='')=>'<button type="button" class="button secondary small" data-vault-command="'+command+
     '" data-id="'+esc(id)+'">'+esc(label)+'</button>';
   const platform=value=>{
@@ -18,12 +32,13 @@
     if(error){
       const response=error.context;
       const detail=typeof response?.json==='function'?await response.json().catch(()=>null):null;
-      throw new Error(detail?.error||'La bóveda no está disponible en este momento.');
+      throw Object.assign(new Error(detail?.error||'La bóveda no está disponible en este momento. Volvé a intentar.'),{code:detail?.code});
     }
     return data;
   }
 
   function bind(root,target,archived){
+    watchAuth();
     const events=new AbortController();
     const options={signal:events.signal};
     let items=[],pending=false,available=false,temporary=null,expiry;
@@ -68,7 +83,7 @@
           '<label>Observaciones internas<textarea name="notes" maxlength="2000">'+esc(values.notes)+'</textarea></label></div>'+
           '<button class="button primary" type="submit">'+(item?'Guardar cambios':'Guardar acceso')+'</button>';
       } else {
-        form.innerHTML='<p>Ingresá la contraseña de tu cuenta de Dirección para continuar.</p>'+
+        form.innerHTML='<p>Ingresá la contraseña con la que iniciás sesión como Dirección en este Centro. La validación habilita cinco minutos de consulta en esta sesión.</p>'+
           '<div class="cw-fields"><label>Contraseña de Dirección<input name="verification" type="password" autocomplete="current-password" required maxlength="512"></label></div>'+
           '<button class="button primary" type="submit">Validar identidad</button>';
       }
@@ -110,7 +125,25 @@
         destination.replaceChildren(content);
         destination.insertAdjacentHTML('beforeend',action('Ocultar contraseña','hide',item.id));
       }
-      expiry=setTimeout(clearSecret,25000);
+      expiry=setTimeout(clearSecret,Math.min(25000,Math.max(0,(authorization?.until??performance.now())-performance.now())));
+    }
+    async function consult(item,mode,validated=false){
+      const access=currentAuthorization();
+      if(!access){show(item,mode);return;}
+      try{
+        const response=await api(mode,{item:item.id,proof:access.proof});
+        if(events.signal.aborted||!root.isConnected||document.hidden||currentAuthorization()!==access)return;
+        clearForm();
+        renderSecret(item,response.password,mode);
+        say((validated?'Identidad validada por cinco minutos. ':'')+
+          (mode==='copy'?'Elegí «Copiar ahora» para guardarla en el portapapeles.':'Podés ver la contraseña durante un máximo de 25 segundos.'));
+      }catch(error){
+        if(error.code!=='verification_required')throw error;
+        if(authorization===access)authorization=null;
+        if(events.signal.aborted||!root.isConnected||document.hidden)return;
+        say('La validación de identidad venció. Volvé a validarla.');
+        show(item,mode);
+      }
     }
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){clearSecret();editor().querySelectorAll('input[type=password]').forEach(input=>{input.value='';});}
@@ -142,11 +175,12 @@
           const input=form.elements.namedItem('verification');
           const verification=input.value;
           input.value='';
-          const response=await api(mode,{item:item.id,verification});
-          if(!root.isConnected||document.hidden)return;
-          clearForm();
-          renderSecret(item,response.password,mode);
-          say(mode==='copy'?'Identidad validada. Confirmá la copia.':'Contraseña visible durante 25 segundos.');
+          const result=await api('verify',{verification});
+          if(events.signal.aborted||!root.isConnected||document.hidden)return;
+          if(typeof result?.proof!=='string'||!Number.isFinite(result.expiresIn)||result.expiresIn<=0)
+            throw new Error('No se recibió la validación de identidad. Volvé a intentar.');
+          authorization={proof:result.proof,until:performance.now()+result.expiresIn*1000};
+          await consult(item,mode,true);
         }
       }catch(error){if(root.isConnected)say(error.message);}
       finally{pending=false;submit.disabled=false;}
@@ -167,14 +201,20 @@
         }
         if(!available)return;
         if(command==='copy-now'&&temporary&&temporary.id===item?.id){
-          await navigator.clipboard.writeText(temporary.password);
+          if(!currentAuthorization()){clearSecret();say('La validación de identidad venció. Volvé a validarla.');show(item,'copy');return;}
+          try{await navigator.clipboard.writeText(temporary.password);}
+          catch{say('El navegador bloqueó el portapapeles. Permití el acceso y volvé a intentar, o elegí «Mostrar contraseña».');return;}
           clearSecret();say('Contraseña copiada.');
           return;
         }
         clearSecret();say('');
         if(command==='new')show(null,'save');
         else if(command==='edit'&&item)show(item,'save');
-        else if((command==='copy'||command==='reveal')&&item)show(item,command);
+        else if((command==='copy'||command==='reveal')&&item){
+          pending=true;
+          try{await consult(item,command);}
+          finally{pending=false;}
+        }
         else if(command==='delete'&&item&&confirm('¿Eliminar este acceso y su contraseña de la bóveda?')){
           pending=true;
           try{

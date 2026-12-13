@@ -13,9 +13,12 @@ type Input=Record<string,unknown>;
 
 class RequestError extends Error {
   readonly status:number;
-  constructor(status:number,message:string){super(message);this.status=status;}
+  readonly code?:string;
+  constructor(status:number,message:string,code?:string){super(message);this.status=status;this.code=code;}
 }
-const denied=()=>new RequestError(403,'La bóveda está reservada a la cuenta de Dirección autorizada.');
+const denied=()=>new RequestError(403,'La bóveda está reservada a la cuenta de Dirección autorizada.','direction_required');
+const expiredSession=()=>new RequestError(401,'Tu sesión del Centro venció. Iniciá sesión nuevamente.','session_expired');
+const verificationRequired=()=>new RequestError(401,'Validá tu identidad para consultar o copiar contraseñas.','verification_required');
 const invalid=()=>new RequestError(400,'Revisá los datos del acceso.');
 const configMissing=()=>new RequestError(503,'La clave privada de la bóveda todavía no está configurada.');
 async function call(path:string,apiKey:string,token:string|null,body?:Input){
@@ -27,6 +30,8 @@ async function call(path:string,apiKey:string,token:string|null,body?:Input){
 }
 async function context(bearer:string):Promise<Context>{
   const response=await call('/rest/v1/rpc/cvstudio_client_credential_context',anon,bearer,{});
+  if(response.status===401)throw expiredSession();
+  if(response.status>=500)throw new RequestError(502,'No se pudo verificar tu sesión del Centro en este momento.');
   if(!response.ok)throw denied();
   const ctx=await response.json();
   if(!ctx||!uuid(ctx.actor)||!uuid(ctx.session)||typeof ctx.email!=='string'||!ctx.email)throw denied();
@@ -75,15 +80,22 @@ function metadata(body:unknown){
 
 function sessionId(token:string){
   const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
-  return JSON.parse(atob(part)).session_id;
+  try{return JSON.parse(atob(part)).session_id;}catch{return null;}
 }
 
 async function confirmIdentity(ctx:Context,target:unknown,verification:unknown,bearer:string){
   if(typeof verification!=='string'||!verification||verification.length>512)throw invalid();
   if(await operation(ctx,target,null,'rate')!==true)throw new RequestError(429,'Esperá cinco minutos antes de volver a validar tu identidad.');
   const response=await call('/auth/v1/token?grant_type=password',anon,null,{email:ctx.email,password:verification});
-  if(response.status===429)throw new RequestError(429,'Esperá unos minutos antes de volver a validar tu identidad.');
-  if(!response.ok)throw new RequestError(401,'La contraseña de Dirección no pudo validarse.');
+  if(response.status===429)throw new RequestError(429,'Esperá unos minutos antes de volver a validar tu identidad.','try_later');
+  if(!response.ok){
+    const error=await response.json().catch(()=>null);
+    if(error?.error_code==='invalid_credentials')
+      throw new RequestError(401,'La contraseña no coincide con la cuenta de Dirección de esta sesión. Revisala y volvé a intentar.','incorrect_password');
+    if(error?.error_code==='email_not_confirmed')
+      throw new RequestError(403,'Confirmá el correo de la cuenta de Dirección antes de validar tu identidad.','email_not_confirmed');
+    throw new RequestError(502,'El servicio de autenticación no pudo validar tu identidad. Volvé a intentar.');
+  }
   const signed=await response.json();
   const token=signed.access_token;
   if(typeof token!=='string'||!sessionToken(token)||!uuid(sessionId(token))||sessionId(token)===ctx.session)
@@ -94,6 +106,29 @@ async function confirmIdentity(ctx:Context,target:unknown,verification:unknown,b
     throw new RequestError(502,'No se pudo cerrar la sesión temporal de validación.');
   const current=await context(bearer);
   if(current.actor!==ctx.actor||current.session!==ctx.session)throw denied();
+}
+
+const verificationSeconds=300;
+const encoder=new TextEncoder();
+let verificationKey:Promise<CryptoKey>|undefined;
+const keyForVerification=()=>verificationKey??=crypto.subtle.importKey('raw',encoder.encode(service),
+  {name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+const verificationData=(ctx:Context,expires:number)=>
+  encoder.encode(`cvstudio:client-vault:identity:v1:${ctx.actor}:${ctx.session}:${expires}`);
+async function issueVerification(ctx:Context){
+  const expires=Math.floor(Date.now()/1000)+verificationSeconds;
+  const signature=new Uint8Array(await crypto.subtle.sign('HMAC',await keyForVerification(),verificationData(ctx,expires)));
+  return {proof:`${expires}.${Array.from(signature,byte=>byte.toString(16).padStart(2,'0')).join('')}`,expiresIn:verificationSeconds};
+}
+async function verifyIdentityProof(ctx:Context,proof:unknown){
+  const match=typeof proof==='string'&&/^(\d{10})\.([a-f0-9]{64})$/.exec(proof);
+  if(!match)throw verificationRequired();
+  const expires=Number(match[1]);
+  const now=Math.floor(Date.now()/1000);
+  if(expires<=now||expires>now+verificationSeconds)throw verificationRequired();
+  const bytes=Uint8Array.from(match[2].match(/../g)!,byte=>Number.parseInt(byte,16));
+  if(!await crypto.subtle.verify('HMAC',await keyForVerification(),bytes,verificationData(ctx,expires)))
+    throw verificationRequired();
 }
 
 async function readInput(req:Request):Promise<Input>{
@@ -133,7 +168,7 @@ Deno.serve(async req=>{
     if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
     if(req.method!=='POST')return reply({error:'Método no permitido.'},405);
     const bearer=req.headers.get('Authorization')?.match(/^Bearer (\S+)$/i)?.[1];
-    if(!bearer||!sessionToken(bearer))throw denied();
+    if(!bearer||!sessionToken(bearer))throw expiredSession();
     const ctx=await context(bearer);
     const body=await readInput(req);
     if(body.action==='status'){
@@ -143,6 +178,11 @@ Deno.serve(async req=>{
     const {target,action,item,expected}=body;
     if(!uuid(target))throw invalid();
     if(action==='list')return reply(await operation(ctx,target,null,'list'));
+    if(action==='verify'){
+      crypt();
+      await confirmIdentity(ctx,target,body.verification,bearer);
+      return reply(await issueVerification(ctx));
+    }
     if(action==='save'){
       const editing=item!==null&&item!==undefined;
       const password=body.password;
@@ -163,15 +203,19 @@ Deno.serve(async req=>{
     }
     if(action==='reveal'||action==='copy'){
       const crypto=crypt();
-      await confirmIdentity(ctx,target,body.verification,bearer);
+      if(body.proof===undefined&&body.verification!==undefined)
+        await confirmIdentity(ctx,target,body.verification,bearer);
+      else await verifyIdentityProof(ctx,body.proof);
       const sealed=await operation(ctx,target,item,'seal-read');
-      const password=await crypto.decrypt(target as string,item as string,sealed);
+      let password:string;
+      try{password=await crypto.decrypt(target as string,item as string,sealed);}
+      catch{throw new RequestError(502,'La bóveda no pudo descifrar este acceso. El registro sigue guardado.','decrypt_failed');}
       await operation(ctx,target,item,action==='reveal'?'audit-reveal':'audit-copy',null,null,sealed.revision);
       return reply({password});
     }
     throw invalid();
   }catch(error){
     const safe=error instanceof RequestError?error:new RequestError(502,'La bóveda no pudo completar la operación.');
-    return reply({error:safe.message},safe.status);
+    return reply({error:safe.message,code:safe.code},safe.status);
   }
 });
