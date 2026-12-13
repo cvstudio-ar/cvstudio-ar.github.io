@@ -51,6 +51,18 @@ Para el perfil de prueba limitado a una sesión, seguir el procedimiento manual 
 
 El piloto [Master App QA](https://cvstudio.com.ar/demos/master-app-qa/) comprobó el 11/12/2026 la creación del repositorio privado, el primer commit de la App, el acceso con un segundo token limitado a lectura y la publicación sin una clave SSH propia. El panel usa datos sintéticos aislados por sesión. [Alta en GitHub Actions](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48791547587) · [Publicación y registro](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48791805198)
 
+## Acceso comercial de evaluación
+
+Al crear una demo comercial, el flujo del perfil debe habilitar desde su primer despliegue un acceso de evaluación activo para administración y, si existe, otro distinto para el campus. El alta debe instalar automáticamente las identidades públicas y sus permisos de evaluación. Entregar usuario y contraseña propios de cada demo. Mostrar ambos en «Acceso de demostración», con «Copiar credenciales» e «Ingresar a la demo». La sesión permite entrar directamente con esas credenciales, sin alta de la persona evaluadora, invitación, correo de activación ni enlaces temporales.
+
+Las cuentas públicas solo operan sobre datos ficticios. Aislar los permisos y las escrituras de los accesos privados, la bóveda, la infraestructura y los demás proyectos. Si hay cobros o inscripciones, usar el simulador. La copia de prueba debe poder restaurarse sin tocar datos ajenos. Al convertir en cliente, deshabilitar el acceso de evaluación y sus sesiones, retirar las credenciales visibles y habilitar la autenticación de producción antes de importar datos reales.
+
+Antes de entregar, abrir una sesión de navegador limpia por demo. Probar el formulario y el acceso directo, guardar una edición de prueba en administración, cerrar sesión, volver a ingresar y confirmar que persiste. Repetir en el campus si existe. Verificar la restauración y el aislamiento desde otro navegador. Aplicar este criterio a cada nuevo perfil comercial.
+
+### Credenciales administradas por CVStudio Master
+
+Generar una contraseña solo crea un valor candidato. Guardarla en el Centro solo actualiza la copia cifrada en la bóveda. La aplicación usa su propio mecanismo de autenticación. Para un acceso privado administrado por Master, aplicar y verificar primero la credencial en la aplicación mediante su flujo de despliegue, registrar el valor por el canal seguro institucional y volver a comprobar el acceso con la verificación de bóveda. Si falla, revisar las dos operaciones antes de entregar o cambiar un registro. Los accesos visibles de evaluación y la credencial privada de administración son independientes.
+
 ## Registro comercial
 
 Para una demo de servicios, crear la fuente privada con el perfil `servicios`, confirmar que su repositorio está aislado y fijar el commit que contiene la aplicación revisada. Agregarla a `config/cloudflare/demos/private-agenda-sources.json` con `profile: "servicios"` y `persistent: true`. **Cloudflare Demos** prepara el código y los assets aprobados, usa bindings D1 y R2 dedicados y aplica las migraciones al publicar. La validación previa compila el mismo paquete sin migrar ni activar una versión. El registro y la bóveda reutilizan el flujo central.

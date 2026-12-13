@@ -43,7 +43,7 @@
     const options={signal:events.signal};
     let items=[],pending=false,available=false,temporary=null,expiry;
     root.innerHTML='<div class="cw-header"><h3>Bóveda privada</h3><div data-vault-add></div></div>'+
-      '<p>Guardá y organizá los accesos de este proyecto.</p><p role="status" data-vault-message>Verificando acceso…</p>'+
+      '<p>La bóveda guarda una copia cifrada. Guardar una contraseña acá no la aplica en la plataforma. Para accesos privados de CVStudio Master, usá el flujo institucional para actualizar y verificar la credencial.</p><p role="status" data-vault-message>Verificando acceso…</p>'+
       '<div data-vault-editor></div><div data-vault-list></div>';
     const select=selector=>root.querySelector(selector);
     const editor=()=>select('[data-vault-editor]');
@@ -170,7 +170,7 @@
           clearForm();
           items=await api('list');
           if(!root.isConnected)return;
-          draw();say('Acceso guardado.');
+          draw();say('Acceso guardado en la bóveda. La plataforma conserva su contraseña actual.');
         } else if(item&&(mode==='copy'||mode==='reveal')){
           const input=form.elements.namedItem('verification');
           const verification=input.value;
