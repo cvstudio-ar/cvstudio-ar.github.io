@@ -1,0 +1,67 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('./demos/', import.meta.url));
+const entries = JSON.parse(await readFile(resolve(root, 'private-agenda-sources.json'), 'utf8'));
+const services = Object.entries(entries).filter(([, source]) => source.profile === 'servicios');
+const code = new Set(['master.mjs', 'pages.mjs', 'worker.mjs', 'proyecto.json']);
+const allowAsset = /^public\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.(?:html|css|mjs|svg|webp|png)$/;
+const allowMigration = /^migrations\/\d{4}_[a-z0-9_]+\.sql$/;
+const imports = [];
+
+async function get(path, token) {
+  const response = await fetch('https://api.github.com' + path, {
+    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
+    redirect: 'error', signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) throw new Error(`GitHub no confirmó la fuente del perfil de servicios (HTTP ${response.status}).`);
+  return response.json();
+}
+
+for (const [slug, source] of services) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 40 ||
+      source.repository !== 'cvstudio-ar/cvstudio-demo-' + slug || !/^[a-f0-9]{40}$/.test(source.commit) ||
+      !source.persistent || !process.env.DEMO_APP_TOKEN) throw new Error('La fuente privada de servicios no coincide.');
+  const token = process.env.DEMO_APP_TOKEN;
+  const prefix = '/repos/' + source.repository;
+  const commit = await get(prefix + '/git/commits/' + source.commit, token);
+  if (commit.sha !== source.commit || !/^[a-f0-9]{40}$/.test(commit.tree?.sha)) throw new Error('El commit privado no coincide.');
+  const tree = await get(prefix + '/git/trees/' + commit.tree.sha + '?recursive=1', token);
+  if (tree.truncated || !Array.isArray(tree.tree)) throw new Error('El árbol privado está incompleto.');
+  const files = tree.tree.filter(({path}) => code.has(path) || path === 'demo.json' || allowAsset.test(path) || allowMigration.test(path));
+  if (files.length > 80 || files.reduce((sum, f) => sum + f.size, 0) > 8_000_000 ||
+      files.some(f => f.type !== 'blob' || f.mode !== '100644' || !/^[a-f0-9]{40}$/.test(f.sha) || f.size > 1_000_000)) {
+    throw new Error('Los archivos de la demo superan el alcance del perfil.');
+  }
+  const names = new Set(files.map(f => f.path));
+  if (![...code, 'demo.json', 'public/admin/index.html', 'public/content.mjs', 'public/site.css'].every(path => names.has(path))) {
+    throw new Error('La fuente de servicios está incompleta.');
+  }
+  for (const chunk of Array.from({length: Math.ceil(files.length / 8)}, (_, i) => files.slice(i * 8, i * 8 + 8))) {
+    await Promise.all(chunk.map(async file => {
+      const blob = await get(prefix + '/git/blobs/' + file.sha, token);
+      const bytes = Buffer.from(blob.content, 'base64');
+      if (blob.sha !== file.sha || blob.encoding !== 'base64' || bytes.length !== file.size) throw new Error('El blob privado no coincide.');
+      if (file.path === 'demo.json') {
+        const descriptor = JSON.parse(bytes.toString());
+        if (descriptor.slug !== slug || descriptor.title !== source.name || descriptor.profile !== 'servicios') throw new Error('El descriptor de servicios no coincide.');
+        return;
+      }
+      const destination = resolve(root, 'private-services', slug, file.path);
+      await mkdir(dirname(destination), {recursive:true});
+      await writeFile(destination, bytes);
+      if (allowAsset.test(file.path)) {
+        const publicFile = resolve(root, 'public', slug, file.path.slice(7));
+        await mkdir(dirname(publicFile), {recursive:true});
+        await writeFile(publicFile, bytes);
+      }
+    }));
+  }
+  imports.push(slug);
+  console.log(`Fuente de servicios verificada: ${slug}.`);
+}
+
+await writeFile(resolve(root, 'private-services.generated.mjs'),
+  imports.map((slug, i) => `import { createMasterProfile as profile${i} } from './private-services/${slug}/master.mjs';`).join('\n')
+    + '\nexport default {' + imports.map((slug,i) => `${JSON.stringify(slug)}:profile${i}`).join(',') + '};\n');

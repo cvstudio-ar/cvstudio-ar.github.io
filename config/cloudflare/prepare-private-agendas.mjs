@@ -11,7 +11,10 @@ const fixedSlug = 'master-qa';
 for (const [slug, source] of Object.entries(sources)) {
   if (!slugPattern.test(slug) || slug.length > 40 || source.repository !== `cvstudio-ar/cvstudio-demo-${slug}` ||
       !shaPattern.test(source.commit) || typeof source.name !== 'string' || !source.name.trim() ||
-      source.name.length > 100 || (source.persistent !== undefined && source.persistent !== true)) throw new Error(`Origen privado inválido para ${slug}.`);
+      source.name.length > 100 || (source.persistent !== undefined && source.persistent !== true) ||
+      (source.profile !== undefined && (source.profile !== 'servicios' || !source.persistent || slug === fixedSlug))) {
+    throw new Error(`Origen privado inválido para ${slug}.`);
+  }
 }
 const appSources = Object.entries(sources).filter(([slug]) => slug !== fixedSlug);
 if (process.argv[2] === 'list') {
@@ -23,6 +26,7 @@ if (process.argv[2] === 'list') {
   const demos = {};
   for (const [slug, source] of Object.entries(sources)) {
     if (Object.hasOwn(registry, slug)) throw new Error(`El slug privado ${slug} ya está reservado.`);
+    if (source.profile) continue;
     let raw;
     if (slug === fixedSlug) {
       if (!process.env.DEMO_PILOT_DIR) throw new Error('Falta el checkout privado del piloto.');

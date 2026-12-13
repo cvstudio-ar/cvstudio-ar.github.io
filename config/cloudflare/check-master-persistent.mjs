@@ -9,7 +9,7 @@ const secrets=action==='verify'?{}:JSON.parse(await readFile(process.env.DEMO_SE
 const fresh=Object.entries(sources).filter(([slug,source])=>source.persistent&&(action==='verify'||secrets['MASTER_ADMIN_'+bindingSuffix(slug)]));
 if(!fresh.length)process.exit(0);
 
-for(const [slug] of fresh){
+for(const [slug,source] of fresh){
   const password=secrets['MASTER_ADMIN_'+bindingSuffix(slug)];
   if(action==='vault'||action==='verify'){
     const issuer=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
@@ -47,6 +47,45 @@ for(const [slug] of fresh){
   };
   const adminSession=await login('admin',password);
   const viewer=await login('demo','demo2026');
+  if(source.profile==='servicios'){
+    const base=origin+`/demos/${slug}/`;
+    const api=(path,cookie,method='GET',body,contentType)=>fetch(base+'api/'+path,{
+      method,body,redirect:'error',signal:AbortSignal.timeout(15000),
+      headers:{Origin:origin,Cookie:cookie,...(contentType?{'Content-Type':contentType}:{})},
+    });
+    const settings='admin/settings';
+    const secondAdmin=await login('admin',password);
+    const before=await api(settings,adminSession);
+    expect(before.status,200,'lectura de configuración D1');
+    const initial=await before.json();
+    let fileId;
+    try{
+      expect((await api(settings,viewer)).status,401,'bloqueo de escritura pública');
+      expect((await api('contact',viewer,'POST','{}','application/json')).status,403,'bloqueo de captura pública');
+      const changed={...initial,storeName:'CVStudio Master QA'};
+      expect((await api(settings,adminSession,'POST',JSON.stringify(changed),'application/json')).status,200,'escritura de configuración D1');
+      const saved=await api(settings,secondAdmin);
+      expect(saved.status,200,'lectura D1 desde otra sesión');
+      expect((await saved.json()).storeName,changed.storeName,'persistencia D1 entre sesiones');
+      const bytes=Uint8Array.of(137,80,78,71,13,10,26,10);
+      const put=await api('admin/files',adminSession,'POST',bytes,'image/png');
+      expect(put.status,201,'escritura R2');
+      fileId=(await put.json()).id;
+      expect((await api('admin/files/'+fileId,viewer)).status,401,'bloqueo de archivo público');
+      const read=await api('admin/files/'+fileId,secondAdmin);
+      expect(read.status,200,'lectura R2 autorizada');
+      if(!Buffer.from(await read.arrayBuffer()).equals(Buffer.from(bytes)))throw new Error('El archivo releído no coincide.');
+      expect((await api('admin/files/'+fileId,adminSession,'DELETE')).status,204,'eliminación R2');
+      expect((await api('admin/files/'+fileId,adminSession)).status,404,'ausencia del archivo');
+      fileId=undefined;
+    }finally{
+      if(fileId)await api('admin/files/'+fileId,adminSession,'DELETE').catch(()=>null);
+      expect((await api(settings,adminSession,'POST',JSON.stringify(initial),'application/json')).status,200,'restauración de configuración');
+      await Promise.allSettled([adminSession,secondAdmin,viewer].map(cookie=>send('salir/','POST',cookie,'')));
+    }
+    console.log(`Panel real de ${slug}: acceso privado, lectura pública controlada, D1 entre sesiones y operaciones R2 verificados.`);
+    continue;
+  }
   const file='archivo/';
   try{
     expect((await send('cambiar/','POST',viewer,'turno=0')).status,403,'bloqueo de escritura pública');

@@ -20,7 +20,7 @@ El panel persistente usa un archivo de texto privado de hasta 4 KiB por demo. Su
 
 ## Criterios de aceptación de la próxima demo comercial
 
-Antes del alta, reunir en una sola intervención la rotación de las credenciales expuestas descrita más abajo. Una vez guardados los reemplazos y revocados los anteriores, Codex verifica su funcionamiento. La próxima agenda comercial compatible será la primera prueba del comando único desde un slug nuevo. Usar el encargo real y los datos sintéticos de la demo.
+Reunir la sustitución de las credenciales expuestas en una sola coordinación. Después de guardar los reemplazos, Codex verifica el acceso antes del retiro de las credenciales anteriores. La próxima agenda comercial compatible será la primera prueba del comando único desde un slug nuevo. Usar el encargo real y datos sintéticos de la demo.
 
 | Etapa | Evidencia requerida |
 | --- | --- |
@@ -46,6 +46,8 @@ Para el perfil de prueba limitado a una sesión, seguir el procedimiento manual 
 El piloto [Master App QA](https://cvstudio.com.ar/demos/master-app-qa/) comprobó el 11/12/2026 la creación del repositorio privado, el primer commit de la App, el acceso con un segundo token limitado a lectura y la publicación sin una clave SSH propia. El panel usa datos sintéticos aislados por sesión. [Alta en GitHub Actions](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48791547587) · [Publicación y registro](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/48791805198)
 
 ## Registro comercial
+
+Para una demo de servicios, crear la fuente privada con el perfil `servicios`, confirmar que su repositorio está aislado y fijar el commit que contiene la aplicación revisada. Agregarla al catálogo de fuentes con `profile: "servicios"` y `persistent: true`. **Cloudflare Demos** prepara el código y los assets aprobados, usa bindings D1 y R2 dedicados y aplica las migraciones al publicar. La validación previa compila el mismo paquete sin migrar ni activar una versión. El registro y la bóveda reutilizan el flujo central.
 
 Las publicaciones automáticas se registran como **Demo publicada** en **Desarrollos y despliegues**. Las siguientes publicaciones actualizan la versión y el historial y conservan el estado comercial ya definido por Dirección. El monitor sigue verificando las rutas publicadas con independencia del estado comercial.
 
@@ -104,16 +106,18 @@ La plantilla de desarrollos nuevos limita cada archivo a 5 MB y el almacenamient
 
 En Cloudflare, revisar **Billing → Billable Usage → Budget alerts**. La cuenta de CVStudio tiene alertas de gasto facturable acumulado a USD 2 y USD 5, verificadas en el panel el 11/12/2026. Cloudflare envía un aviso cuando el gasto acumulado cruza el umbral. El aviso no detiene las operaciones. Evitar límites de gasto globales de Workers para controlar R2, porque podrían afectar los demás desarrollos de la cuenta. [Alertas de presupuesto de Cloudflare](https://developers.cloudflare.com/billing/manage/budget-alerts/)
 
-Cuando se confirme una exposición, revocar la credencial anterior y sustituir exclusivamente el secreto correspondiente en GitHub Actions. Para la App, generar primero otro par de claves en la misma aplicación para conservar el App ID y la instalación. Antes de aprovisionar, confirmar la revocación y volver a comprobar el acceso con los secretos de reemplazo. Registrar solo la fecha de vencimiento y el resultado del ensayo.
+Cuando se confirme una exposición, identificar primero las dependencias y preparar un reemplazo con los permisos existentes. Actualizar el secreto correspondiente en GitHub Actions y validar el reemplazo antes de revocar la credencial anterior. Para la App, generar otro par de claves en la misma aplicación y conservar el App ID y la instalación. Registrar solo la fecha de vencimiento y el resultado del ensayo.
 
-### Rotación pendiente de R2 y GitHub App
+### Sustitución de R2 y GitHub App
 
-1. En Cloudflare, revocar el token R2 expuesto y crear su reemplazo con **Workers R2 Storage → Edit**, limitado a la cuenta de CVStudio. Actualizar `CLOUDFLARE_R2_PROVISION_TOKEN` en Actions. [Tokens de Cloudflare](https://dash.cloudflare.com/profile/api-tokens)
-2. En **CVStudio Master Automation → Credentials → Key pairs**, generar una clave nueva en la App existente. Actualizar `CVSTUDIO_DEMO_SOURCE_APP_PRIVATE_KEY` en Actions y eliminar la clave expuesta. Conservar el App ID, la instalación, los permisos y el token D1. [GitHub Apps](https://github.com/settings/apps) · [Secretos de Actions](https://github.com/cvstudio-ar/cvstudio-ar.github.io/settings/secrets/actions)
-3. Dirección confirma en un solo mensaje que los reemplazos están guardados y las credenciales anteriores revocadas, e informa únicamente la fecha de vencimiento del token R2. Codex verifica el acceso de ambos reemplazos y actualiza el aviso en el Centro. Realizar la rotación en el navegador habitual, sin copiar los valores al chat ni compartir capturas.
+1. Crear un token de cuenta R2 con **Workers R2 Storage → Edit** dentro de CVStudio y actualizar `CLOUDFLARE_R2_PROVISION_TOKEN` en Actions. [Tokens de cuenta de Cloudflare](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)
+2. En **CVStudio Master Automation → Credentials → Key pairs**, generar una clave nueva en la App existente y actualizar `CVSTUDIO_DEMO_SOURCE_APP_PRIVATE_KEY` en Actions. Conservar el App ID, la instalación, los permisos y D1. [GitHub Apps](https://github.com/settings/apps) · [Secretos de Actions](https://github.com/cvstudio-ar/cvstudio-ar.github.io/settings/secrets/actions)
+3. Confirmar mediante metadatos que se actualizaron ambos secretos. Ejecutar el preflight de provisión y la validación de Cloudflare Demos. Cuando las comprobaciones pasen, identificar y revocar únicamente los valores previos. Registrar el nuevo vencimiento de R2 y confirmar el retiro de los valores anteriores.
+
+El 13/12/2026 se verificaron los reemplazos en [preflight de provisión](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/49144667634) y [validación de Cloudflare Demos](https://github.com/cvstudio-ar/cvstudio-ar.github.io/actions/runs/49144669381). Queda pendiente confirmar la revocación de los valores previos.
 
 ### Vencimiento de los tokens
 
 El registro interno de CVStudio Master conserva únicamente el destino, la fecha confirmada de vencimiento y el estado del token. El cron revisa a las 09:00 de Argentina y publica avisos en **Seguridad y Protección de Marca → Alertas** a 30, 14 y 7 días del vencimiento y cuando vence. Cada aviso se registra una sola vez por token, fecha y umbral. Un token pendiente de emisión queda sin fecha.
 
-Al rotar un token, guardar su reemplazo en GitHub Actions, comprobar el acceso e informar la fecha confirmada a Dirección para actualizar el registro privado. Resolver la alerta anterior después de probar el reemplazo. El token D1 actual está **activo** y vence el **10/03/2027** a las **23:59 de Argentina**. Actualizar la fecha de R2 después de verificar el token de reemplazo.
+Al rotar un token, guardar su reemplazo en GitHub Actions, comprobar el acceso y actualizar el registro privado con la fecha confirmada. Resolver la alerta anterior al confirmar el retiro del valor previo. El token D1 está **activo** y vence el **10/03/2027** a las **23:59:59 de Argentina**. El nuevo token R2 está **activo** y vence el **13/12/2027** a las **23:59:59 de Argentina**.

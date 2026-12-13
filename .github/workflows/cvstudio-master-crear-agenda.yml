@@ -14,7 +14,12 @@ on:
       horarios:
         description: Hasta ocho horarios ficticios separados por |
         type: string
-        required: true
+        required: false
+      perfil:
+        description: Perfil de la fuente privada
+        type: choice
+        options: [agenda, servicios]
+        default: agenda
       confirmar:
         description: Confirmo la creación de un repositorio privado nuevo
         type: boolean
@@ -52,6 +57,7 @@ jobs:
           DEMO_NEW_SLUG: ${{ inputs.slug }}
           DEMO_NEW_TITLE: ${{ inputs.titulo }}
           DEMO_NEW_SLOTS: ${{ inputs.horarios }}
+          DEMO_NEW_PROFILE: ${{ inputs.perfil }}
           DEMO_APP_TOKEN: ${{ steps.app.outputs.token }}
         run: node config/desarrollos/crear-repo-demo.mjs
       - name: Obtener un token de lectura solo para el nuevo repositorio

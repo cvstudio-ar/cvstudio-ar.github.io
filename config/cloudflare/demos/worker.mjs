@@ -3,6 +3,10 @@ import { undergroundRadio } from './underground-radio.mjs';
 import { resources, matchesAdmin, slots, toggleSlot, panelFile } from './persistent-agenda.mjs';
 import registry from './registry.json';
 import privateAgendas from './private-agendas.generated.json';
+import privateServices from './private-services.generated.mjs';
+
+const serviceHandlers = new Map(Object.entries(privateServices).map(([slug, create]) =>
+  [slug, create({slug, readSession, sessionCookie, matchesAdmin})]));
 
 // Los slugs registrados se publican debajo de la única ruta /demos/ de la zona.
 const demos = new Map([['agenda-de-estudio', {
@@ -57,6 +61,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const match = /^\/demos\/([a-z0-9-]+)(\/.*)?$/.exec(url.pathname);
+    const service = match && serviceHandlers.get(match[1]);
+    if (service) {
+      const {db, bucket, token} = resources(env, match[1]);
+      if (!db || !bucket || !token) return page('Pendiente','<h1>Panel temporalmente indisponible</h1>',503);
+      return service(request, {db,bucket,assets:env.ASSETS,sessionKey:env.DEMO_SESSION_KEY,adminToken:token});
+    }
     const registered = match && (Object.hasOwn(registry,match[1]) ? registry[match[1]] : {
       active:Object.hasOwn(privateAgendas,match[1]), worker:'agenda',
     });

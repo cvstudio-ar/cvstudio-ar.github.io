@@ -3,12 +3,13 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 export const origin = 'https://cvstudio.com.ar';
 const paths = await readFile(new URL('./demos/private-agenda-sources.json', import.meta.url), 'utf8');
-const sourceSlugs = Object.keys(JSON.parse(paths));
+const sources = JSON.parse(paths);
+const sourceSlugs = Object.keys(sources);
 const clients = new Map([
   ['agenda-de-estudio', /Agenda de estudio/i],
   ['underground-radio', /Underground Radio/i],
   ['myn-styl', /MyN Styl/i],
-  ...sourceSlugs.map(slug=>[slug,/Demostración de CVStudio Argentina/i]),
+  ...sourceSlugs.map(slug=>[slug,sources[slug].profile === 'servicios' ? /<main[^>]+id="contenido"/i : /Demostración de CVStudio Argentina/i]),
 ]);
 const adminMarkers = new Map([
   ['myn-styl', /<title>Administración · MyN Styl/i],
