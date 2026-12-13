@@ -17,7 +17,7 @@
   },
   "aguirre-food-systems": {
     "repository": "cvstudio-ar/cvstudio-demo-aguirre-food-systems",
-    "commit": "c8b131f8d8bc826957c1ac14f25cb43ff6fabdd8",
+    "commit": "4cac974c49fff5cac25452c2fe927b05ceaae7e4",
     "name": "Aguirre Food Systems",
     "persistent": true,
     "profile": "servicios"
