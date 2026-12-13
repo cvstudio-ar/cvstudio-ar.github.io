@@ -24,7 +24,7 @@
   },
   "casa-arcoiris": {
     "repository": "cvstudio-ar/cvstudio-demo-casa-arcoiris",
-    "commit": "9d88839388fe12ff5cbf825e03c2c56f5050bbb0",
+    "commit": "97db761eca6bb33c5eef5bf4a51ac239f00c844f",
     "name": "Casa Arcoiris – Escuela de Desarrollo Interior",
     "persistent": true,
     "profile": "servicios"
