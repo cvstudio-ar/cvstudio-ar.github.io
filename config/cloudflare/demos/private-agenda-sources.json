@@ -21,5 +21,12 @@
     "name": "Aguirre Food Systems",
     "persistent": true,
     "profile": "servicios"
+  },
+  "casa-arcoiris": {
+    "repository": "cvstudio-ar/cvstudio-demo-casa-arcoiris",
+    "commit": "caf932cb9bc01fb02f46a0bbf6b40f061957e56e",
+    "name": "Casa Arcoiris – Escuela de Desarrollo Interior",
+    "persistent": true,
+    "profile": "servicios"
   }
 }
