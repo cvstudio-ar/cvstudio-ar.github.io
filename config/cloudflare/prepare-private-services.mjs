@@ -6,7 +6,7 @@ const root = fileURLToPath(new URL('./demos/', import.meta.url));
 const entries = JSON.parse(await readFile(resolve(root, 'private-agenda-sources.json'), 'utf8'));
 const services = Object.entries(entries).filter(([, source]) => source.profile === 'servicios');
 const code = new Set(['master.mjs', 'pages.mjs', 'worker.mjs', 'proyecto.json']);
-const allowAsset = /^public\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.(?:html|css|mjs|svg|webp|png)$/;
+const allowAsset = /^(?:public\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.(?:html|css|mjs|svg|webp|png)|public\/assets\/[a-z0-9-]+\.(?:mp4|webm))$/;
 const allowMigration = /^migrations\/\d{4}_[a-z0-9_]+\.sql$/;
 const imports = [];
 
