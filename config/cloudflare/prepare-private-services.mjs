@@ -31,7 +31,7 @@ for (const [slug, source] of services) {
   if (tree.truncated || !Array.isArray(tree.tree)) throw new Error('El árbol privado está incompleto.');
   const files = tree.tree.filter(({path}) => code.has(path) || path === 'demo.json' || allowAsset.test(path) || allowMigration.test(path));
   if (files.length > 80 || files.reduce((sum, f) => sum + f.size, 0) > 8_000_000 ||
-      files.some(f => f.type !== 'blob' || f.mode !== '100644' || !/^[a-f0-9]{40}$/.test(f.sha) || f.size > 1_000_000)) {
+      files.some(f => f.type !== 'blob' || f.mode !== '100644' || !/^[a-f0-9]{40}$/.test(f.sha) || f.size > (slug === 'casa-arcoiris' && /^public\/assets\/hero-casa(?:-movil)?-v\d+\.(?:mp4|webm)$/.test(f.path) ? 1_800_000 : 1_000_000))) {
     throw new Error('Los archivos de la demo superan el alcance del perfil.');
   }
   const names = new Set(files.map(f => f.path));
