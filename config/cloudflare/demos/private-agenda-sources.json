@@ -28,5 +28,12 @@
     "name": "Casa Arcoiris – Escuela de Desarrollo Interior",
     "persistent": true,
     "profile": "servicios"
+  },
+  "the-culinary-house": {
+    "repository": "cvstudio-ar/cvstudio-demo-the-culinary-house",
+    "commit": "61ce0d3a545c06251b2b09fa7f13d284cb083d46",
+    "name": "THE CULINARY HOUSE LLC",
+    "profile": "servicios",
+    "persistent": true
   }
 }
