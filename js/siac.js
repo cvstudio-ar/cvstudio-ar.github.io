@@ -45,8 +45,7 @@
     'Software a medida', 'Sistema de gestión', 'Landing page de una sola página',
     'Portfolio profesional', 'Blog o sitio de contenidos', 'No estoy seguro/a'
   ];
-  const businessWhatsApp = '5492964652318';
-  const employmentWhatsApp = '5492964654938';
+  const officialWhatsApp = '5492964652318';
 
   function saveSession() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -297,7 +296,7 @@
       content.innerHTML = `<div class="siac-message"><h2>CV, LinkedIn y entrevistas</h2><p>Elegí una solicitud guiada o consultá los demás servicios y combos.</p>${options([
         { label: 'CV profesional', icon: '📄 ', next: 'cv-start', value: 'CV profesional', key: 'service' },
         { label: 'Perfil de LinkedIn', icon: '💼 ', next: 'linkedin-start', value: 'Perfil de LinkedIn', key: 'service' }
-      ])}<div class="siac-actions"><a class="siac-secondary" href="/#servicios" data-siac-home-link>Ver servicios, combos y precios</a><a class="siac-primary" data-cro-event="siac_cv_whatsapp" href="https://wa.me/${employmentWhatsApp}?text=${encodeURIComponent('Hola CVStudio, quiero consultar por CV, LinkedIn o preparación para entrevistas.')}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></div></div>`;
+      ])}<div class="siac-actions"><a class="siac-secondary" href="/#servicios" data-siac-home-link>Ver servicios, combos y precios</a><a class="siac-primary" data-cro-event="siac_cv_whatsapp" href="https://wa.me/${officialWhatsApp}?text=${encodeURIComponent('Hola CVStudio, quiero consultar por CV, LinkedIn o preparación para entrevistas.')}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></div></div>`;
       content.querySelector('[data-siac-home-link]').addEventListener('click', close);
     } else if (state.screen === 'other') {
       setProgress('Otras consultas', 0, 0);
@@ -309,7 +308,7 @@
     } else if (state.screen === 'demo') {
       setProgress('Demostración', 0, 0);
       const text = 'Hola CVStudio, quiero solicitar una demo sin compromiso para mi proyecto web.';
-      content.innerHTML = `<div class="siac-message"><h2>Pedí una demo sin compromiso</h2><p>Contanos el rubro de tu negocio y qué funciones te gustaría ver. También podés explorar las demos interactivas disponibles.</p><div class="siac-actions"><a class="siac-primary" data-cro-event="siac_demo" href="https://wa.me/${businessWhatsApp}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">Solicitar demo por WhatsApp</a><a class="siac-secondary" href="/otros-servicios/#demos-title">Explorar las demos</a></div></div>`;
+      content.innerHTML = `<div class="siac-message"><h2>Pedí una demo sin compromiso</h2><p>Contanos el rubro de tu negocio y qué funciones te gustaría ver. También podés explorar las demos interactivas disponibles.</p><div class="siac-actions"><a class="siac-primary" data-cro-event="siac_demo" href="https://wa.me/${officialWhatsApp}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">Solicitar demo por WhatsApp</a><a class="siac-secondary" href="/otros-servicios/#demos-title">Explorar las demos</a></div></div>`;
     }
 
     // CV PROFESIONAL
@@ -530,9 +529,8 @@
     } else if (state.screen === 'advisor') {
       setProgress('Atención personal', 0, 0);
       const employment = ['cv', 'linkedin'].includes(state.answers.serviceKey) && !state.history.includes('other');
-      const number = employment ? employmentWhatsApp : businessWhatsApp;
       const text = employment ? 'Hola CVStudio, quiero consultar por CV o LinkedIn.' : 'Hola CVStudio, quiero hacer una consulta y hablar con un asesor.';
-      content.innerHTML = `<div class="siac-message"><h2>Hablar con un asesor</h2><p>Escribinos por WhatsApp para recibir atención personalizada.</p><div class="siac-actions"><a class="siac-primary" href="https://wa.me/${number}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a></div></div>`;
+      content.innerHTML = `<div class="siac-message"><h2>Hablar con un asesor</h2><p>Escribinos por WhatsApp para recibir atención personalizada.</p><div class="siac-actions"><a class="siac-primary" href="https://wa.me/${officialWhatsApp}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a></div></div>`;
     }
 
     bindOptions();
