@@ -27,7 +27,7 @@
         ? Promise.resolve()
         : loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
           .then(() => loadScript('js/supabase-config.js?v=2.9.1'));
-      loadingPromise = storageReady.then(() => loadScript('js/siac.js?v=whatsapp-unificado'));
+      loadingPromise = storageReady.then(() => loadScript('js/siac.js?v=whatsapp-b61b212'));
     }
     return loadingPromise;
   }
