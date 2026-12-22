@@ -78,6 +78,7 @@
 <link rel="stylesheet" href="/css/service-cards.css">
 <link rel="stylesheet" href="/css/home-commercial.css?v=azul-grafito-menu">
 <link rel="stylesheet" href="/css/brand-identity.css?v=20261208">
+<link rel="stylesheet" href="/css/season-campaign.css?v=navidad-2026">
 <script src="/js/brand-identity.js?v=20261208-privacy" defer></script>
 </head>
 <body class="commercial-home">
@@ -112,12 +113,21 @@
 <main id="contenido-principal">
 <!-- PORTADA -->
 <section class="hero commercial-hero" id="inicio">
+  <div class="season-decor" aria-hidden="true"><div class="season-glow"></div></div>
+  <div class="season-snow" aria-hidden="true"></div>
   <div class="hero-container">
     <div class="hero-content">
       <p class="commercial-eyebrow"><span class="hero-brand" data-brand-name>CVStudio Argentina</span> <span aria-hidden="true">·</span> Desarrollo web · Software · Soluciones digitales</p>
       <h1>Tu negocio merece <span>una web a su altura.</span></h1>
       <p class="hero-description">Diseñamos y desarrollamos páginas web, tiendas online, plataformas digitales y sistemas personalizados que se adaptan a las necesidades de tu negocio.</p>
       <p class="commercial-offer">Pago único <span aria-hidden="true">·</span> Sin cuotas mensuales</p>
+      <section class="season-promotion" aria-labelledby="season-offer-title" hidden>
+        <p class="season-kicker">PROMOCIÓN NAVIDEÑA</p>
+        <h2 id="season-offer-title"><span data-season-title></span> <strong data-season-price></strong></h2>
+        <p class="season-description" data-season-description></p>
+        <a class="season-cta" data-cro-event="season_christmas_whatsapp" data-service="Desarrollo web personalizado" target="_blank" rel="noopener noreferrer">Solicitá tu web <span aria-hidden="true">→</span></a>
+        <p class="season-terms">El dominio propio se renueva cada año. Promoción para webs personalizadas.</p>
+      </section>
       <div class="hero-actions">
         <a class="button button-primary" data-cro-event="hero_start_request" data-service="Demo web" href="https://wa.me/5492964652318?text=Hola%20CVStudio%2C%20quiero%20solicitar%20una%20demo%20sin%20compromiso%20para%20mi%20proyecto%20web." rel="noopener noreferrer" target="_blank">Pedí tu demo sin compromiso <span aria-hidden="true" class="button-arrow">↗</span></a>
         <a class="button button-secondary" data-cro-event="hero_view_services" href="#desarrollo-web">Conocé nuestras soluciones</a>
@@ -603,6 +613,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" defer></script>
 <script defer src="js/supabase-config.js?v=2.9.1"></script>
+<script defer src="js/season-campaign.js?v=navidad-2026"></script>
 <script defer src="js/access-portal.js?v=20261210-centro"></script>
 
 </body>

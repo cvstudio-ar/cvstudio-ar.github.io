@@ -1,0 +1,156 @@
+.commercial-hero {
+  --season-gold: #ffdb92;
+  --season-muted: #ecedf5;
+}
+
+.season-promotion[hidden] { display: none !important; }
+.commercial-hero:has(.season-promotion:not([hidden])) .commercial-offer { display: none; }
+
+.season-promotion {
+  position: relative;
+  width: min(100%, 720px);
+  margin: 24px auto 0;
+  padding: clamp(16px, 2.5vw, 27px);
+  border: 1px solid #b99054;
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 0 90%, #87613143, transparent 31%),
+    radial-gradient(ellipse at 100% 10%, #87613135, transparent 28%),
+    linear-gradient(130deg, #101b30f2, #080f1ff7 55%, #151a29f5);
+  box-shadow: inset 0 0 24px #f5c16712, 0 8px 40px #01061373, 0 0 16px #ffd28521;
+  color: #fffaf1;
+  text-align: center;
+}
+
+.season-promotion::before {
+  content: '✦';
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: max-content;
+  height: auto;
+  transform: translate(-50%, -55%);
+  padding: 0 .45em;
+  background: #10182a;
+  color: var(--season-gold);
+  font-size: 1.2rem;
+  line-height: 1;
+  text-shadow: 0 0 12px #f8ba66;
+}
+
+.season-promotion .season-kicker {
+  margin: 0 0 7px;
+  color: var(--season-gold);
+  font-size: clamp(.65rem, 1.5vw, .86rem);
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+
+.commercial-home .commercial-hero .season-promotion h2 {
+  margin: 0;
+  color: #fffbf5;
+  font-size: clamp(1.44rem, 4.3vw, 2.52rem);
+  font-weight: 850;
+  line-height: 1.12;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+
+.season-promotion h2 strong { color: #ffe6ad; white-space: nowrap; }
+.season-promotion .season-description { margin: 8px 0 0; color: var(--season-muted); }
+.season-promotion .season-terms { margin: 6px auto 0; color: #cbd5e5; font-size: .78rem; }
+
+.commercial-home .commercial-hero .season-promotion .season-cta,
+.commercial-home .commercial-hero.season-decorated .hero-actions .button-primary {
+  border: 1px solid #edbe77 !important;
+  background: linear-gradient(165deg, #a51e35, #760c24 65%, #600d23) !important;
+  color: #fffaf1 !important;
+  box-shadow: inset 0 1px 0 #fff3, 0 5px 19px #9e15394d;
+}
+.season-cta {
+  display: inline-flex;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  align-items: center;
+  margin: 13px auto 0;
+  border-radius: 11px;
+  padding: 9px 22px;
+  font-weight: 800;
+  transition: box-shadow .22s ease, transform .22s ease;
+}
+.season-cta:hover, .season-cta:focus-visible {
+  outline: 2px solid var(--season-gold);
+  outline-offset: 3px;
+  transform: translateY(-2px);
+}
+.season-cta span { color: var(--season-gold); }
+
+.commercial-home .commercial-hero.season-decorated {
+  isolation: isolate;
+  padding-block: clamp(108px, 10.1vw, 152px) clamp(30px, 4vw, 60px) !important;
+  background-image: radial-gradient(ellipse at 50% 55%, #1333623d, transparent 67%);
+}
+.commercial-home .commercial-hero.season-decorated .hero-container { position: relative; z-index: 1; }
+.commercial-home .commercial-hero.season-decorated h1 {
+  font-size: clamp(2.45rem, 5.5vw, 5rem) !important;
+}
+.commercial-home .commercial-hero.season-decorated h1 span {
+  color: var(--season-gold);
+  text-shadow: 0 0 27px #eead574f;
+}
+.commercial-home .commercial-hero.season-decorated .hero-description {
+  max-width: min(68ch, 100%) !important;
+  margin-top: 13px;
+}
+.commercial-home .commercial-hero.season-decorated .commercial-eyebrow { margin-bottom: 12px; }
+.commercial-home .commercial-hero.season-decorated .hero-actions { margin-top: 14px; }
+.season-decor, .season-snow { position: absolute; inset: 0; pointer-events: none; }
+.season-decor { display: none; z-index: 0; }
+.season-decorated .season-decor { display: block; }
+.season-decor::before, .season-decor::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: clamp(108px, 27vw, 480px);
+  aspect-ratio: 1.22;
+  background: url('../assets/branding/campana-navidad-pino.webp') left top / contain no-repeat;
+}
+.season-decor::before { left: 0; }
+.season-decor::after { right: 0; transform: scaleX(-1); }
+.season-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 5% 13%, #ffca6929, transparent 12%),
+    radial-gradient(circle at 95% 13%, #ffca6929, transparent 12%),
+    radial-gradient(circle at 91% 87%, #ffbc561e, transparent 12%),
+    radial-gradient(circle at 9% 89%, #ffbc561e, transparent 12%);
+  animation: season-lights 7s ease-in-out infinite alternate;
+}
+.season-snow { z-index: 0; overflow: hidden; }
+.season-snow i {
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #ecf5ff;
+  opacity: var(--opacity);
+  animation: season-fall var(--speed) var(--delay) linear infinite;
+}
+@keyframes season-lights { from { opacity: .43; } to { opacity: 1; } }
+@keyframes season-fall { to { transform: translate3d(var(--drift), max(45rem, 105vh), 0); } }
+
+@media (max-width: 900px) {
+  .season-decor::before, .season-decor::after { width: clamp(112px, 25vw, 205px); opacity: .72; }
+}
+@media (max-width: 560px) {
+  .season-decor::before, .season-decor::after { width: clamp(86px, 29vw, 150px); opacity: .64; }
+  .season-promotion { padding-inline: 12px; }
+  .season-promotion .season-terms { max-width: 33ch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-glow, .season-snow i { animation: none; }
+  .season-snow { display: none; }
+  .season-cta { transition: none; }
+}
