@@ -35,5 +35,12 @@
     "name": "THE CULINARY HOUSE LLC",
     "profile": "servicios",
     "persistent": true
+  },
+  "amanecer-y-canela": {
+    "repository": "cvstudio-ar/cvstudio-demo-amanecer-y-canela",
+    "commit": "9127d22b0d0ae5b4f8b38886ce84fb17e0bcf022",
+    "name": "Amanecer y Canela",
+    "profile": "servicios",
+    "persistent": true
   }
 }
