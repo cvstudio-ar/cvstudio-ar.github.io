@@ -65,6 +65,7 @@ export default {
     if (service) {
       const {db, bucket, token} = resources(env, match[1]);
       if (!db || !bucket || !token) return page('Pendiente','<h1>Panel temporalmente indisponible</h1>',503);
+      if (match[1] === 'marae') return service(request, {db,bucket,assets:env.ASSETS,adminToken:token,mailKey:env.MARAE_RESEND_API_KEY});
       return service(request, {db,bucket,assets:env.ASSETS,sessionKey:env.DEMO_SESSION_KEY,adminToken:token});
     }
     const registered = match && (Object.hasOwn(registry,match[1]) ? registry[match[1]] : {
