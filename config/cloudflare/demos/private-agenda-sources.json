@@ -49,5 +49,12 @@
     "name": "Marae – Condominios de Mar | Demo",
     "profile": "servicios",
     "persistent": true
+  },
+  "casa-ikal": {
+    "repository": "cvstudio-ar/cvstudio-demo-casa-ikal",
+    "commit": "517a5b9e5e83b961f8081bc933b26ec6e88f2d4f",
+    "name": "Casa Ikal",
+    "profile": "servicios",
+    "persistent": true
   }
 }
