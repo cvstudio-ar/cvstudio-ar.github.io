@@ -42,5 +42,12 @@
     "name": "Amanecer y Canela",
     "profile": "servicios",
     "persistent": true
+  },
+  "marae": {
+    "repository": "cvstudio-ar/cvstudio-demo-marae",
+    "commit": "3aa7d36dd91a739a44e62b896d4e3db84f3b7ecc",
+    "name": "Marae – Condominios de Mar | Demo",
+    "profile": "servicios",
+    "persistent": true
   }
 }
