@@ -89,10 +89,10 @@ async function verifyExistingWorker() {
       if (b.type === 'r2_bucket' && !buckets.some(r => r.binding === b.name && r.bucket_name === b.bucket_name))
         throw new Error('Diferencia en una vinculación R2 existente.');
     }
-    // Wrangler reconstruye database_name desde el alias. El UUID determina el destino.
+    // versions upload compara sólo binding y database_id. El UUID determina el destino.
     for (const d of databases) {
       if (bindings.some(b => b.type === 'd1' && b.name === d.binding && b.id === d.database_id))
-        d.database_name = d.binding;
+        delete d.database_name;
     }
     local.workers_dev = sub.enabled;
     local.observability = {enabled:true,logs:{enabled:true,invocation_logs:false}};
