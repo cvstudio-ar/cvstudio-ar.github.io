@@ -71,6 +71,32 @@ async function verifyExistingWorker() {
     return;
   }
   if (process.argv[2] === 'preparar-secretos') {
+    // Sólo versions upload. La configuración base y las rutas no se modifican.
+    validateConfig();
+    const local = JSON.parse(readFileSync(configPath, 'utf8'));
+    const {bindings, observability} = settings.result;
+    const sub = (await api('scripts/cvstudio-demos/subdomain')).result;
+    if (typeof sub?.enabled !== 'boolean' || sub.previews_enabled !== false ||
+        observability?.enabled !== true || observability.logs?.enabled !== true ||
+        observability.logs.invocation_logs !== false || observability.traces?.enabled !== false) {
+      throw new Error('Estado de privacidad o de acceso inesperado.');
+    }
+    const databases = local.d1_databases ?? [];
+    const buckets = local.r2_buckets ?? [];
+    for (const b of bindings) {
+      if (b.type === 'd1' && !databases.some(d => d.binding === b.name && d.database_id === b.id && b.id === b.database_id))
+        throw new Error('Diferencia en una vinculación D1 existente.');
+      if (b.type === 'r2_bucket' && !buckets.some(r => r.binding === b.name && r.bucket_name === b.bucket_name))
+        throw new Error('Diferencia en una vinculación R2 existente.');
+    }
+    // Wrangler reconstruye database_name desde el alias. El UUID determina el destino.
+    for (const d of databases) {
+      if (bindings.some(b => b.type === 'd1' && b.name === d.binding && b.id === d.database_id))
+        d.database_name = d.binding;
+    }
+    local.workers_dev = sub.enabled;
+    local.observability = {enabled:true,logs:{enabled:true,invocation_logs:false}};
+    writeFileSync(resolve(dirname(configPath),'upload.json'), JSON.stringify(local), {flag:'wx',mode:0o600});
     if (!process.env.DEMO_SECRETS_FILE || !Array.isArray(settings.result.bindings)) throw new Error('No se pudieron verificar los bindings del Worker.');
     const secrets = {};
     if (!settings.result.bindings.some(binding => binding.name === 'DEMO_SESSION_KEY' && binding.type === 'secret_text')) {

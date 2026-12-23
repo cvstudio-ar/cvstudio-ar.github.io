@@ -163,7 +163,7 @@ jobs:
           DEMO_SECRETS_FILE="$session" node config/cloudflare/validate-demos.mjs preparar-secretos
           secret_args=()
           if jq -e 'length > 0' "$session" > /dev/null; then secret_args=(--secrets-file "$session"); fi
-          if ! WRANGLER_OUTPUT_FILE_PATH="$output" "$wrangler" versions upload --config "$DEMO_CONFIG" --keep-vars --strict "${secret_args[@]}" > /dev/null 2>&1; then
+          if ! WRANGLER_OUTPUT_FILE_PATH="$output" "$wrangler" versions upload --config "config/cloudflare/demos/upload.json" --keep-vars --strict "${secret_args[@]}" > /dev/null 2>&1; then
             echo 'Wrangler no pudo subir la versión de cvstudio-demos.' >&2
             exit 1
           fi
