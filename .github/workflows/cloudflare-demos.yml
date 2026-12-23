@@ -163,7 +163,11 @@ jobs:
           DEMO_SECRETS_FILE="$session" node config/cloudflare/validate-demos.mjs preparar-secretos
           secret_args=()
           if jq -e 'length > 0' "$session" > /dev/null; then secret_args=(--secrets-file "$session"); fi
-          if ! WRANGLER_OUTPUT_FILE_PATH="$output" "$wrangler" versions upload --config "$DEMO_CONFIG" --keep-vars --strict "${secret_args[@]}" > /dev/null 2>&1; then
+          diagnostics=$(mktemp "$RUNNER_TEMP/cvstudio-demos-log.XXXXXX")
+          trap 'rm -f -- "$output" "$session" "$diagnostics"' EXIT
+          if ! WRANGLER_OUTPUT_FILE_PATH="$output" "$wrangler" versions upload --config "$DEMO_CONFIG" --keep-vars --strict "${secret_args[@]}" > "$diagnostics" 2>&1; then
+            # Only allowlisted field names and error codes, never raw Worker configuration.
+            grep -Eio 'differs from the remote configuration|compatibility_date|compatibility_flags|observability|run_worker_first|placement|workers_dev|preview_urls|d1_databases|r2_buckets|logpush|routes|send_email|secret_text|head_sampling_rate|code: [0-9]+|authentication error|permission denied|script startup|binding name|CPU time|not authorized|conflict|API request|[a-z]+Error:|upload failed|too large|ETIMEDOUT|fetch failed|code [0-9]+|account permissions|trigger|subdomain|settings|assets|binding|compatibility|Worker name|service environment|invalid|configuration|script|secret|failed|version|D1|R2|workers.dev|dns|database_name|database_id|default_environment|subdomainStatus|upload|access|account|timed out|forbidden|permission|unauthorized|overwrite|rejected|logs|traces|\b(400|401|403|404|409|422|429|500|502|503)\b' "$diagnostics" | sort -u || true
             echo 'Wrangler no pudo subir la versión de cvstudio-demos.' >&2
             exit 1
           fi
