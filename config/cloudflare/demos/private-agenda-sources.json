@@ -52,7 +52,7 @@
   },
   "casa-ikal": {
     "repository": "cvstudio-ar/cvstudio-demo-casa-ikal",
-    "commit": "fa1f5edf852f1269b7154fbe28ab87a2059384d8",
+    "commit": "3e1d61b065f4e81b2096fbc9925d51e69682611b",
     "name": "Casa Ikal",
     "profile": "servicios",
     "persistent": true
