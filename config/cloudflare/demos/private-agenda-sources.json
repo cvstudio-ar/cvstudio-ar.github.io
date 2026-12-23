@@ -45,7 +45,7 @@
   },
   "marae": {
     "repository": "cvstudio-ar/cvstudio-demo-marae",
-    "commit": "026156397d1bf0ad1b12fd3d325ab4511f7ae903",
+    "commit": "5e2a1294021dbb5d11de1986f9f0c2b4616204c5",
     "name": "Marae – Condominios de Mar | Demo",
     "profile": "servicios",
     "persistent": true
