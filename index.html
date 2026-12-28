@@ -75,7 +75,7 @@
 
 <link rel="stylesheet" href="/css/search-clarity.css?v=20261008">
 <link rel="stylesheet" href="/css/adaptive-layout.css">
-<link rel="stylesheet" href="/css/service-cards.css?v=erp-08">
+<link rel="stylesheet" href="/css/service-cards.css?v=unidades-comerciales">
 <link rel="stylesheet" href="/css/home-commercial.css?v=azul-grafito-menu">
 <link rel="stylesheet" href="/css/brand-identity.css?v=20261208">
 <script src="/js/brand-identity.js?v=20261208-privacy" defer></script>
@@ -101,7 +101,7 @@
 <nav aria-label="Navegación principal" class="navigation" id="main-navigation">
   <a href="#inicio" aria-current="location" class="is-active">Inicio</a>
   <a href="#desarrollo-web">Desarrollo web</a>
-  <a href="#servicios">Servicios profesionales</a>
+  <a href="#servicios">Servicios</a>
   <a href="/cvdisponibles/">Modelos de CV</a>
   <a href="#pagos">Medios de pago</a>
   <a href="#preguntas">Preguntas frecuentes</a>
@@ -166,14 +166,42 @@
 <div class="section-container">
 <div class="section-heading reveal">
 <div>
-<span class="section-kicker">Servicios profesionales</span>
+<span class="section-kicker">Servicios</span>
 <h2>
-                Impulsá tu perfil <span>profesional.</span>
+                Soluciones para cada etapa de <span>tu crecimiento.</span>
 </h2>
 </div>
-<p>También ofrecemos currículums, LinkedIn y preparación para entrevistas. Elegí la opción que acompaña tu objetivo laboral.</p>
+<p>Desarrollo profesional, presencia digital y tecnología empresarial, en un mismo lugar.</p>
 </div>
-<div class="services-grid">
+<div class="service-units-grid">
+<a class="service-card service-unit service-unit-professional reveal" id="professional-services-trigger" href="#servicios-profesionales" aria-controls="servicios-profesionales" aria-expanded="false">
+<div class="service-top"><span class="service-icon">CV</span></div>
+<h3>Desarrollo profesional</h3>
+<strong class="service-price">Desde $12.500</strong>
+<p>Soluciones para potenciar tu perfil laboral, mejorar tu presentación profesional y acceder a nuevas oportunidades.</p>
+<span class="service-unit-action">Conocer los servicios <span aria-hidden="true">↓</span></span>
+</a>
+<a class="service-card service-unit service-card-web reveal" data-cro-event="service_interest" data-service="Webs personalizadas" href="/otros-servicios/">
+<div class="service-top"><span class="service-icon">WEB</span></div>
+<h3>Desarrollo web</h3>
+<strong class="service-price" data-web-start-price>Consultar precio</strong>
+<p>Páginas web, tiendas online y plataformas digitales personalizadas para profesionales, emprendedores y empresas.</p>
+<span class="service-unit-action">Conocer el servicio <span aria-hidden="true">→</span></span>
+</a>
+<a class="service-card service-unit reveal" data-service-id="erp" data-cro-event="service_interest" data-service="Sistemas de gestión empresarial" href="/sistemas-gestion-empresarial/">
+<div class="service-top"><span class="service-icon">ERP</span></div>
+<h3>Sistemas de gestión empresarial</h3>
+<strong class="service-price">Desde $360.000</strong>
+<p>Software personalizado para centralizar clientes, ventas, inventario, finanzas, personal y operaciones empresariales.</p>
+<span class="service-unit-action">Conocer el servicio <span aria-hidden="true">→</span></span>
+</a>
+</div>
+<details class="professional-services-panel" id="servicios-profesionales">
+<summary class="professional-services-summary">
+<span>Desarrollo profesional <small>Currículums, LinkedIn y preparación para entrevistas</small></span>
+<span class="professional-services-indicator" aria-hidden="true"></span>
+</summary>
+<div class="services-grid professional-services-grid">
 <article class="service-card reveal" data-service-id="cv-profesional">
 <div class="service-top">
 <span class="service-number">01</span>
@@ -234,31 +262,12 @@
 <p>Simulacros, preguntas del puesto, ejercicios cronometrados y devolución profesional.</p>
 <a data-cro-event="service_interest" data-service="Preparación para entrevistas" href="/preparacion-entrevistas/">Conocer el servicio →</a>
 </article>
-<article class="service-card service-card-web reveal">
-<div class="service-top">
-<span class="service-number">07</span>
-<span class="service-icon">WEB</span>
-</div>
-<h3>Webs personalizadas</h3>
-<strong class="service-price" data-web-start-price>Consultar precio</strong>
-<p>Diseños para emprendedores y profesionales, adaptados a tu negocio y a cada pantalla.</p>
-<a data-cro-event="service_interest" data-service="Webs personalizadas" href="/otros-servicios/">Conocer el servicio →</a>
-</article>
-<article class="service-card reveal" data-service-id="erp">
-<div class="service-top">
-<span class="service-number">08</span>
-<span class="service-icon">ERP</span>
-</div>
-<h3>Sistemas de gestión empresarial</h3>
-<strong class="service-price">Desde $360.000</strong>
-<p>Centralizá clientes, ventas, stock, finanzas y operaciones en un sistema personalizado para tu empresa.</p>
-<a data-cro-event="service_interest" data-service="Sistemas de gestión empresarial" href="/sistemas-gestion-empresarial/">Conocer el servicio →</a>
-</article>
 </div>
 <div class="services-catalog-cta reveal">
 <div><span class="section-kicker">Catálogo de currículums</span><h3>Conocé todos los modelos disponibles.</h3><p>Compará diseños, categorías, características y precios antes de elegir tu próximo CV.</p></div>
 <a class="button button-primary" href="/cvdisponibles/">Ver modelos de CV disponibles <span class="button-arrow">↗</span></a>
 </div>
+</details>
 </div>
 </section>
 <section class="section cv-transformation" id="transformacion-cv">
@@ -490,7 +499,7 @@
 <h3>Navegación</h3>
 <a href="#desarrollo-web">Desarrollo web</a>
 <a href="/otros-servicios/">Demos y configuración web</a>
-<a href="#servicios">Servicios profesionales</a>
+<a href="#servicios">Servicios</a>
 <a href="/cvdisponibles/">Modelos de CV</a>
 <a href="#pagos">Medios de pago</a>
 <a href="#preguntas">Preguntas frecuentes</a>
@@ -614,6 +623,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" defer></script>
 <script defer src="js/supabase-config.js?v=2.9.1"></script>
 <script defer src="js/season-campaign.js?v=cierre-temporada-2026"></script>
+<script defer src="js/service-units.js?v=1"></script>
 <script defer src="js/access-portal.js?v=20261210-centro"></script>
 
 </body>

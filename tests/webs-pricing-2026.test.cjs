@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 test('CVStudio primary web card takes its starting price from the live catalog',()=>{
  const html=read('index.html');
- assert.match(html,/<h3>Webs personalizadas<\/h3>\s*<strong class="service-price" data-web-start-price>Consultar precio<\/strong>/);
+ assert.match(html,/<h3>Desarrollo web<\/h3>\s*<strong class="service-price" data-web-start-price>Consultar precio<\/strong>/);
  assert.match(read('js/app.js'), /web-commerce-catalog[\s\S]*?\[data-web-start-price\]/);
  assert.match(html,/<h3>Currículum Profesional<\/h3>/);
 });
