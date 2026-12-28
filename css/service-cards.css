@@ -138,12 +138,15 @@
 #servicios .service-units-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 14px;
 }
 
 #servicios .service-unit {
   --service-art-position: right center;
   --service-art-shade: linear-gradient(90deg, #041027 0%, rgb(4 16 39 / .86) 38%, rgb(4 16 39 / .36) 75%, rgb(4 16 39 / .14) 100%);
+  width: 100%;
+  min-width: 0;
   min-height: 290px !important;
   aspect-ratio: 16 / 10;
   padding: clamp(20px, 2vw, 32px);
