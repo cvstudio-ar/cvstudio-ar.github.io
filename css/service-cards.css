@@ -26,6 +26,10 @@
   --service-art: url("../assets/services/Web personalizada con diseño futurista.webp");
 }
 
+#servicios [data-service-id="erp"] {
+  --service-art: url("../assets/services/sistemas-gestion-erp.webp");
+}
+
 #servicios .service-card {
   --service-art-position: right 38%;
   --service-art-shade: linear-gradient(90deg, #041027 0%, rgb(4 16 39 / .92) 32%, rgb(4 16 39 / .42) 68%, rgb(4 16 39 / .06) 100%);
