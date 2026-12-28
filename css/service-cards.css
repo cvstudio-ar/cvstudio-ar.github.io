@@ -27,7 +27,7 @@
 }
 
 #servicios [data-service-id="erp"] {
-  --service-art: url("../assets/services/sistemas-gestion-erp.webp");
+  --service-art: url("../assets/services/sistemas-gestion-erp-panorama.webp");
 }
 
 #servicios .service-unit-professional {
@@ -145,6 +145,11 @@
 #servicios .service-unit {
   --service-art-position: right center;
   --service-art-shade: linear-gradient(90deg, #041027 0%, rgb(4 16 39 / .86) 38%, rgb(4 16 39 / .36) 75%, rgb(4 16 39 / .14) 100%);
+  --unit-title-size: clamp(20px, 2vw, 28px);
+  display: grid;
+  grid-template-rows: 45px minmax(calc(2.4 * var(--unit-title-size)), auto) auto 1fr auto;
+  align-items: start;
+  gap: 8px;
   width: 100%;
   min-width: 0;
   min-height: 290px !important;
@@ -155,9 +160,9 @@
 }
 
 #servicios .service-unit .service-top { justify-content: flex-end; }
-#servicios .service-unit h3 { margin: auto 0 8px; font-size: clamp(20px, 2vw, 28px); }
-#servicios .service-unit .service-price { margin: 0 0 8px; }
-#servicios .service-unit p { max-width: 390px; margin: 0 0 18px; }
+#servicios .service-unit h3 { margin: 0; font-size: var(--unit-title-size); line-height: 1.2; }
+#servicios .service-unit .service-price { margin: 0; }
+#servicios .service-unit p { max-width: 390px; margin: 0; }
 #servicios .service-unit::before { bottom: 0; }
 #servicios .service-unit::after {
   background: linear-gradient(180deg, transparent 0%, rgb(4 16 39 / .20) 23%, rgb(4 16 39 / .78) 65%, #041027 100%), var(--service-art-shade);
@@ -169,7 +174,8 @@
   color: #b4ccff;
   font-weight: 800;
   font-size: 14px;
-  margin-top: auto;
+  align-self: end;
+  margin-top: 0;
 }
 #servicios .service-unit:focus-visible { outline: 2px solid #a5d3ff; outline-offset: 4px; }
 #servicios .service-unit[aria-expanded="true"] { border-color: #72b8ff; }
@@ -223,6 +229,5 @@
 @media (max-width: 760px) {
   #servicios .service-units-grid { grid-template-columns: 1fr; }
   #servicios .service-unit { min-height: 250px !important; aspect-ratio: 16 / 10; }
-  #servicios .service-unit h3 { margin-top: auto; }
   #servicios .professional-services-grid { grid-template-columns: 1fr !important; }
 }
