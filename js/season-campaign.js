@@ -2,8 +2,11 @@
   'use strict';
 
   const hero = document.querySelector('.commercial-hero');
-  const promotion = hero.querySelector('.season-promotion');
-  const snow = hero.querySelector('.season-snow');
+  if (!hero) return;
+  let promotion = null;
+  let snow = null;
+  let decoration = null;
+  let stylesheet = null;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = matchMedia('(max-width: 700px)');
   const localDay = new Intl.DateTimeFormat('sv-SE', {
@@ -22,8 +25,41 @@
       && (!campaign.ends_on || campaign.ends_on >= today);
     const decorated = Boolean(active && campaign.decoration_enabled);
     const offered = Boolean(active && campaign.offer_enabled);
+    if ((decorated || offered) && !stylesheet) {
+      stylesheet = document.createElement('link');
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = '/css/season-campaign.css?v=navidad-2026';
+      document.head.append(stylesheet);
+    }
+    if (decorated && !decoration) {
+      hero.insertAdjacentHTML('afterbegin', '<div class="season-decor" aria-hidden="true"><div class="season-glow"></div></div><div class="season-snow" aria-hidden="true"></div>');
+      decoration = hero.querySelector('.season-decor');
+      snow = hero.querySelector('.season-snow');
+    } else if (!decorated && decoration) {
+      decoration.remove();
+      snow.remove();
+      decoration = snow = null;
+    }
     hero.classList.toggle('season-decorated', decorated);
-    promotion.hidden = !offered;
+    if (offered && !promotion) {
+      hero.querySelector('.hero-actions').insertAdjacentHTML('beforebegin', `
+        <section class="season-promotion" aria-labelledby="season-offer-title">
+          <p class="season-kicker">PROMOCIÓN NAVIDEÑA</p>
+          <h2 id="season-offer-title"><span data-season-title></span> <strong data-season-price></strong></h2>
+          <p class="season-description" data-season-description></p>
+          <a class="season-cta" data-cro-event="season_christmas_whatsapp" data-service="Desarrollo web personalizado" target="_blank" rel="noopener noreferrer">Solicitá tu web <span aria-hidden="true">→</span></a>
+          <p class="season-terms">El dominio propio se renueva cada año. Promoción para webs personalizadas.</p>
+        </section>`);
+      promotion = hero.querySelector('.season-promotion');
+      revision = '';
+    } else if (!offered && promotion) {
+      promotion.remove();
+      promotion = null;
+    }
+    if (!decorated && !offered && stylesheet) {
+      stylesheet.remove();
+      stylesheet = null;
+    }
     if (offered && revision !== campaign.updated_at) {
       const price = money.format(campaign.price).replace(/\s/g, '');
       promotion.querySelector('[data-season-title]').textContent = campaign.title;
@@ -35,7 +71,7 @@
     }
 
     const count = decorated && campaign.snow_enabled && !motion.matches ? (phone.matches ? 15 : 30) : 0;
-    if (snow.childElementCount === count) return;
+    if (!snow || snow.childElementCount === count) return;
     const flakes = document.createDocumentFragment();
     for (let i = 0; i < count; i++) {
       const flake = document.createElement('i');

@@ -14,15 +14,27 @@ async function setup(row, { reduced = false, narrow = false, offline = false } =
   const classes = new Set();
   const details = new Map();
   const intervals = [];
-  const snow = { childElementCount: 0, replaceChildren: fragment => {
+  const mounted = new Set();
+  const snow = { childElementCount: 0, remove() {
+    mounted.delete('snow');
+    snow.childElementCount = 0;
+  }, replaceChildren: fragment => {
     snow.childElementCount = fragment.items.length;
   } };
-  const promotion = { hidden: true, querySelector(selector) {
+  const promotion = { get hidden() { return !mounted.has('promotion'); }, remove() {
+    mounted.delete('promotion');
+  }, querySelector(selector) {
     if (!details.has(selector)) details.set(selector, {});
     return details.get(selector);
   } };
+  const decoration = { remove() { mounted.delete('decoration'); } };
+  const actions = { insertAdjacentHTML() { mounted.add('promotion'); } };
   const hero = {
-    querySelector: selector => selector === '.season-snow' ? snow : promotion,
+    insertAdjacentHTML() { mounted.add('decoration'); mounted.add('snow'); },
+    querySelector: selector => ({
+      '.season-snow': snow, '.season-promotion': promotion,
+      '.season-decor': decoration, '.hero-actions': actions
+    })[selector],
     classList: { toggle: (name, active) => active ? classes.add(name) : classes.delete(name) }
   };
   let time = '2026-12-22T02:59:00Z';
@@ -33,7 +45,8 @@ async function setup(row, { reduced = false, narrow = false, offline = false } =
     document: {
       querySelector: () => hero,
       addEventListener() {},
-      createElement: () => ({ style: { setProperty() {} } }),
+      head: { append() { mounted.add('stylesheet'); } },
+      createElement: () => ({ style: { setProperty() {} }, remove() { mounted.delete('stylesheet'); } }),
       createDocumentFragment: () => ({ items: [], append(item) { this.items.push(item); } })
     },
     matchMedia: query => ({ matches: query.includes('reduced') ? reduced : narrow, addEventListener() {} }),
@@ -41,7 +54,7 @@ async function setup(row, { reduced = false, narrow = false, offline = false } =
     setInterval: fn => intervals.push(fn)
   });
   await new Promise(setImmediate);
-  return { classes, promotion, snow, details, advance(value) { time = value; intervals[0](); } };
+  return { classes, promotion, snow, details, mounted, advance(value) { time = value; intervals[0](); } };
 }
 
 test('uses Argentine dates and restores the ordinary design after the last day', async () => {
@@ -52,6 +65,7 @@ test('uses Argentine dates and restores the ordinary design after the last day',
   assert.equal(page.promotion.hidden, true);
   assert.equal(page.snow.childElementCount, 0);
   assert.ok(!page.classes.has('season-decorated'));
+  assert.equal(page.mounted.size, 0);
   page.advance('2026-12-20T02:59:00Z');
   assert.equal(page.promotion.hidden, true);
 });
@@ -75,6 +89,13 @@ test('honors reduced motion, snow off and a failed settings request', async () =
   const page = await setup(enabled, { offline: true });
   assert.ok(!page.classes.has('season-decorated'));
   assert.equal(page.promotion.hidden, true);
+  assert.equal(page.mounted.size, 0);
+});
+
+test('an inactive campaign leaves no holiday elements or stylesheet in the page', async () => {
+  const page = await setup({ ...enabled, decoration_enabled: false, snow_enabled: false, offer_enabled: false });
+  assert.equal(page.mounted.size, 0);
+  assert.equal(page.classes.size, 0);
 });
 
 test('administrative form loads, saves independent controls and rejects reversed dates', async () => {
