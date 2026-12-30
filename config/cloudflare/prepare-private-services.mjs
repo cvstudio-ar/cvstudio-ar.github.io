@@ -30,7 +30,13 @@ for (const [slug, source] of services) {
   const tree = await get(prefix + '/git/trees/' + commit.tree.sha + '?recursive=1', token);
   if (tree.truncated || !Array.isArray(tree.tree)) throw new Error('El árbol privado está incompleto.');
   const files = tree.tree.filter(({path}) => code.has(path) || path === 'demo.json' || allowAsset.test(path) || allowMigration.test(path));
-  if (files.length > 80 || files.reduce((sum, f) => sum + f.size, 0) > 8_000_000 ||
+  // Only the approved menu photos have their own media allowance.
+  const menuMedia = new Map([
+    ['public/causa-pollo-atun-mejorada.webp', '78e965277e8d0befc53f4436f6d39fb7619b1b63'],
+    ['public/carapulcra-mejorada.webp', 'd69e18ac78f32fdf2936427b5f0dd9931a45373f']
+  ]);
+  const isMenuMedia = f => slug === 'the-culinary-house' && menuMedia.get(f.path) === f.sha;
+  if (files.length > 80 || files.reduce((sum, f) => sum + (isMenuMedia(f) ? 0 : f.size), 0) > 8_000_000 ||
       files.some(f => f.type !== 'blob' || f.mode !== '100644' || !/^[a-f0-9]{40}$/.test(f.sha) || f.size > (slug === 'casa-arcoiris' && /^public\/assets\/hero-casa(?:-movil)?-v\d+\.(?:mp4|webm)$/.test(f.path) ? 1_800_000 : 1_000_000))) {
     throw new Error('Los archivos de la demo superan el alcance del perfil.');
   }
