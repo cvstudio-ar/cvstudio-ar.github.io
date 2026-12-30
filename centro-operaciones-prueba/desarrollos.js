@@ -13,6 +13,23 @@
   const confirmed=new Set(['contratado','definitivo','activo']);
   const publication={pendiente:'Pendiente',publicado:'Publicado',retirado:'Retirado'};
   const monitorStatus={pending:'Pendiente',online:'En línea',warning:'Respuesta irregular',down:'Caída confirmada'};
+  // El estado comercial y los permisos se administran por separado.
+  function operational(row,data){
+    if(row.archived_at||row.commercial_status==='archivado')return '';
+    if(row.slug==='marae')return '🟡 Pendiente de vinculación de dominio';
+    if(row.commercial_status==='demo_desarrollo')return '🔵 Demo en desarrollo';
+    if(!data?.active)return '';
+    const endpoints=data.endpoints;
+    if(endpoints.some(e=>e.status==='down'))return '🔴 Error operativo verificado';
+    if(endpoints.some(e=>e.endpoint==='admin')&&endpoints.some(e=>e.endpoint!=='admin')&&
+       endpoints.every(e=>e.status==='online'&&e.tls_valid===true&&e.checked_at&&Date.parse(e.next_at)>Date.now()))return '🟢 Operativo';
+    return '';
+  }
+  function statusNote(row,data){
+    const state=operational(row,data);
+    const auth=row.slug==='marae'?'<p>Autenticación personalizada · Incompatible con el verificador estándar. Bóveda sin validar.</p>':'';
+    return (state?'<p><strong>'+state+'</strong></p>':'')+auth;
+  }
   const endpointName=endpoint=>endpoint==='admin'?'Panel administrativo':'Web pública';
   const fields=[['name','Nombre comercial'],['slug','Identificador'],['logo_url','URL del logo'],['public_url','URL pública'],['admin_url','URL administrativa'],['repository','Repositorio'],['hosting','Hosting'],['database_name','Base de datos'],['storage_name','Almacenamiento'],['ownership','Titularidad'],['published_version','Versión publicada'],['deployment_history','Historial de despliegues','area'],['backups','Referencias de respaldos','area'],['notes','Observaciones internas','area']];
   const unwrap=result=>{if(result.error)throw Error(result.error.message);return result.data;};
@@ -31,7 +48,7 @@
 
     function updateList(){
       list.innerHTML=rows.filter(row=>(archived||!row.archived_at)&&`${row.name} ${row.slug} ${row.hosting}`.toLowerCase().includes(filter)).map(row=>
-        `<button class="button secondary dev-row" type="button" data-dev-id="${row.id}" aria-pressed="${row.id===selected?.id}">${web(row.logo_url)?`<img alt="" src="${esc(web(row.logo_url))}">`:''}<span><strong>${esc(row.name)}</strong><small>${row.archived_at?'Archivado':esc(commercial[row.commercial_status])} · ${esc(publication[row.publish_status])}</small></span></button>`).join('') || '<p>No hay fichas en esta vista.</p>';
+        `<button class="button secondary dev-row" type="button" data-dev-id="${row.id}" aria-pressed="${row.id===selected?.id}">${web(row.logo_url)?`<img alt="" src="${esc(web(row.logo_url))}">`:''}<span><strong>${esc(row.name)}</strong><small>${row.archived_at?'Archivado':esc(commercial[row.commercial_status])} · ${esc(publication[row.publish_status])}</small>${operational(row)?'<small>'+operational(row)+'</small>':''}</span></button>`).join('') || '<p>No hay fichas en esta vista.</p>';
     }
 
     async function reload(id){
@@ -53,7 +70,7 @@
       const commercialOptions=Object.fromEntries(Object.entries(commercial).filter(([key])=>key!=='archivado'&&confirmed.has(key)===isClient));
       if(row.commercial_status==='archivado')commercialOptions.archivado=commercial.archivado;
       const canConvert=window.CVStudioAccess?.owner===true&&!row.archived_at&&row.commercial_status!=='archivado'&&!isClient;
-      detail.innerHTML=`<form data-dev-form><h3>${isNew?'Nuevo desarrollo':esc(row.name)}</h3><div class="dev-fields">${fields.map(([key,label,type])=>`<label${type?' class="dev-full"':''}>${label}${type?`<textarea name="${key}" maxlength="3500">${esc(row[key])}</textarea>`:`<input name="${key}" value="${esc(row[key])}" maxlength="${key==='slug'?70:key==='name'?150:1000}" ${['slug','name'].includes(key)?'required':''} ${key==='slug'?'pattern="[a-z0-9]+(?:-[a-z0-9]+)*"':''}>`}</label>`).join('')}<label>Estado comercial${select('commercial_status',commercialOptions,row.commercial_status)}</label><label>Publicación${select('publish_status',publication,row.publish_status)}</label></div><button class="button primary" type="submit">Guardar ficha</button></form>${isNew?'':`<div class="dev-tools"><p>Creado ${format(row.created_at)} · Actualizado ${format(row.updated_at)}</p><div class="dev-actions">${canConvert?button('Convertir en cliente','convert'):''}${link('Abrir web',row.public_url)}${link('Abrir panel',row.admin_url)}${button('Copiar enlaces','copy')}${button('Instrucciones para Codex','prompt')}${button('Validar publicación','validate')}${hasMonitor?button('Monitoreo periódico','monitor'):''}${button('Descargar ficha JSON','download')}${button(row.archived_at?'Desarchivar ficha':'Archivar ficha','archive')}</div><h3>Integración de despliegue</h3>${central?`<div class="dev-actions">${link('Publicar o restaurar en GitHub',actions)}${button('Consultar GitHub Actions','runs')}${row.slug==='underground-radio'?link('Preparar archivo de proyecto en GitHub',exports):''}</div><p>Ejecutá las operaciones sensibles en GitHub con tu cuenta autorizada. La restauración cambia la versión del Worker compartido.</p>`:`<p>Publicación central no configurada para este proyecto.</p>${link('Abrir repositorio',row.repository)}`}<div data-dev-output></div></div>`}`;
+      detail.innerHTML=`<form data-dev-form><h3>${isNew?'Nuevo desarrollo':esc(row.name)}</h3>${statusNote(row)}<div class="dev-fields">${fields.map(([key,label,type])=>`<label${type?' class="dev-full"':''}>${label}${type?`<textarea name="${key}" maxlength="3500">${esc(row[key])}</textarea>`:`<input name="${key}" value="${esc(row[key])}" maxlength="${key==='slug'?70:key==='name'?150:1000}" ${['slug','name'].includes(key)?'required':''} ${key==='slug'?'pattern="[a-z0-9]+(?:-[a-z0-9]+)*"':''}>`}</label>`).join('')}<label>Estado comercial${select('commercial_status',commercialOptions,row.commercial_status)}</label><label>Publicación${select('publish_status',publication,row.publish_status)}</label></div><button class="button primary" type="submit">Guardar ficha</button></form>${isNew?'':`<div class="dev-tools"><p>Creado ${format(row.created_at)} · Actualizado ${format(row.updated_at)}</p><div class="dev-actions">${canConvert?button('Convertir en cliente','convert'):''}${link('Abrir web',row.public_url)}${link('Abrir panel',row.admin_url)}${button('Copiar enlaces','copy')}${button('Instrucciones para Codex','prompt')}${button('Validar publicación','validate')}${hasMonitor?button('Monitoreo periódico','monitor'):''}${button('Descargar ficha JSON','download')}${button(row.archived_at?'Desarchivar ficha':'Archivar ficha','archive')}</div><h3>Integración de despliegue</h3>${central?`<div class="dev-actions">${link('Publicar o restaurar en GitHub',actions)}${button('Consultar GitHub Actions','runs')}${row.slug==='underground-radio'?link('Preparar archivo de proyecto en GitHub',exports):''}</div><p>Ejecutá las operaciones sensibles en GitHub con tu cuenta autorizada. La restauración cambia la versión del Worker compartido.</p>`:`<p>Publicación central no configurada para este proyecto.</p>${link('Abrir repositorio',row.repository)}`}<div data-dev-output></div></div>`}`;
     }
 
     async function showMonitor(row){
@@ -69,7 +86,7 @@
         <br>Última medición ${esc(format(endpoint.checked_at))} · Próxima revisión ${esc(format(endpoint.next_at))}</p>`).join('');
       const incidents=data.incidents.map(incident=>`<li>${endpointName(incident.endpoint)} · ${esc(format(incident.started_at))} ·
         ${incident.ended_at?`Restablecido ${esc(format(incident.ended_at))}`:'Incidente abierto'}</li>`).join('');
-      outlet.innerHTML=`<h3>Monitoreo periódico</h3><p>${data.active?'Incluido en el monitor de CVStudio Master.':'Sin monitoreo activo en CVStudio Master.'}</p>
+      outlet.innerHTML=`<h3>Monitoreo periódico</h3>${operational(row)?'':statusNote(row,data)}<p>${data.active?'Incluido en el monitor de CVStudio Master.':'Sin monitoreo activo en CVStudio Master.'}</p>
         ${results||'<p>Todavía no hay comprobaciones registradas.</p>'}<h4>Historial de incidencias</h4>${incidents?`<ul>${incidents}</ul>`:'<p>Sin incidencias registradas.</p>'}`;
     }
 

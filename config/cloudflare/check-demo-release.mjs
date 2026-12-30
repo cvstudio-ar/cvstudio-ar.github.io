@@ -1,3 +1,4 @@
+import {report,required} from './project-checks.mjs';
 import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 
@@ -30,14 +31,22 @@ export async function checkRelease(request=fetch, retries=5) {
     }
     throw new Error(`No se verificó el contenido esperado en ${path}.`);
   }
-  await Promise.all([
+  const checks=await Promise.allSettled([
     get('/centro-operaciones-prueba/',/Centro de Operaciones/i),
     ...[...clients].flatMap(([slug, marker])=>[
       get(`/demos/${slug}/`, marker),
       get(`/demos/${slug}/admin/`, adminMarkers.get(slug) ?? /name="usuario"/),
     ]),
   ]);
-  console.log(`HTTPS y HTML comprobados en el Centro y ${clients.size} demos.`);
+  let blocked=checks[0].status==='rejected', passed=0;
+  for(const [i,slug] of [...clients.keys()].entries()){
+    const failed=['portada','panel'].filter((_,j)=>checks[1+i*2+j].status==='rejected');
+    if(!failed.length){passed++;continue;}
+    blocked ||= required(slug);
+    await report(slug,'HTTP sin confirmar',failed.join(' y '),required(slug)?'error':'warning');
+  }
+  if(blocked||!passed)throw Error('No se confirmó el Centro o una ruta requerida.');
+  console.log('HTTPS y HTML comprobados en el Centro y '+passed+' de '+clients.size+' demos.');
   if (!sourceSlugs.includes('master-qa')) return;
 
   const pilot='/demos/master-qa/';

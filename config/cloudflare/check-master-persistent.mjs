@@ -1,3 +1,4 @@
+import {inspect,method} from './project-checks.mjs';
 import { readFile } from 'node:fs/promises';
 import { bindingSuffix } from './demos/persistent-agenda.mjs';
 
@@ -9,9 +10,17 @@ const secrets=action==='verify'?{}:JSON.parse(await readFile(process.env.DEMO_SE
 const fresh=Object.entries(sources).filter(([slug,source])=>source.persistent&&(action==='verify'||secrets['MASTER_ADMIN_'+bindingSuffix(slug)]));
 if(!fresh.length)process.exit(0);
 
-for(const [slug,source] of fresh){
-  const password=secrets['MASTER_ADMIN_'+bindingSuffix(slug)];
-  if(action==='vault'||action==='verify'){
+if(action==='verify'){
+  const failed=await inspect(fresh,slug=>requestVault({slug,operation:'verify'}));
+  if(failed)process.exitCode=1;
+}else{
+  for(const [slug,source] of fresh){
+    if(method(slug,source)!=='master-v1')throw Error('Alta sin adaptador de autenticación compatible: '+slug);
+    await provision(slug,source);
+  }
+}
+
+async function requestVault(payload){
     const issuer=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
     if(issuer.protocol!=='https:')throw new Error('Emisor de GitHub inválido.');
     issuer.searchParams.set('audience','cvstudio-demo-vault');
@@ -21,15 +30,20 @@ for(const [slug,source] of fresh){
     const {value}=await oidc.json();
     const result=await fetch('https://eqepkoegzyqklpxkrkhm.supabase.co/functions/v1/demo-vault-register',{
       method:'POST',headers:{Authorization:`Bearer ${value}`,'Content-Type':'application/json'},
-      body:JSON.stringify(action==='verify'?{slug,operation:'verify'}:{slug,password}),redirect:'error',signal:AbortSignal.timeout(35000),
+      body:JSON.stringify(payload),redirect:'error',signal:AbortSignal.timeout(35000),
     });
     const receipt=await result.json().catch(()=>null);
-    if(!result.ok||receipt?.[action==='verify'?'verified':'stored']!==true)throw new Error(`Bóveda sin confirmación para ${slug} (HTTP ${result.status}).`);
-    if(receipt.skipped)continue;
-    console.log(action==='verify'?`Credencial cifrada recuperada y validada en el panel para ${slug}.`:`Acceso guardado y cifrado verificado para ${slug}.`);
-    continue;
-  }
+    return {status:result.status,receipt};
+}
 
+async function provision(slug,source){
+  const password=secrets['MASTER_ADMIN_'+bindingSuffix(slug)];
+  if(action==='vault'){
+    const {status,receipt}=await requestVault({slug,password});
+    if(status!==200||receipt?.stored!==true||receipt.skipped)throw Error('Guardado sin confirmar para '+slug);
+    console.log('Acceso guardado y cifrado verificado para '+slug);
+    return;
+  }
   const admin=`/demos/${slug}/admin/`;
   const send=(path,method='GET',cookie,body)=>fetch(origin+admin+path,{
     method,body,redirect:'manual',signal:AbortSignal.timeout(15000),
@@ -84,7 +98,7 @@ for(const [slug,source] of fresh){
       await Promise.allSettled([adminSession,secondAdmin,viewer].map(cookie=>send('salir/','POST',cookie,'')));
     }
     console.log(`Panel real de ${slug}: acceso privado, lectura pública controlada, D1 entre sesiones y operaciones R2 verificados.`);
-    continue;
+    return;
   }
   const file='archivo/';
   try{

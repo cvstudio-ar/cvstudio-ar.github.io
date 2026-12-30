@@ -50,6 +50,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - name: Verificar accesos cifrados sin revelarlos
         if: inputs.operacion == 'verificar-boveda'
@@ -177,6 +178,9 @@ jobs:
             exit 1
           fi
           echo "Versión activa de cvstudio-demos: $version"
+          # Preserve strict checks for new resources and changed private sources.
+          targets=$(node config/cloudflare/release-targets.mjs "$session")
+          export CV_RELEASE_TARGETS="$targets"
           node config/cloudflare/check-demo-release.mjs
           DEMO_SECRETS_FILE="$session" node config/cloudflare/check-master-persistent.mjs test
           DEMO_WORKER_VERSION="$version" node config/cloudflare/register-demo-release.mjs persistentes

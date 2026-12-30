@@ -66,8 +66,11 @@
   const legend = () => '<ul class="cw-legend" aria-label="Leyenda del monitoreo">'+[['online','Operativo'],['warning','Advertencia'],['down','Caída confirmada'],['pending','Sin medición'],['maintenance','Mantenimiento (estado actual)']].map(([tone,label])=>'<li class="cw-'+tone+'"><i></i>'+label+'</li>').join('')+'</ul>';
   const pill = row => {
     const current=status(row);
+    const waiting=!row.archived_at&&/^https:\/\/cvstudio\.com\.ar\/demos\/marae\/?$/.test(row.site_url);
+    const note=waiting?'<small>🟡 Pendiente de vinculación de dominio · Autenticación personalizada incompatible con el verificador estándar. Bóveda sin validar.</small>':'';
+
     const label=current==='warning'&&row.last_web?.state!=='warning'?'Comprobación atrasada':statuses[current];
-    return '<span class="cw-status cw-'+current+'"><i></i>'+label+'</span>';
+    return note+'<span class="cw-status cw-'+current+'"><i></i>'+label+'</span>';
   };
   const sums = stats => stats.reduce((all,s) => {
     for (const key of Object.keys(all)) all[key]+=Number(s[key]||0);

@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {inspect,method,classify} from './project-checks.mjs';
+import {resources} from './demos/persistent-agenda.mjs';
+const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
+const projects=Object.entries(JSON.parse(read('./demos/private-agenda-sources.json'))).filter(([,s])=>s.persistent);
+const env=new Proxy({},{get:(_,k)=>k});
+for(const key of ['db','bucket','token'])assert.equal(new Set(projects.map(([slug])=>resources(env,slug)[key])).size,projects.length);
+assert.equal(method('marae',{}),'marae-panel');
+assert.notEqual(method('future',{profile:'custom'}),'master-v1');
+assert.equal(classify(200,{verified:true,skipped:true}),'skipped');
+assert.equal(classify(502,{verified:true}),'error');
+assert.equal(classify(200,{}),'error');
+const log=()=>{},ok={status:200,receipt:{verified:true}},seen=[];
+const rows=['one','marae','two','three'].map(k=>[k,{}]);
+process.env.CV_RELEASE_TARGETS='three';
+async function mock(slug){
+ seen.push(slug);
+ if(slug==='one')throw Error('timeout');
+ if(slug==='two')return {status:502};
+ return ok;
+}
+assert.equal(await inspect(rows,mock,log),false);
+assert.deepEqual(seen,['one','two','three']);
+process.env.CV_RELEASE_TARGETS='two';
+assert.equal(await inspect(rows,mock,log),true);
+assert.equal(await inspect(rows,async()=>({status:200,receipt:{verified:true,skipped:true}}),log),true);
+const ui=read('../../centro-operaciones-prueba/desarrollos.js');
+const state=Function(ui.slice(ui.indexOf('function operational('),ui.indexOf('function statusNote('))+';return operational')();
+assert.match(state({slug:'marae'}),/Pendiente de vinculación/);
+assert.match(state({commercial_status:'demo_desarrollo'}),/Demo en desarrollo/);
+const data={active:true,endpoints:['admin','web'].map(endpoint=>({endpoint,status:'online',tls_valid:true,checked_at:new Date(),next_at:new Date(Date.now()+60000)}))};
+assert.match(state({},data),/Operativo/);
+data.endpoints[1].status='warning';
+assert.equal(state({},data),'');
+data.endpoints[1].status='down';
+assert.match(state({},data),/Error operativo verificado/);
+console.log('OK',projects.length,'proyectos, aislamiento, estados y resultados parciales');
