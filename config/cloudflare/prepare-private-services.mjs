@@ -32,6 +32,9 @@ for (const [slug, source] of services) {
   const files = tree.tree.filter(({path}) => code.has(path) || path === 'demo.json' || allowAsset.test(path) || allowMigration.test(path));
   // Only the approved menu photos have their own media allowance.
   const menuMedia = new Map([
+    ['public/arroz-con-pollo.webp', '8c0cc361b018dc4adfdbdbb69f7cd2718550f507'],
+    ['public/ensalada-fresca-con-aguacate.webp', '917d9ee4833b08ad943442dd123c7b109582a97c'],
+    ['public/lomo-saltado-tradicional.webp', 'b823dc00115b43e339f47a95cca0167b45b3e0b7'],
     ['public/causa-pollo-atun-mejorada.webp', '78e965277e8d0befc53f4436f6d39fb7619b1b63'],
     ['public/carapulcra-mejorada.webp', 'd69e18ac78f32fdf2936427b5f0dd9931a45373f']
   ]);
