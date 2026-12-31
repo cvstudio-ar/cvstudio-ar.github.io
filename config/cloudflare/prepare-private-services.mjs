@@ -32,6 +32,13 @@ for (const [slug, source] of services) {
   const files = tree.tree.filter(({path}) => code.has(path) || path === 'demo.json' || allowAsset.test(path) || allowMigration.test(path));
   // Only the approved menu photos have their own media allowance.
   const menuMedia = new Map([
+    ['public/ensalada-rusa-argentina-01.webp', '9b4d7e650182f6bf631cd0b038aecceae231f140'],
+    ['public/ensalada-rusa-argentina-02.webp', '2a6f8b8ceda38ee121e3880ee13760a2b449e9bf'],
+    ['public/ensalada-rusa-argentina-03.webp', '87ebd02df3d7da1e372e6f495818cd9f2901d34c'],
+    ['public/produccion-menu-corporativo.webp', 'c053b438d3c756146941526320e3e780c460bd1b'],
+    ['public/produccion-ceviche.webp', '7e9e0e999a05a78f2df8a9dffa3ae6f10672c39d'],
+    ['public/postre-borrador-01.webp', 'df932da7f5c3eae950d58a5c2986b00a5355a75e'],
+    ['public/postre-borrador-02.webp', '5efe328fb780c6a0a14df1ca86c4dd07cefc7d6c'],
     ['public/arroz-con-pollo.webp', '8c0cc361b018dc4adfdbdbb69f7cd2718550f507'],
     ['public/ensalada-fresca-con-aguacate.webp', '917d9ee4833b08ad943442dd123c7b109582a97c'],
     ['public/lomo-saltado-tradicional.webp', 'b823dc00115b43e339f47a95cca0167b45b3e0b7'],
