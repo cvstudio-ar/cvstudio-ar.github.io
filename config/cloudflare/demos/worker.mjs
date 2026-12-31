@@ -60,6 +60,12 @@ function adminPage(demo, base, session) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.hostname === 'www.marae.com.ar' || url.hostname === 'marae.com.ar') {
+      const marae = serviceHandlers.get('marae');
+      const {db, bucket, token} = resources(env, 'marae');
+      if (!marae || !db || !bucket || !token) return new Response('Servicio temporalmente indisponible', {status:503});
+      return marae(request, {production:true, db, bucket, assets:env.ASSETS, adminToken:token, mailKey:env.MARAE_RESEND_API_KEY});
+    }
     const match = /^\/demos\/([a-z0-9-]+)(\/.*)?$/.exec(url.pathname);
     const service = match && serviceHandlers.get(match[1]);
     if (service) {
